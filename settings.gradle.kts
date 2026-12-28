@@ -111,3 +111,4 @@ rootProject.name = "kide"
 
 include(":kide-sdk:kide-sdk-core")
 include(":kide-engine:kide-engine-core")
+include(":kide-engine:kide-engine-desktop")
