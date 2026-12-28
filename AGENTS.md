@@ -25,6 +25,63 @@ The root package of a module is `com.davils.kide.<module name without kide- and 
 and exports only packages with public API. Every module is a plain JVM module for JDK 25, because Kide runs on the
 desktop only.
 
+## Structure of the engine
+
+Every module of the engine that holds more than `main` is built from the same five layers below its root package, and no
+source file lies outside of them. The layers and their packages are fixed: a new one needs the approval of a maintainer.
+A package appears in Git with its first file.
+
+```
+app/                        engine() and runToExit(): how the application is put together
+  plugin/                   the installation of the addons of the engine, one file per addon
+data/
+  dto/                      data as a file, a process or a server holds it
+  mapper/                   between a DTO and a model
+  source/                   the interface of a source of data, which speaks in DTOs
+  service/                  the real implementation of a source
+  mock/                     the implementation of a source without the outside world
+  repository/               what the rest of the engine asks for data, which speaks in models
+domain/
+  model/                    the values and the rules of Kide
+  usecase/                  one action of the user per class
+infrastructure/             technical helpers that know nothing of the features of Kide
+presentation/
+  <window>/                 one package per window, named after it, such as splash and main
+    <Window>Window.kt       the window: its kind, its size, its icon
+    <Window>WindowController.kt   the controller of the window itself, if the window has state or actions
+    <Name>Route.kt          the route and the destination of a page
+    page/                   every page of the window
+    controller/             the controllers of the pages and their states
+```
+
+**A layer imports only what this table names.** `resources` and `RELEASE` are generated and open to every layer.
+
+| Layer | May import |
+|---|---|
+| `domain/model` | nothing |
+| `domain/usecase` | `domain/model`, `data/repository` |
+| `data/dto` | nothing |
+| `data/mapper` | `data/dto`, `domain/model` |
+| `data/source` | `data/dto` |
+| `data/service`, `data/mock` | `data/dto`, `data/source`, `infrastructure` |
+| `data/repository` | `data/dto`, `data/mapper`, `data/source`, `domain/model`, `infrastructure` |
+| `infrastructure` | nothing |
+| `presentation` | `domain`, `data/repository`, `infrastructure`; never another window |
+| `app` | every layer; nothing imports `app` but `main` |
+
+**Pages and controllers:**
+
+- A page is a composable `<Name>Page` that takes its controller, reads its state with `collectAsState` and calls its
+  functions. It holds no logic and never sees a repository or a use case.
+- A controller is a plain class `<Name>Controller`. It gets everything through its constructor, including the
+  `CoroutineScope` it works in, holds one private `MutableStateFlow` and shows it as `val state: StateFlow<<Name>State>`.
+  Every action of the user is a function of it. It never touches Compose.
+- The state is an immutable `internal data class <Name>State`; what follows from it is a computed property.
+- A page without state and actions has no controller, and a window without them has no window controller.
+- The parts of one page that are too large for its file lie in a package below `page/`, such as `page/phoenix`.
+
+Tests mirror the packages of what they test.
+
 ## Verify
 
 ```bash
@@ -61,7 +118,8 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
 - **One top-level type per file**, named after it; a file of functions is named after its role, such as
   `Hosts.kt`.
 - **No package for a single file.** A subpackage holds at least two files. A file that would stand alone in a
-  package lives in the parent package instead. Exceptions are the root package of a module and an `internal` package.
+  package lives in the parent package instead. Exceptions are the root package of a module, an `internal` package and the
+  packages of the structure of the engine.
 - **No `!!`, no `lateinit`.** Model absence as a type or return early.
 - **Explicit API.** Everything is `internal` unless a consumer needs it.
 - **Names.** No type, file, function or property carries the name of Kide as a prefix: `Sdk`, never `KideSdk`. The
@@ -100,7 +158,7 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
   invented. `MINIMUM_DURATION` only keeps it on the screen long enough for the phoenix to be complete.
 - **The phoenix is drawn from the logo.** `silhouetteOf` reads `phoenix.svg`, so a new logo changes the scene as well.
 - **It respects the user.** Where the system asks for less motion, the phoenix is there at once.
-- **The edition** is `EDITION`. It is Community here; Professional and Enterprise come with their plugins.
+- **The edition** is `Product.edition`. It is Community here; Professional and Enterprise come with their plugins.
 
 ## Tests
 

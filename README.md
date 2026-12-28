@@ -16,6 +16,9 @@ does not load plugins yet.
 
 A plugin compiles against the SDK and never against the engine.
 
+The engine is built from the layers `app`, `data`, `domain`, `infrastructure` and `presentation`, with one package per
+window. [AGENTS.md](AGENTS.md#structure-of-the-engine) says what belongs where.
+
 ## Run
 
 Kide needs JDK 25.
