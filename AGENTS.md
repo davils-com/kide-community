@@ -54,7 +54,8 @@ presentation/
     controller/             the controllers of the pages and their states
 ```
 
-**A layer imports only what this table names.** `resources` and `RELEASE` are generated and open to every layer.
+**A layer imports only what this table names.** The generated `resources`, `texts` and `RELEASE` are
+open to every layer.
 
 | Layer | May import |
 |---|---|
@@ -100,7 +101,8 @@ The build runs on JDK 25; toolchains are never downloaded.
 `kreate.local.only=kiro` in `gradle.properties` keeps every other library on its release. Gradle writes no lock state
 for a configuration that resolves a local build, so the class paths of the engine are not locked yet. Their advisories
 are audited all the same, from the resolved graph; the scan of the lockfiles by Trivy does not see them. With the release
-of Kiro, write the locks and remove `kreate.local.only`.
+of Kiro, write the locks and remove `kreate.local.only`. Every build needs that local build of Kiro, also one of the SDK
+alone, because `build-logic` holds its Gradle plugin; `-Pkreate.local=false` works again with the release.
 
 ## Code rules
 
@@ -150,6 +152,27 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
 - **Known advisories are lifted.** `kide.engine` constrains a transitive library of Davils to the release that fixes it
   when Kiro still names an older one. Remove the constraint once Kiro names that release.
 
+## Translations
+
+Every text the engine shows comes from `src/main/translations`, never from a literal in the code. The plugin of Kiro,
+which `kide.translations` applies, checks the files and generates `EngineTexts` and `EngineLanguages` from them.
+
+- **English is the source.** `en.yaml` defines the keys and the variables, and a comment in it says where the text is
+  shown. Every other file has the same keys.
+- **The languages are those of Kiro**: English and German, and French, Spanish, Italian, Dutch, Polish, Turkish and
+  Arabic as drafts. A language Kiro adds is added here as well, so that the texts of Kiro and of Kide never mix.
+- **Names stay as they are**: Kide, Davils and the editions, such as Community. They are constants of `Product` and
+  `Edition`, and a text takes them as a variable.
+- **Kide shows drafts**, with `isDraftAllowed` in `TranslationPlugin.kt`. A draft loses its mark in `kide.translations`
+  only when a person who speaks the language reviewed it.
+- **A reviewed translation is confirmed.** When an English text changes, compare the translations with it, correct them
+  and only then run `./gradlew :kide-engine:kide-engine-core:kiroTranslationsReview`, which writes `translations.lock`.
+  It is never run to silence the check. The lock covers the reviewed languages; the drafts are corrected in the same
+  change, because nothing reports them.
+- **Pass a `Message`, not its text.** It becomes text where it is shown, so that it follows the language.
+- **The user decides.** The language is that of the system unless `language.yaml` in the directory of the configuration
+  names another one; an administrator can enforce it. A test keeps its files in a directory of its own, with `portable`.
+
 ## End of the program
 
 `main` ends the process with the exit code of `runToExit`, through `ShutdownRuntime` of Knot. It never calls
@@ -190,19 +213,24 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
 - **`GenerateRelease` is the only class and the only task of `build-logic`.** It turns the version in `gradle.properties`
   into an `internal` constant, because the build constants of Kreate are public and would become part of the API of the
   SDK. It goes once Kreate can generate them as `internal`. Everything else Kreate cannot express is added to Kreate.
+- **The plugin of Kiro reaches the modules through `build-logic`.** Its task `kiroPlugin` resolves the plugin and hands
+  on the file, because Kreate admits a local build only in the dependencies of a build, never in the class path of a
+  build script. With the release of Kiro, name `kiro-application-gradle` in the bundle `build-logic` instead and remove the
+  task and `build-logic/gradle.properties`.
 - `kide.native-platform` leaves out the native code of Kiro for every platform but the one that builds.
 - Dependencies are declared in `gradle/libs.versions.toml`, grouped and commented. Libraries of JetBrains and of Davils
   may be added when they are needed; every other dependency needs the approval of a maintainer.
 - Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; `androidx` comes from Google and everything else
   from Maven Central.
-- After a dependency changes, refresh the locks and the verification metadata and review what changed. Until Kiro has a
-  release:
+- After a dependency changes, refresh the locks and the verification metadata and review what changed. The
+  command needs a release of Kiro, because `build-logic` holds its plugin and Kreate writes no locks from a local
+  build:
 
   ```bash
   ./gradlew -Pkreate.local=false :kide-sdk:kide-sdk-core:dependencies :kide-engine:kide-engine-core:dependencies :kide-engine:kide-engine-desktop:dependencies :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache
   ```
 
-  Afterwards `kreateResolveAndLockAll` takes the place of the three `dependencies` tasks of the modules.
+  `kreateResolveAndLockAll` can then take the place of the three `dependencies` tasks of the modules.
 
 ## Public API
 
