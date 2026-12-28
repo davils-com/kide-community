@@ -27,15 +27,21 @@ import com.davils.kide.engine.core.domain.model.Product
 import com.davils.kide.engine.core.fixture.TestSplashContext
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.presentation.splash.controller.SplashController
+import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.tag.LanguageTag
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.splash.Splash
 import com.davils.kiro.ui.window.splash.SplashStep
 import com.davils.kiro.ui.window.splash.SplashStepStatus
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 
 private const val STEP: String = "Opening the log"
+
+private const val COPYRIGHT: String = "Copyright © 2026 Davils"
 
 private const val FAILURE: String = "Kide could not start"
 
@@ -43,7 +49,6 @@ private val splash: Splash = Splash(
     name = Product.NAME,
     edition = Product.edition.label,
     vendor = Product.VENDOR,
-    copyright = Product.COPYRIGHT,
     steps = listOf(SplashStep(id = "log", label = STEP, status = SplashStepStatus.Running)),
 )
 
@@ -58,8 +63,20 @@ class SplashPageTest : FunSpec({
                     ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) }
                 }
                 onNodeWithContentDescription(Product.NAME).assertIsDisplayed()
-                listOf(Product.NAME, "Community", Product.VENDOR, Product.COPYRIGHT, STEP).forEach { text ->
+                listOf(Product.NAME, "Community", Product.VENDOR, COPYRIGHT, STEP).forEach { text ->
                     onNodeWithText(text).assertIsDisplayed()
+                }
+            }
+        }
+
+        test("speaks the language of the application") {
+            val turkish = EngineLanguages.find(LanguageTag.of("tr")).shouldNotBeNull()
+            val theme = Theme.dark().copy(formats = Formats(language = turkish, isDraftAllowed = true))
+            scoped { scope ->
+                val controller = SplashController(TestSplashContext(scope = scope, splash = splash))
+                runComposeUiTest {
+                    setContent { ApplicationThemeProvider(theme = theme) { SplashPage(controller) } }
+                    onNodeWithText("Telif hakkı © 2026 Davils").assertIsDisplayed()
                 }
             }
         }

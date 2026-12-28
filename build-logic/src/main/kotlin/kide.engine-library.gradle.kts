@@ -18,4 +18,5 @@ plugins {
     id("kide.engine")
     id("kide.coverage")
     id("kide.release")
+    id("kide.translations")
 }

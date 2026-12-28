@@ -21,7 +21,7 @@ internal object Product {
 
     const val VENDOR: String = "Davils"
 
-    const val COPYRIGHT: String = "Copyright © 2026 Davils"
+    const val COPYRIGHT_YEAR: String = "2026"
 
     val edition: Edition = Edition.Community
 }

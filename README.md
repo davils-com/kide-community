@@ -35,6 +35,20 @@ Kiro has no release yet. Until it has one, publish it from its own repository to
 
 That builds the native code of Kiro for the platform it runs on and needs CMake and Ninja.
 
+## Language
+
+Kide speaks English and German. French, Spanish, Italian, Dutch, Polish, Turkish and Arabic are drafts that nobody who
+speaks the language has reviewed yet. It follows the language of the system. To choose another one, write it to
+`language.yaml` in the directory of the configuration, which is `~/.config/kide` on Linux:
+
+```yaml
+language: fr
+region: FR
+```
+
+An administrator sets the language for every user with the same file in the shared directory, `/etc/xdg/kide` on Linux,
+and enforces it with the one in `/etc/xdg/kide/policy`.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the binding rules in [AGENTS.md](AGENTS.md). Report a security problem as

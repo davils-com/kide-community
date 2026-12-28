@@ -22,11 +22,14 @@ import com.davils.kide.engine.core.presentation.splash.controller.SplashControll
 import com.davils.kide.engine.core.presentation.splash.page.SplashPage
 import com.davils.kide.engine.core.presentation.splash.splashWindowIcon
 import com.davils.kide.engine.core.presentation.splash.splashWindowStyle
+import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.desktop.Desktop
 import com.davils.kiro.application.addon.desktop.splash.SplashBuilder
 import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.process.Process
+import com.davils.kiro.application.addon.translation.Translation
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -40,11 +43,12 @@ private fun SplashBuilder.engineSplash() {
     name = Product.NAME
     edition = Product.edition.label
     vendor = Product.VENDOR
-    copyright = Product.COPYRIGHT
     minimumDuration = MINIMUM_DURATION
-    step(Logging, "Opening the log")
-    step(Process, "Preparing the shutdown")
-    step(Navigation, "Opening the window")
+    step(Logging, EngineTexts.step.log)
+    step(Process, EngineTexts.step.shutdown)
+    step(Config, EngineTexts.step.settings)
+    step(Translation, EngineTexts.step.language)
+    step(Navigation, EngineTexts.step.window)
     icon { splashWindowIcon() }
     style { splashWindowStyle() }
     content(controller = ::SplashController) { controller -> SplashPage(controller) }

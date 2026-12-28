@@ -20,10 +20,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.davils.kide.engine.core.domain.model.Product
 import com.davils.kide.engine.core.presentation.splash.controller.SplashController
 import com.davils.kide.engine.core.presentation.splash.page.phoenix.PhoenixBackdrop
 import com.davils.kide.engine.core.resources.Res
 import com.davils.kide.engine.core.resources.phoenix
+import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.window.splash.split.SplitSplash
 import org.jetbrains.compose.resources.painterResource
 
@@ -31,8 +34,9 @@ import org.jetbrains.compose.resources.painterResource
 internal fun SplashPage(controller: SplashController) {
     val state by controller.state.collectAsState()
     val logo = painterResource(Res.drawable.phoenix)
+    val copyright = EngineTexts.splash.copyright(year = Product.COPYRIGHT_YEAR, vendor = Product.VENDOR)
     SplitSplash(
-        splash = state.splash,
+        splash = state.splash.copy(copyright = copyright.text()),
         onClose = controller::close,
         style = splashPageStyle(),
         logo = { slot -> Image(painter = logo, contentDescription = state.splash.name, modifier = slot) },

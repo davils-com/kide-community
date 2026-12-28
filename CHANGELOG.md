@@ -16,3 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A splash screen of code.** Symbols of source code rise like embers and build the phoenix of Kide from the bottom to
   the top as the addons of the engine start. It names the edition, Community, and shows the phoenix at once where the
   user asks for less motion.
+- **Nine languages.** The engine speaks English and German, and French, Spanish, Italian, Dutch, Polish, Turkish and
+  Arabic as drafts. It follows the language of the system or the one in `language.yaml`, which an administrator can
+  enforce.

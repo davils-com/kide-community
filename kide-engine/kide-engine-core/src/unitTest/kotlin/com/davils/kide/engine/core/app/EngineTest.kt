@@ -18,17 +18,22 @@ package com.davils.kide.engine.core.app
 
 import com.davils.kaddon.core.HostState
 import com.davils.kide.engine.core.app.plugin.enginePlugins
+import com.davils.kide.engine.core.fixture.portable
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.sdk.core.Sdk
+import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.desktop.Desktop
+import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.jvm
+import com.davils.kiro.application.addon.translation.Translation
 import com.davils.kiro.application.testing.testApplication
 import com.davils.knot.testing.RecordingShutdownRuntime
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
 
 class EngineTest : FunSpec({
@@ -41,16 +46,19 @@ class EngineTest : FunSpec({
             engine.stop().isClean shouldBe true
         }
 
-        test("runs the log, the process, the navigation and the desktop, and stops cleanly") {
+        test("runs every addon and stops cleanly") {
+            val root = tempdir()
             scoped { scope ->
                 val application = testApplication(scope) {
-                    kaddon { enginePlugins { jvm(RecordingShutdownRuntime()) } }
+                    kaddon {
+                        enginePlugins(process = { jvm(RecordingShutdownRuntime()) }, files = { portable(root) })
+                    }
                 }
                 application.start().failureOrNull() shouldBe null
                 application.host.state.value shouldBe HostState.Running
                 val addons = application.host.addons
-                listOf(Logging, Process, Navigation, Desktop).filter { addon -> addons.find(addon) == null } shouldBe
-                    emptyList()
+                val installed = listOf(Logging, Process, FileSystem, Config, Translation, Navigation, Desktop)
+                installed.filter { addon -> addons.find(addon) == null } shouldBe emptyList()
                 application.stop().isClean shouldBe true
             }
         }

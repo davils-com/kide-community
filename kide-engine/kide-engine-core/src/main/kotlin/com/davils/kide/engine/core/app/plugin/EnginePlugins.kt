@@ -17,12 +17,20 @@
 package com.davils.kide.engine.core.app.plugin
 
 import com.davils.kaddon.core.HostBuilder
+import com.davils.kiro.application.addon.filesystem.FileSystem
+import com.davils.kiro.application.addon.filesystem.FileSystemBuilder
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.ProcessBuilder
 
-internal fun HostBuilder.enginePlugins(process: ProcessBuilder.() -> Unit = {}) {
+internal fun HostBuilder.enginePlugins(
+    process: ProcessBuilder.() -> Unit = {},
+    files: FileSystemBuilder.() -> Unit = {},
+) {
     logging()
     install(Process) { process() }
+    install(FileSystem) { files() }
+    config()
+    translation()
     navigation()
     desktop()
 }
