@@ -23,3 +23,50 @@ step:
   settings: Instellingen worden gelezen
   language: Taal wordt gekozen
   window: Venster wordt geopend
+
+settings:
+  title: Instellingen
+  enforced: Ingesteld door uw beheerder
+  failure:
+    title: De instelling kon niet worden opgeslagen
+    description: De vorige waarde blijft van kracht.
+  appearance:
+    title: Weergave
+    fontSize:
+      label: Lettergrootte
+      hint: 'In punten, van {$smallest :integer} tot {$largest :integer}.'
+    interfaceScale:
+      label: Schaal van de interface
+      hint: Vergroot of verkleint alles, ook de tekst.
+      percent: '{$percent :percent}'
+    preview:
+      label: Voorbeeld
+      sample: Zo ziet tekst eruit in Kide.
+    reset: Standaardwaarden herstellen
+  language:
+    title: Taal
+    label: Taal van de applicatie
+    hint: Concepten zijn nog niet nagekeken en kunnen fouten bevatten.
+    system: Zoals het systeem
+    draft: '{$language :string} (concept)'
+  log:
+    title: Logboek
+    level:
+      label: Niveau
+      hint: Elk niveau omvat de niveaus erboven.
+      off: Uit
+      error: Fouten
+      warning: Waarschuwingen
+      info: Informatie
+      debug: Foutopsporing
+      trace: Alles
+    days:
+      label: Bewaren in dagen
+      hint: Oudere logboeken worden verwijderd.
+    size:
+      label: Totale grootte in MiB
+      hint: De oudste logboeken worden verwijderd zodra ze meer ruimte innemen.
+    unlimited: Geen limiet
+    location: Locatie
+    unsaved: Het logboek wordt niet naar een bestand geschreven. De instellingen noemen geen bestand.
+    unreadable: De instellingen van het logboek zijn niet leesbaar. Tot het bestand is hersteld, gelden de standaardwaarden.

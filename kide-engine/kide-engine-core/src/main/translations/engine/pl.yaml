@@ -23,3 +23,50 @@ step:
   settings: Odczytywanie ustawień
   language: Wybieranie języka
   window: Otwieranie okna
+
+settings:
+  title: Ustawienia
+  enforced: Ustawione przez administratora
+  failure:
+    title: Nie udało się zapisać ustawienia
+    description: Nadal obowiązuje poprzednia wartość.
+  appearance:
+    title: Wygląd
+    fontSize:
+      label: Rozmiar czcionki
+      hint: 'W punktach, od {$smallest :integer} do {$largest :integer}.'
+    interfaceScale:
+      label: Skala interfejsu
+      hint: Powiększa lub zmniejsza wszystko, także teksty.
+      percent: '{$percent :percent}'
+    preview:
+      label: Podgląd
+      sample: Tak wyglądają teksty w Kide.
+    reset: Przywróć wartości domyślne
+  language:
+    title: Język
+    label: Język aplikacji
+    hint: Wersje robocze nie zostały jeszcze sprawdzone i mogą zawierać błędy.
+    system: Taki jak w systemie
+    draft: '{$language :string} (wersja robocza)'
+  log:
+    title: Dziennik
+    level:
+      label: Poziom
+      hint: Każdy poziom obejmuje poziomy powyżej.
+      off: Wyłączony
+      error: Błędy
+      warning: Ostrzeżenia
+      info: Informacje
+      debug: Debugowanie
+      trace: Wszystko
+    days:
+      label: Przechowywanie w dniach
+      hint: Starsze dzienniki są usuwane.
+    size:
+      label: Łączny rozmiar w MiB
+      hint: Najstarsze dzienniki są usuwane, gdy zajmą więcej miejsca.
+    unlimited: Bez limitu
+    location: Lokalizacja
+    unsaved: Dziennik nie jest zapisywany do pliku. Jego ustawienia nie wskazują żadnego pliku.
+    unreadable: Nie można odczytać ustawień dziennika. Do czasu naprawienia pliku obowiązują wartości domyślne.

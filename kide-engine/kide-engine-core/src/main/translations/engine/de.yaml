@@ -23,3 +23,50 @@ step:
   settings: Einstellungen werden gelesen
   language: Sprache wird gewählt
   window: Fenster wird geöffnet
+
+settings:
+  title: Einstellungen
+  enforced: Von der Administration vorgegeben
+  failure:
+    title: Die Einstellung konnte nicht gespeichert werden
+    description: Der bisherige Wert gilt weiter.
+  appearance:
+    title: Darstellung
+    fontSize:
+      label: Schriftgröße
+      hint: 'In Punkt, von {$smallest :integer} bis {$largest :integer}.'
+    interfaceScale:
+      label: Skalierung der Oberfläche
+      hint: Vergrößert oder verkleinert alles, auch die Schrift.
+      percent: '{$percent :percent}'
+    preview:
+      label: Vorschau
+      sample: So sehen Texte in Kide aus.
+    reset: Standard wiederherstellen
+  language:
+    title: Sprache
+    label: Sprache der Anwendung
+    hint: Entwürfe sind noch nicht geprüft und können Fehler enthalten.
+    system: Wie das System
+    draft: '{$language :string} (Entwurf)'
+  log:
+    title: Protokoll
+    level:
+      label: Stufe
+      hint: Jede Stufe schließt die darüber ein.
+      off: Aus
+      error: Fehler
+      warning: Warnungen
+      info: Informationen
+      debug: Fehlersuche
+      trace: Alles
+    days:
+      label: Aufbewahrung in Tagen
+      hint: Ältere Protokolle werden gelöscht.
+    size:
+      label: Gesamtgröße in MiB
+      hint: Die ältesten Protokolle werden gelöscht, sobald sie mehr Platz belegen.
+    unlimited: Unbegrenzt
+    location: Speicherort
+    unsaved: Das Protokoll wird nicht in eine Datei geschrieben. Seine Einstellungen nennen keine Datei.
+    unreadable: Die Einstellungen des Protokolls sind nicht lesbar. Bis die Datei repariert ist, gelten die Standardwerte.

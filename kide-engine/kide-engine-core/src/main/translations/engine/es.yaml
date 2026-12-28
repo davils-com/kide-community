@@ -23,3 +23,50 @@ step:
   settings: Leyendo los ajustes
   language: Eligiendo el idioma
   window: Abriendo la ventana
+
+settings:
+  title: Ajustes
+  enforced: Definido por su administrador
+  failure:
+    title: No se pudo guardar el ajuste
+    description: El valor anterior sigue vigente.
+  appearance:
+    title: Apariencia
+    fontSize:
+      label: Tamaño de letra
+      hint: 'En puntos, de {$smallest :integer} a {$largest :integer}.'
+    interfaceScale:
+      label: Escala de la interfaz
+      hint: Amplía o reduce todo, incluidos los textos.
+      percent: '{$percent :percent}'
+    preview:
+      label: Vista previa
+      sample: Así se ven los textos en Kide.
+    reset: Restablecer valores predeterminados
+  language:
+    title: Idioma
+    label: Idioma de la aplicación
+    hint: Los borradores aún no se han revisado y pueden contener errores.
+    system: Como el sistema
+    draft: '{$language :string} (borrador)'
+  log:
+    title: Registro
+    level:
+      label: Nivel
+      hint: Cada nivel incluye los anteriores.
+      off: Desactivado
+      error: Errores
+      warning: Advertencias
+      info: Información
+      debug: Depuración
+      trace: Todo
+    days:
+      label: Conservación en días
+      hint: Los registros más antiguos se eliminan.
+    size:
+      label: Tamaño total en MiB
+      hint: Los registros más antiguos se eliminan en cuanto ocupan más espacio.
+    unlimited: Sin límite
+    location: Ubicación
+    unsaved: El registro no se escribe en ningún archivo. Sus ajustes no indican ninguno.
+    unreadable: No se pueden leer los ajustes del registro. Se aplican los valores predeterminados hasta que se repare el archivo.

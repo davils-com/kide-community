@@ -17,10 +17,14 @@
 package com.davils.kide.engine.core.fixture
 
 import com.davils.katalog.directories.HostPath
+import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystemBuilder
 import com.davils.kiro.application.addon.filesystem.directories
 import java.io.File
 
-internal fun FileSystemBuilder.portable(root: File) {
-    directories { portableRoot = HostPath.parse(root.absolutePath) }
+internal fun FileSystemBuilder.portable(root: File, shared: File? = null) {
+    changeablePolicy = ChangeablePolicy.Warn
+    directories(shared = shared?.let(::hostPathOf)) { portableRoot = hostPathOf(root) }
 }
+
+internal fun hostPathOf(file: File): HostPath = HostPath.parse(file.absolutePath)

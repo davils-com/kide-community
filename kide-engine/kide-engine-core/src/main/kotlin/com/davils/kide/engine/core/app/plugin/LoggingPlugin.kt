@@ -22,5 +22,5 @@ import com.davils.kheck.core.terminal.ConsoleTarget
 import com.davils.kiro.application.addon.logging.Logging
 
 internal fun HostBuilder.logging() {
-    install(Logging) { kheck { console { target = ConsoleTarget.StandardError } } }
+    install(Logging) { kheck { console(CONSOLE) { target = ConsoleTarget.StandardError } } }
 }

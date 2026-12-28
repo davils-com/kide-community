@@ -16,27 +16,54 @@
 
 package com.davils.kide.engine.core.app.plugin
 
+import androidx.compose.runtime.Composable
 import com.davils.kaddon.core.HostBuilder
+import com.davils.kide.engine.core.app.EngineShell
 import com.davils.kide.engine.core.domain.model.Product
 import com.davils.kide.engine.core.presentation.main.Home
 import com.davils.kide.engine.core.presentation.main.MainWindow
+import com.davils.kide.engine.core.presentation.main.SettingsButton
 import com.davils.kide.engine.core.presentation.main.mainWindowOptions
 import com.davils.kide.engine.core.presentation.main.rememberMainWindowState
+import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
+import com.davils.kide.engine.core.presentation.settings.rememberSettingsWindowState
 import com.davils.kiro.application.addon.navigation.Navigation
-import com.davils.kiro.application.addon.navigation.shell.PlainShell
+import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.ui.desktop
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.ui.window.ChromeWindowState
+import com.davils.kiro.ui.window.titlebar.WindowTitle
 
-internal fun HostBuilder.navigation() {
+internal fun HostBuilder.navigation(settings: SettingsAddon) {
     install(Navigation) {
         windows(MainWindow)
         destinations(Home)
         ui {
-            shell(PlainShell())
+            shell(EngineShell)
             desktop {
                 name = Product.NAME
                 options { _ -> mainWindowOptions() }
-                state { _ -> rememberMainWindowState() }
+                state { window -> rememberStateOf(window) }
+                titleBar { session, window, title ->
+                    center { WindowTitle(title) }
+                    if (window.kind.id == MainWindow.id) {
+                        end { SettingsButton(onClick = { session.launch { show(settings) } }) }
+                    }
+                }
+                settings { show(settings) }
             }
         }
     }
+}
+
+private suspend fun DesktopSession.show(settings: SettingsAddon) {
+    val addons = application.host.addons
+    val window = addons.find(settings) ?: return
+    val _ = router.windows.open(window)
+}
+
+@Composable
+private fun rememberStateOf(window: WindowHandle): ChromeWindowState {
+    if (window.kind.id == SETTINGS_WINDOW) return rememberSettingsWindowState()
+    return rememberMainWindowState()
 }

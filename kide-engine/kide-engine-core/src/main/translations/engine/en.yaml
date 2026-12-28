@@ -29,3 +29,85 @@ step:
   language: Choosing the language
   # Shown while the main window opens.
   window: Opening the window
+
+settings:
+  # The title of the window with the settings and the label of the button that opens it.
+  title: Settings
+  # Shown below a setting the user cannot change because an administrator set it.
+  enforced: Set by your administrator
+  failure:
+    # The title of the message shown when a changed setting could not be saved.
+    title: The setting could not be saved
+    # What the user sees below that title.
+    description: The previous value stays in force.
+  appearance:
+    # The page with the settings of the look.
+    title: Appearance
+    fontSize:
+      # The label of the field for the size of texts.
+      label: Font size
+      # Below the field for the size of texts, with the smallest and the largest size.
+      hint: 'In points, from {$smallest :integer} to {$largest :integer}.'
+    interfaceScale:
+      # The label of the choice how large everything is shown.
+      label: Interface scale
+      # Below the choice how large everything is shown.
+      hint: Enlarges or reduces everything, the texts among it.
+      # One choice, such as 125 %.
+      percent: '{$percent :percent}'
+    preview:
+      # The label of a text that shows how texts look now.
+      label: Preview
+      # That text.
+      sample: This is how texts look in Kide.
+    # The button that takes the look back to its defaults.
+    reset: Restore defaults
+  language:
+    # The page with the language.
+    title: Language
+    # The label of the choice of the language.
+    label: Language of the application
+    # Below the choice of the language.
+    hint: Drafts have not been reviewed yet and may contain mistakes.
+    # The choice that follows the language of the system.
+    system: Same as the system
+    # A language nobody who speaks it has reviewed yet.
+    draft: '{$language :string} (draft)'
+  log:
+    # The page with the settings of the log.
+    title: Log
+    level:
+      # The label of the choice what is written to the log.
+      label: Level
+      # Below the choice what is written to the log.
+      hint: Every level includes the ones above it.
+      # Nothing is written.
+      off: 'Off'
+      # Only errors are written.
+      error: Errors
+      # Warnings and errors are written.
+      warning: Warnings
+      # What the application does is written as well.
+      info: Information
+      # What helps to find an error is written as well.
+      debug: Debugging
+      # Every step is written.
+      trace: Everything
+    days:
+      # The label of the field how many days the log is kept.
+      label: Keep for days
+      # Below the field how many days the log is kept.
+      hint: Older logs are deleted.
+    size:
+      # The label of the field how much space the old logs may take, in mebibytes.
+      label: Total size in MiB
+      # Below the field how much space the old logs may take.
+      hint: The oldest logs are deleted once they take more space.
+    # Shown in an empty field for a limit.
+    unlimited: No limit
+    # The label of the place of the log on the disk.
+    location: Location
+    # Shown when the log is not written to a file.
+    unsaved: The log is not written to a file. The settings of the log name no file.
+    # Shown when the file with the settings of the log cannot be read.
+    unreadable: The settings of the log cannot be read. The defaults apply until the file is repaired.

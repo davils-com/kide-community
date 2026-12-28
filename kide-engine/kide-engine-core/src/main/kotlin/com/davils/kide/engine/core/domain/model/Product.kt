@@ -17,6 +17,8 @@
 package com.davils.kide.engine.core.domain.model
 
 internal object Product {
+    const val ID: String = "kide"
+
     const val NAME: String = "Kide"
 
     const val VENDOR: String = "Davils"

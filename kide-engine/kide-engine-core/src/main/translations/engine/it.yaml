@@ -23,3 +23,50 @@ step:
   settings: Lettura delle impostazioni
   language: Scelta della lingua
   window: Apertura della finestra
+
+settings:
+  title: Impostazioni
+  enforced: Impostato dall’amministratore
+  failure:
+    title: Impossibile salvare l’impostazione
+    description: Resta valido il valore precedente.
+  appearance:
+    title: Aspetto
+    fontSize:
+      label: Dimensione del carattere
+      hint: 'In punti, da {$smallest :integer} a {$largest :integer}.'
+    interfaceScale:
+      label: Scala dell’interfaccia
+      hint: Ingrandisce o riduce tutto, testi compresi.
+      percent: '{$percent :percent}'
+    preview:
+      label: Anteprima
+      sample: Ecco come appaiono i testi in Kide.
+    reset: Ripristina valori predefiniti
+  language:
+    title: Lingua
+    label: Lingua dell’applicazione
+    hint: Le bozze non sono ancora state riviste e possono contenere errori.
+    system: Come il sistema
+    draft: '{$language :string} (bozza)'
+  log:
+    title: Registro
+    level:
+      label: Livello
+      hint: Ogni livello comprende quelli precedenti.
+      off: Disattivato
+      error: Errori
+      warning: Avvisi
+      info: Informazioni
+      debug: Debug
+      trace: Tutto
+    days:
+      label: Conservazione in giorni
+      hint: I registri più vecchi vengono eliminati.
+    size:
+      label: Dimensione totale in MiB
+      hint: I registri più vecchi vengono eliminati appena occupano più spazio.
+    unlimited: Nessun limite
+    location: Posizione
+    unsaved: Il registro non viene scritto in un file. Le sue impostazioni non ne indicano alcuno.
+    unreadable: Le impostazioni del registro non sono leggibili. Finché il file non viene riparato valgono i valori predefiniti.

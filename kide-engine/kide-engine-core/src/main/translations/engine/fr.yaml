@@ -23,3 +23,50 @@ step:
   settings: Lecture des réglages
   language: Choix de la langue
   window: Ouverture de la fenêtre
+
+settings:
+  title: Réglages
+  enforced: Défini par votre administrateur
+  failure:
+    title: Le réglage n’a pas pu être enregistré
+    description: La valeur précédente reste en vigueur.
+  appearance:
+    title: Apparence
+    fontSize:
+      label: Taille de police
+      hint: 'En points, de {$smallest :integer} à {$largest :integer}.'
+    interfaceScale:
+      label: Échelle de l’interface
+      hint: Agrandit ou réduit tout, y compris les textes.
+      percent: '{$percent :percent}'
+    preview:
+      label: Aperçu
+      sample: Voici l’aspect des textes dans Kide.
+    reset: Rétablir les valeurs par défaut
+  language:
+    title: Langue
+    label: Langue de l’application
+    hint: Les ébauches n’ont pas encore été relues et peuvent contenir des erreurs.
+    system: Comme le système
+    draft: '{$language :string} (ébauche)'
+  log:
+    title: Journal
+    level:
+      label: Niveau
+      hint: Chaque niveau comprend ceux qui le précèdent.
+      off: Désactivé
+      error: Erreurs
+      warning: Avertissements
+      info: Informations
+      debug: Débogage
+      trace: Tout
+    days:
+      label: Conservation en jours
+      hint: Les journaux plus anciens sont supprimés.
+    size:
+      label: Taille totale en Mio
+      hint: Les journaux les plus anciens sont supprimés dès qu’ils occupent plus d’espace.
+    unlimited: Sans limite
+    location: Emplacement
+    unsaved: Le journal n’est pas écrit dans un fichier. Ses réglages n’en indiquent aucun.
+    unreadable: Les réglages du journal sont illisibles. Les valeurs par défaut s’appliquent jusqu’à la réparation du fichier.

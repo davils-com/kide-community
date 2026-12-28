@@ -23,3 +23,50 @@ step:
   settings: Ayarlar okunuyor
   language: Dil seçiliyor
   window: Pencere açılıyor
+
+settings:
+  title: Ayarlar
+  enforced: Yöneticiniz tarafından belirlendi
+  failure:
+    title: Ayar kaydedilemedi
+    description: Önceki değer geçerli kalır.
+  appearance:
+    title: Görünüm
+    fontSize:
+      label: Yazı boyutu
+      hint: 'Punto olarak, {$smallest :integer} ile {$largest :integer} arasında.'
+    interfaceScale:
+      label: Arayüz ölçeği
+      hint: Metinler dahil her şeyi büyütür veya küçültür.
+      percent: '{$percent :percent}'
+    preview:
+      label: Önizleme
+      sample: Kide içinde metinler böyle görünür.
+    reset: Varsayılanları geri yükle
+  language:
+    title: Dil
+    label: Uygulamanın dili
+    hint: Taslaklar henüz gözden geçirilmedi ve hatalar içerebilir.
+    system: Sistemle aynı
+    draft: '{$language :string} (taslak)'
+  log:
+    title: Günlük
+    level:
+      label: Düzey
+      hint: Her düzey, üstündekileri de kapsar.
+      off: Kapalı
+      error: Hatalar
+      warning: Uyarılar
+      info: Bilgiler
+      debug: Hata ayıklama
+      trace: Her şey
+    days:
+      label: Saklama süresi (gün)
+      hint: Daha eski günlükler silinir.
+    size:
+      label: Toplam boyut (MiB)
+      hint: En eski günlükler, daha fazla yer kapladıklarında silinir.
+    unlimited: Sınırsız
+    location: Konum
+    unsaved: Günlük bir dosyaya yazılmıyor. Ayarlarında bir dosya belirtilmemiş.
+    unreadable: Günlük ayarları okunamıyor. Dosya onarılana kadar varsayılan değerler geçerlidir.

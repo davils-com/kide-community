@@ -18,11 +18,10 @@ package com.davils.kide.engine.core.app
 
 import com.davils.kide.engine.core.RELEASE
 import com.davils.kide.engine.core.app.plugin.enginePlugins
+import com.davils.kide.engine.core.domain.model.Product
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
 import com.davils.kore.core.version.SemanticVersion
-
-private const val ENGINE_ID: String = "kide"
 
 /**
  * Creates the engine of Kide: the application with its splash screen and its window, tied to the process it runs in.
@@ -39,7 +38,7 @@ private const val ENGINE_ID: String = "kide"
  */
 public fun engine(): Application = kiro {
     identity {
-        name = ENGINE_ID
+        name = Product.ID
         version = SemanticVersion.parse(RELEASE)
     }
     kaddon { enginePlugins() }

@@ -23,3 +23,50 @@ step:
   settings: جارٍ قراءة الإعدادات
   language: جارٍ اختيار اللغة
   window: جارٍ فتح النافذة
+
+settings:
+  title: الإعدادات
+  enforced: حدّده المسؤول
+  failure:
+    title: تعذّر حفظ الإعداد
+    description: تبقى القيمة السابقة سارية.
+  appearance:
+    title: المظهر
+    fontSize:
+      label: حجم الخط
+      hint: 'بالنقاط، من {$smallest :integer} إلى {$largest :integer}.'
+    interfaceScale:
+      label: مقياس الواجهة
+      hint: يكبّر كل شيء أو يصغّره، بما في ذلك النصوص.
+      percent: '{$percent :percent}'
+    preview:
+      label: معاينة
+      sample: هكذا تبدو النصوص في Kide.
+    reset: استعادة القيم الافتراضية
+  language:
+    title: اللغة
+    label: لغة التطبيق
+    hint: المسودات لم تُراجع بعد وقد تحتوي على أخطاء.
+    system: مثل النظام
+    draft: '{$language :string} (مسودة)'
+  log:
+    title: السجل
+    level:
+      label: المستوى
+      hint: يشمل كل مستوى المستويات التي فوقه.
+      off: متوقف
+      error: الأخطاء
+      warning: التحذيرات
+      info: المعلومات
+      debug: تصحيح الأخطاء
+      trace: كل شيء
+    days:
+      label: مدة الحفظ بالأيام
+      hint: تُحذف السجلات الأقدم.
+    size:
+      label: الحجم الإجمالي بالميبيبايت
+      hint: تُحذف أقدم السجلات عندما تشغل مساحة أكبر.
+    unlimited: بلا حد
+    location: الموقع
+    unsaved: لا يُكتب السجل في ملف. إعداداته لا تحدد أي ملف.
+    unreadable: تعذّرت قراءة إعدادات السجل. تسري القيم الافتراضية حتى يُصلَح الملف.

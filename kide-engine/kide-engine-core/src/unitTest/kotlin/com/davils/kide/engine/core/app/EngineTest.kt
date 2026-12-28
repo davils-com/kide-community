@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.app
 
 import com.davils.kaddon.core.HostState
+import com.davils.kaddon.core.addon.Addon
 import com.davils.kide.engine.core.app.plugin.enginePlugins
 import com.davils.kide.engine.core.fixture.portable
 import com.davils.kide.engine.core.fixture.scoped
@@ -28,6 +29,7 @@ import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.jvm
+import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.addon.translation.Translation
 import com.davils.kiro.application.testing.testApplication
 import com.davils.knot.testing.RecordingShutdownRuntime
@@ -35,6 +37,17 @@ import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
+
+private val installed: List<Addon<*, *, *>> = listOf(
+    Logging,
+    Process,
+    FileSystem,
+    Config,
+    Translation,
+    Shortcuts,
+    Navigation,
+    Desktop,
+)
 
 class EngineTest : FunSpec({
     context("the engine") {
@@ -57,7 +70,6 @@ class EngineTest : FunSpec({
                 application.start().failureOrNull() shouldBe null
                 application.host.state.value shouldBe HostState.Running
                 val addons = application.host.addons
-                val installed = listOf(Logging, Process, FileSystem, Config, Translation, Navigation, Desktop)
                 installed.filter { addon -> addons.find(addon) == null } shouldBe emptyList()
                 application.stop().isClean shouldBe true
             }
