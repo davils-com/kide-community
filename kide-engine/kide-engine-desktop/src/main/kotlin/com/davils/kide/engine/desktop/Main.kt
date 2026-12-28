@@ -16,8 +16,8 @@
 
 package com.davils.kide.engine.desktop
 
-import com.davils.kide.engine.core.engine
-import com.davils.kide.engine.core.runToExit
+import com.davils.kide.engine.core.app.engine
+import com.davils.kide.engine.core.app.runToExit
 import com.davils.knot.shutdown.process.ShutdownRuntime
 
 /**
