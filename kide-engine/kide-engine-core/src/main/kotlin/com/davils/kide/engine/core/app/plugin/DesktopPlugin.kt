@@ -18,7 +18,8 @@ package com.davils.kide.engine.core.app.plugin
 
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kide.engine.core.domain.model.Product
-import com.davils.kide.engine.core.presentation.splash.SplashWindow
+import com.davils.kide.engine.core.presentation.splash.controller.SplashController
+import com.davils.kide.engine.core.presentation.splash.page.SplashPage
 import com.davils.kide.engine.core.presentation.splash.splashWindowIcon
 import com.davils.kide.engine.core.presentation.splash.splashWindowStyle
 import com.davils.kiro.application.addon.desktop.Desktop
@@ -46,5 +47,5 @@ private fun SplashBuilder.engineSplash() {
     step(Navigation, "Opening the window")
     icon { splashWindowIcon() }
     style { splashWindowStyle() }
-    content { start -> SplashWindow(start) }
+    content(controller = ::SplashController) { controller -> SplashPage(controller) }
 }

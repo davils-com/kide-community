@@ -16,9 +16,13 @@
 
 package com.davils.kide.engine.core.presentation.splash.controller
 
+import com.davils.kide.engine.core.fixture.TestSplashContext
+import com.davils.kide.engine.core.fixture.scoped
+import com.davils.kiro.application.addon.desktop.splash.SplashStart
 import com.davils.kiro.ui.window.splash.Splash
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val NAME: String = "Kide"
@@ -27,24 +31,29 @@ private const val HALF: Float = 0.5f
 
 class SplashControllerTest : FunSpec({
     context("the controller of the splash screen") {
-        test("holds the start it was given last") {
-            val controller = SplashController(splash = Splash(name = NAME, progress = 0f), onClose = {})
-            controller.state.value.progress shouldBe 0f
-            val later = Splash(name = NAME, progress = HALF)
-            controller.follow(later)
-            controller.state.value shouldBe SplashState(later)
-            controller.state.value.progress shouldBe HALF
+        test("follows the start of the application") {
+            scoped { scope ->
+                val context = TestSplashContext(scope = scope, splash = Splash(name = NAME, progress = 0f))
+                val controller = SplashController(context)
+                controller.state.value.progress shouldBe 0f
+                val later = Splash(name = NAME, progress = HALF)
+                context.start.value = SplashStart(later)
+                controller.state.first { state -> state.progress == HALF } shouldBe SplashState(later)
+            }
         }
 
         test("counts a start without steps as complete") {
             SplashState(Splash(name = NAME)).progress shouldBe 1f
         }
 
-        test("closes what it was made for") {
-            val closed = AtomicInteger()
-            val controller = SplashController(splash = Splash(name = NAME), onClose = { closed.incrementAndGet() })
-            controller.close()
-            closed.get() shouldBe 1
+        test("closes the application") {
+            scoped { scope ->
+                val closed = AtomicInteger()
+                val splash = Splash(name = NAME)
+                val context = TestSplashContext(scope = scope, splash = splash, onClose = { closed.incrementAndGet() })
+                SplashController(context).close()
+                closed.get() shouldBe 1
+            }
         }
     }
 })

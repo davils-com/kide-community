@@ -16,13 +16,18 @@
 
 package com.davils.kide.engine.core.presentation.splash.page
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kide.engine.core.domain.model.Product
+import com.davils.kide.engine.core.fixture.TestSplashContext
+import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.presentation.splash.controller.SplashController
+import com.davils.kiro.application.addon.desktop.splash.SplashStart
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.splash.Splash
@@ -31,6 +36,8 @@ import com.davils.kiro.ui.window.splash.SplashStepStatus
 import io.kotest.core.spec.style.FunSpec
 
 private const val STEP: String = "Opening the log"
+
+private const val FAILURE: String = "Kide could not start"
 
 private val splash: Splash = Splash(
     name = Product.NAME,
@@ -45,11 +52,28 @@ class SplashPageTest : FunSpec({
     context("the page of the splash screen") {
         test("shows the phoenix, the name, the edition, the vendor, the copyright and the running step") {
             runComposeUiTest {
-                val controller = SplashController(splash = splash, onClose = {})
-                setContent { ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) } }
+                setContent {
+                    val scope = rememberCoroutineScope()
+                    val controller = remember { SplashController(TestSplashContext(scope = scope, splash = splash)) }
+                    ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) }
+                }
                 onNodeWithContentDescription(Product.NAME).assertIsDisplayed()
                 listOf(Product.NAME, "Community", Product.VENDOR, Product.COPYRIGHT, STEP).forEach { text ->
                     onNodeWithText(text).assertIsDisplayed()
+                }
+            }
+        }
+
+        test("follows the state of its controller") {
+            scoped { scope ->
+                val context = TestSplashContext(scope = scope, splash = splash)
+                val controller = SplashController(context)
+                runComposeUiTest {
+                    setContent { ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) } }
+                    onNodeWithText(STEP).assertIsDisplayed()
+                    context.start.value = SplashStart(Splash(name = Product.NAME, failure = FAILURE))
+                    waitUntil { controller.state.value.splash.isFailed }
+                    onNodeWithText(FAILURE).assertIsDisplayed()
                 }
             }
         }

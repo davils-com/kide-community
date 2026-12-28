@@ -16,21 +16,19 @@
 
 package com.davils.kide.engine.core.presentation.splash.controller
 
-import com.davils.kiro.ui.window.splash.Splash
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.davils.kiro.application.addon.desktop.splash.SplashContext
+import com.davils.kiro.application.core.controller.Controller
+import kotlinx.coroutines.launch
 
-internal class SplashController(splash: Splash, private val onClose: () -> Unit) {
-    private val mutableState: MutableStateFlow<SplashState> = MutableStateFlow(SplashState(splash))
-
-    val state: StateFlow<SplashState> = mutableState.asStateFlow()
-
-    fun follow(splash: Splash) {
-        mutableState.value = SplashState(splash)
+internal class SplashController(private val context: SplashContext) :
+    Controller<SplashState>(initial = SplashState(context.start.value.splash)) {
+    init {
+        val _ = context.scope.launch {
+            context.start.collect { start -> update { _ -> SplashState(start.splash) } }
+        }
     }
 
     fun close() {
-        onClose()
+        context.start.value.onClose()
     }
 }

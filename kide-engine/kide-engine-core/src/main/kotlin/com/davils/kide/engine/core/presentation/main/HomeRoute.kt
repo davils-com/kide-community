@@ -21,12 +21,13 @@ import com.davils.kide.engine.core.presentation.main.page.HomePage
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.core.controller.NoController
 
 internal object HomeRoute : Route {
     override fun toString(): String = "HomeRoute"
 }
 
-internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {
+internal val Home: Destination<HomeRoute, NoController> = destination(id = "home", path = "") {
     decode { HomeRoute }
     title { _ -> Product.NAME }
     content { _ -> HomePage() }

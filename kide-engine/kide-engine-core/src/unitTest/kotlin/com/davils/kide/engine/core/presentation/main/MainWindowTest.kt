@@ -16,11 +16,18 @@
 
 package com.davils.kide.engine.core.presentation.main
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+
+private const val PAGE: String = "page"
 
 @OptIn(ExperimentalTestApi::class)
 class MainWindowTest : FunSpec({
@@ -37,6 +44,13 @@ class MainWindowTest : FunSpec({
         test("starts on the home page") {
             "$HomeRoute" shouldBe "HomeRoute"
             Home.id shouldBe "home"
+        }
+
+        test("shows the home page without a controller") {
+            runComposeUiTest {
+                setContent { Box(modifier = Modifier.testTag(PAGE)) { Home.content(NoController) } }
+                onNodeWithTag(PAGE).assertExists()
+            }
         }
     }
 })

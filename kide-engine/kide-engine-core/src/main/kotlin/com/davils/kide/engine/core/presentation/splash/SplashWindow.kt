@@ -18,28 +18,16 @@ package com.davils.kide.engine.core.presentation.splash
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import com.davils.kide.engine.core.presentation.splash.controller.SplashController
-import com.davils.kide.engine.core.presentation.splash.page.SplashPage
 import com.davils.kide.engine.core.resources.Res
 import com.davils.kide.engine.core.resources.phoenix
-import com.davils.kiro.application.addon.desktop.splash.SplashStart
 import com.davils.kiro.ui.window.splash.SplashWindowStyle
 import org.jetbrains.compose.resources.painterResource
 import com.davils.kiro.ui.window.splash.splashWindowStyle as themedWindowStyle
 
 internal val SPLASH_WINDOW_SIZE: DpSize = DpSize(width = 640.dp, height = 400.dp)
-
-@Composable
-internal fun SplashWindow(start: SplashStart) {
-    val controller = remember { SplashController(splash = start.splash, onClose = start.onClose) }
-    SideEffect { controller.follow(start.splash) }
-    SplashPage(controller)
-}
 
 @Composable
 internal fun splashWindowIcon(): Painter = painterResource(Res.drawable.phoenix)
