@@ -1,0 +1,92 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# What the pipeline of Kide does. Every key overrides a default of
+# actions/plan/defaults.yml in davils-com/kotlin-workflow; a key that is not there stops the run.
+version: 1
+gradle:
+  args: ["--stacktrace"]
+
+check:
+  tasks: [check]
+  reproducible:
+    clean-tasks:
+      - ":kide-sdk:kide-sdk-core:clean"
+      - ":kide-engine:kide-engine-core:clean"
+      - ":kide-engine:kide-engine-desktop:clean"
+    tasks:
+      - ":kide-sdk:kide-sdk-core:jar"
+      - ":kide-engine:kide-engine-core:jar"
+      - ":kide-engine:kide-engine-desktop:jar"
+    artifacts:
+      - "kide-sdk/kide-sdk-core/build/libs/*.jar"
+      - "kide-engine/kide-engine-core/build/libs/*.jar"
+      - "kide-engine/kide-engine-desktop/build/libs/*.jar"
+
+policy:
+  # Kide runs on the desktop of every operating system, so develop, main and a tag run on Windows and on macOS too. On
+  # develop and main kotlin-workflow makes macOS an optional runner, which holds nothing up; a tag needs it.
+  push-develop:
+    stages: [check, snapshot]
+    os: [ubuntu-latest, windows-latest, macos-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  push-main:
+    os: [ubuntu-latest, windows-latest, macos-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  tag:
+    os: [ubuntu-latest, windows-latest, macos-latest]
+
+security:
+  gradle:
+    tasks: ["kreateAssurance"]
+  dependency-submission:
+    enabled: false
+
+# Only the SDK is published. The engine is a program and no library, so nothing compiles against it.
+publish:
+  runs-on: ubuntu-latest
+  build-tasks: [assemble]
+  tasks:
+    - ":kide-sdk:kide-sdk-core:publishAllPublicationsToDavilsRepository"
+
+snapshot:
+  # Kide's own build makes every build without a release tag a snapshot.
+  kreate-snapshot: false
+
+release:
+  publications:
+    discovery: explicit
+    list:
+      - path: com/davils/kide-sdk-core
+        artifact: kide-sdk-core
+        task: ":kide-sdk:kide-sdk-core:publishMavenPublicationToDavilsRepository"
+  attest:
+    subjects:
+      - "kide-sdk/kide-sdk-core/build/libs/*.jar"
+  github-release:
+    enabled: false
+
+# How a pull request of Dependabot repairs itself, see CONTRIBUTING.md, "Changing a Dependency".
+dependencies:
+  lock:
+    invocations:
+      - ["kreateResolveAndLockAll", "--write-locks", "--no-configuration-cache"]
+  verification:
+    tasks: [check]
