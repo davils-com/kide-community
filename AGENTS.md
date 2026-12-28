@@ -73,11 +73,14 @@ presentation/
 
 - A page is a composable `<Name>Page` that takes its controller, reads its state with `collectAsState` and calls its
   functions. It holds no logic and never sees a repository or a use case.
-- A controller is a plain class `<Name>Controller`. It gets everything through its constructor, including the
-  `CoroutineScope` it works in, holds one private `MutableStateFlow` and shows it as `val state: StateFlow<<Name>State>`.
-  Every action of the user is a function of it. It never touches Compose.
+- A controller is a class `<Name>Controller` that extends `Controller<<Name>State>` of Kiro. A destination, a window kind
+  and the splash screen accept nothing else, so the compiler enforces it. It gets everything through its constructor,
+  including the `CoroutineScope` it works in, and changes its state only through `update`. Every action of the user is a
+  function of it. It never touches Compose.
+- The controller of a page is created in its destination, that of a window in its window kind. A page finds the
+  controller of its window with `controllerOf`, never through a global value.
 - The state is an immutable `internal data class <Name>State`; what follows from it is a computed property.
-- A page without state and actions has no controller, and a window without them has no window controller.
+- A page or a window without state and actions says so with `NoController`.
 - The parts of one page that are too large for its file lie in a package below `page/`, such as `page/phoenix`.
 
 Tests mirror the packages of what they test.
@@ -157,6 +160,8 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
 - **It shows the real start.** Its steps are addons of the engine and its phoenix grows with their progress; nothing is
   invented. `MINIMUM_DURATION` only keeps it on the screen long enough for the phoenix to be complete.
 - **The phoenix is drawn from the logo.** `silhouetteOf` reads `phoenix.svg`, so a new logo changes the scene as well.
+- **It has a controller like every page**, given to `content` in `DesktopPlugin.kt`. The other `content` of Kiro, which
+  draws the start directly, is not used.
 - **It respects the user.** Where the system asks for less motion, the phoenix is there at once.
 - **The edition** is `Product.edition`. It is Community here; Professional and Enterprise come with their plugins.
 
