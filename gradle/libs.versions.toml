@@ -39,11 +39,15 @@ kaddon-core = { module = "com.davils:kaddon-core", version.ref = "kaddon" }
 
 # kiro: the application framework of the engine, its addons and the components of its windows
 kiro-application-core = { module = "com.davils:kiro-application-core", version.ref = "kiro" }
+kiro-application-addon-config = { module = "com.davils:kiro-application-addon-config", version.ref = "kiro" }
 kiro-application-addon-desktop = { module = "com.davils:kiro-application-addon-desktop", version.ref = "kiro" }
+kiro-application-addon-filesystem = { module = "com.davils:kiro-application-addon-filesystem", version.ref = "kiro" }
 kiro-application-addon-logging = { module = "com.davils:kiro-application-addon-logging", version.ref = "kiro" }
 kiro-application-addon-navigation = { module = "com.davils:kiro-application-addon-navigation", version.ref = "kiro" }
 kiro-application-addon-process = { module = "com.davils:kiro-application-addon-process", version.ref = "kiro" }
+kiro-application-addon-translation = { module = "com.davils:kiro-application-addon-translation", version.ref = "kiro" }
 kiro-application-testing = { module = "com.davils:kiro-application-testing", version.ref = "kiro" }
+kiro-translation-core = { module = "com.davils:kiro-translation-core", version.ref = "kiro" }
 kiro-ui-motion = { module = "com.davils:kiro-ui-motion", version.ref = "kiro" }
 kiro-ui-window = { module = "com.davils:kiro-ui-window", version.ref = "kiro" }
 
@@ -79,6 +83,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose" }
+kiro-application-gradle = { module = "com.davils:kiro-application-gradle", version.ref = "kiro" }
 kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
 
 [bundles]
@@ -92,10 +97,14 @@ build-logic = [
 # the addons of kiro the engine installs and the parts of its splash screen
 engine = [
     "kiro-application-core",
+    "kiro-application-addon-config",
     "kiro-application-addon-desktop",
+    "kiro-application-addon-filesystem",
     "kiro-application-addon-logging",
     "kiro-application-addon-navigation",
     "kiro-application-addon-process",
+    "kiro-application-addon-translation",
+    "kiro-translation-core",
     "kiro-ui-motion",
     "kiro-ui-window",
 ]

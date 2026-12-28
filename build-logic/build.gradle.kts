@@ -29,6 +29,19 @@ kotlin {
     }
 }
 
+val kiroPluginScope = configurations.dependencyScope("kiroPluginScope")
+val kiroPluginClasspath = configurations.resolvable("kiroPluginClasspath") {
+    extendsFrom(kiroPluginScope.get())
+    isTransitive = false
+}
+val kiroPlugin = tasks.register<Sync>("kiroPlugin") {
+    from(kiroPluginClasspath)
+    into(layout.buildDirectory.dir("kiro-plugin"))
+    rename { "kiro-application-gradle.jar" }
+}
+
 dependencies {
+    kiroPluginScope(libs.kiro.application.gradle)
+    implementation(files(layout.buildDirectory.file("kiro-plugin/kiro-application-gradle.jar")) { builtBy(kiroPlugin) })
     implementation(libs.bundles.build.logic)
 }
