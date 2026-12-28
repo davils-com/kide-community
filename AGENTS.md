@@ -173,6 +173,37 @@ which `kide.translations` applies, checks the files and generates `EngineTexts` 
 - **The user decides.** The language is that of the system unless `language.yaml` in the directory of the configuration
   names another one; an administrator can enforce it. A test keeps its files in a directory of its own, with `portable`.
 
+## Settings
+
+Kide keeps its settings with `Config` of Kiro, one YAML file per topic in the directory of the configuration. The
+window of the settings changes them, and so does anyone who edits a file: both apply at once.
+
+- **An administrator has the last word.** From weak to strong: the defaults in the code, the shared directory, the files
+  of the user, the environment (`LOGGING_...`, for the log only) and the policy. A page locks an enforced value and says
+  so. It never offers a change that cannot take effect.
+- **A change is saved or refused, never lost.** A repository returns whether the value was saved. The controller tells
+  the page when it was not, and the old value stays.
+- **Only the changed value is written.** The defaults stay in the code, so that a later release can change them.
+- **`Settings` is an addon of its own**, in `SettingsPlugin.kt`: it contributes the window, its pages, its menu and
+  the shortcut. A page of a plugin comes the same way, through the extension points of Kiro.
+- **The font size is in points and the scale in percent.** Kiro keeps both as factors; 14 points are the factor 1. Only
+  the mappers convert.
+
+## Log
+
+- **The console is declared in the code, the file in the defaults.** `LoggingPlugin.kt` holds the console, which also
+  takes the records when the file cannot be written. `LoggingDefaults.kt` holds the file, because the settings can
+  change only what the code does not declare.
+- **The defaults are chosen for critical infrastructure**: every batch reaches the disk before the next one, one process
+  writes a file at a time, secrets and personal data are masked, and the format is JSON after the Elastic Common Schema.
+- **Nothing hidden shortens the time the log is kept.** The number of files has no limit, because one would delete
+  records before the days the user chose are over. Age and total size have one.
+- **Broken settings never silence the log.** Kide starts with the defaults, says so on the page and does not overwrite
+  the file. A broken policy refuses the start.
+- **`LogSettings.kt` copies the settings by hand**, because Kheck has no `copy`. Its test fails when a release of Kheck
+  adds an option that the copy would lose.
+- **The log is not sealed yet.** Whoever can write the file can change it unnoticed.
+
 ## End of the program
 
 `main` ends the process with the exit code of `runToExit`, through `ShutdownRuntime` of Knot. It never calls

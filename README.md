@@ -3,8 +3,8 @@
 Kide is the desktop IDE of Davils: an open engine that everything else extends as a plugin. The engine and the plugin
 SDK are open source; some plugins of Davils will need a license.
 
-Kide is in development and has no release yet. Today it starts, shows its splash screen and opens an empty window. It
-does not load plugins yet.
+Kide is in development and has no release yet. Today it starts, shows its splash screen, opens an empty window and has
+settings for its look, its language and its log. It does not load plugins yet.
 
 ## Modules
 
@@ -35,11 +35,53 @@ Kiro has no release yet. Until it has one, publish it from its own repository to
 
 That builds the native code of Kiro for the platform it runs on and needs CMake and Ninja.
 
+## Settings
+
+The gear in the title bar opens the settings, and so does Ctrl+Alt+S, or Cmd+Option+S on macOS. Every change applies at
+once and is kept. Kide stores the settings as YAML, in `~/.config/kide` on Linux; a file changed by hand applies at
+once as well.
+
+| File | Holds |
+|---|---|
+| `appearance.yaml` | `textScale`, where 1.0 is 14 points, and `interfaceScale`, where 1.0 is 100 % |
+| `language.yaml` | The language and the region |
+| `logging.yaml` | The level of the log, its files, how long they are kept and what is masked |
+| `shortcuts.yaml` | The shortcuts |
+
+### For administrators
+
+The same files in `/etc/xdg/kide` set defaults for every user of a Linux computer. Those in `/etc/xdg/kide/policy`
+enforce a value: Kide shows it, and the user cannot change it. This `logging.yaml` enforces the level and a year of logs:
+
+```yaml
+level: info
+sinks:
+  file:
+    retention:
+      maxAge: 365d
+```
+
+The files of a policy belong to the administrator and must not be writable for anyone else. A policy Kide cannot read
+stops the start, so that nothing runs without it.
+
+## Log
+
+Kide writes its log to `~/.local/state/kide/logs/kide.log` on Linux, one JSON object per line after the Elastic Common
+Schema. The settings show the place on this computer. A new file begins every day and at 32 MiB, old ones are compressed
+and are deleted after 30 days or once all of them take more than 1 GiB. Passwords, tokens and personal data are masked.
+
+- The first records of a start, until the settings are open, go to the console only.
+- A second Kide of the same user cannot write to the same file and logs to the console.
+- After a crash Kide keeps a report without the message of the error in `~/.local/state/kide/crashes`, at most 20 of them
+  and for 30 days.
+- The log is not protected against changes by somebody who can write to the file. Send it to a central system where you
+  need that.
+
 ## Language
 
 Kide speaks English and German. French, Spanish, Italian, Dutch, Polish, Turkish and Arabic are drafts that nobody who
-speaks the language has reviewed yet. It follows the language of the system. To choose another one, write it to
-`language.yaml` in the directory of the configuration, which is `~/.config/kide` on Linux:
+speaks the language has reviewed yet. It follows the language of the system. Choose another one in the settings
+or in `language.yaml`:
 
 ```yaml
 language: fr
