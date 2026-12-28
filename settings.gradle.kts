@@ -107,7 +107,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kide"
+rootProject.name = "kide-community"
 
 include(":kide-sdk:kide-sdk-core")
 include(":kide-engine:kide-engine-core")
