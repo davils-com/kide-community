@@ -29,13 +29,13 @@ We acknowledge a report within three working days and agree on a disclosure date
 ## Threat Model
 
 Kide is a desktop program that runs with the privileges of the user who starts it. The engine opens no connection of
-its own. Its attack surface is its process, the plugins somebody installs, its dependencies and its build.
+its own and has no HTTP client, and the SDK offers none. Its attack surface is its process, the plugins somebody installs, its dependencies and its build.
 
 - **A plugin has the rights of the user.** It runs in the process of Kide. Its class space keeps it away from classes it
   should not use and is no sandbox: reflection, files and the network stay within its reach. Whoever trusts a publisher
   trusts its code.
-- **Capabilities are information, not a boundary.** `kide.http` and `kide.files` decide what the SDK hands to a plugin,
-  and Kide shows them before the installation. They do not stop code that goes around the SDK.
+- **Capabilities are information, not a boundary.** `kide.files` decides what the SDK hands to a plugin, and Kide
+  shows it before the installation. It does not stop code that goes around the SDK.
 - **Only signed plugins run.** At the installation and at every start Kide checks the limits of the archive, its
   manifest, its signature over every file, its publisher, the blocks of the policy, the digest of what was installed and
   the version of the SDK. A plugin somebody changed on the disk does not start.

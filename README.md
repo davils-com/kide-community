@@ -43,9 +43,9 @@ That builds the native code of Kiro for the platform it runs on and needs CMake 
 
 ## Plugins
 
-The page "Plugins" of the settings shows what is installed. Drop the file of a plugin on it or choose the file there.
-Kide checks it, shows its publisher and what it asks for, and installs it when you agree. A plugin runs at once, without
-a restart, and can be switched off, updated with a newer file and removed on the same page.
+The page "Installed plugins" of the settings shows what is installed. Drop the file of a plugin on it or choose the file
+there. Kide checks it, shows its publisher and what it asks for, and installs it when you agree. A plugin runs at once,
+without a restart, and can be switched off, updated with a newer file and removed on the same page.
 
 | Start Kide with | To |
 |---|---|
@@ -54,8 +54,8 @@ a restart, and can be switched off, updated with a newer file and removed on the
 
 ### Your first plugin
 
-A plugin is a project of its own. [examples/ping](examples/ping) is a complete one: it checks an address with the HTTP
-client of Kide, has a page, settings, a shortcut and tests.
+A plugin is a project of its own. [examples/ping](examples/ping) is a complete one: it answers a ping, with a page,
+settings, a shortcut and tests.
 
 `build.gradle.kts` names Kotlin and the plugin of the SDK, which adds the SDK itself:
 
@@ -76,7 +76,7 @@ name: Hello
 version: 1.0.0
 entry: com.acme.hello.HelloPlugin
 sdk: ^1.0
-capabilities: [kide.http]
+capabilities: [kide.files]
 ```
 
 And one class describes the plugin:
@@ -87,7 +87,7 @@ class HelloPlugin : Plugin<Hello>({
         text(HelloSettings::name, label = Message.of("Name")) { value -> copy(name = value) }
     }
 
-    start { Hello(http = http, scope = scope, settings = settings.get()) }
+    start { Hello(files = files, scope = scope, settings = settings.get()) }
     stop { hello -> hello.close() }
 
     val page = page(HelloRoute, id = "hello", title = Message.of("Hello")) { hello -> HelloPage(hello) }
@@ -95,18 +95,20 @@ class HelloPlugin : Plugin<Hello>({
 })
 ```
 
-`start` runs once and creates the state of the plugin, here `Hello`. Every page, menu and shortcut gets that same object
-until the plugin is unloaded. In `start` everything Kide offers is at hand: `http`, `files`, `data`, `log`, `events`,
-`windows`, `plugins` and `scope`, which ends with the plugin. `http` and `files` need `kide.http` and `kide.files` among
-the `capabilities` of the manifest. The HTTP client is ready and shares its connections with all of Kide; `http.config {
-}` derives one with other settings.
+The settings of a plugin stand under "Plugins" and are found by the search. Plugins that belong together name the same
+`topic` in `settings`, a `SettingsTopic`, and share a dropdown there as soon as there are two of them.
 
-A test runs the plugin as Kide does, and no request leaves the process:
+`start` runs once and creates the state of the plugin, here `Hello`. Every page, menu and shortcut gets that same object
+until the plugin is unloaded. In `start` everything Kide offers is at hand: `files`, `data`, `log`, `events`, `windows`,
+`plugins` and `scope`, which ends with the plugin. `files` needs `kide.files` among the `capabilities` of the manifest.
+What a library of the plugin logs through SLF4J goes into the log of Kide.
+
+A test runs the plugin as Kide does, with its files in a directory of its own:
 
 ```kotlin
-testPlugin(HelloPlugin(), http = { respondOk() }, settings = "name: Ada") {
-    state.greet()
-    requests.size shouldBe 1
+testPlugin(HelloPlugin(), settings = "name: Ada") {
+    state.greet() shouldBe "Hello Ada"
+    open(HelloRoute) shouldBe true
 }
 ```
 
@@ -146,6 +148,10 @@ The gear in the title bar opens the settings, and so does Ctrl+Alt+S, or Cmd+Opt
 once and is kept. Kide stores the settings as YAML, in `~/.config/kide` on Linux; a file changed by hand applies at
 once as well.
 
+Pages that belong together share a dropdown, and the line above a page says where it is. The search at the top left,
+also behind Ctrl+F, finds every setting by its name, those of plugins included. While you type, only what matches stays
+visible; Enter goes to the setting and Escape shows everything again.
+
 | File | Holds |
 |---|---|
 | `appearance.yaml` | `textScale`, where 1.0 is 14 points, and `interfaceScale`, where 1.0 is 100 % |
@@ -175,6 +181,8 @@ stops the start, so that nothing runs without it.
 Kide writes its log to `~/.local/state/kide/logs/kide.log` on Linux, one JSON object per line after the Elastic Common
 Schema. The settings show the place on this computer. A new file begins every day and at 32 MiB, old ones are compressed
 and are deleted after 30 days or once all of them take more than 1 GiB. Passwords, tokens and personal data are masked.
+
+The console shows the same records in color, one part of a line per color, when it is a terminal.
 
 - The first records of a start, until the settings are open, go to the console only.
 - A second Kide of the same user cannot write to the same file and logs to the console.

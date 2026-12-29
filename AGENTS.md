@@ -11,7 +11,7 @@ Davils will be licensed; they never live in this repository.
 | Module | Artifact | Purpose |
 |---|---|---|
 | `kide-sdk` | - | The parent folder of the modules of the SDK, without a build file of its own |
-| `kide-sdk/kide-sdk-core` | `com.davils:kide-sdk-core` | What a plugin compiles against: the DSL of `Plugin`, with Kaddon, Kiro, Compose and the client of Ktor handed on |
+| `kide-sdk/kide-sdk-core` | `com.davils:kide-sdk-core` | What a plugin compiles against: the DSL of `Plugin`, with Kaddon, Kiro and Compose handed on |
 | `kide-sdk/kide-sdk-manifest` | `com.davils:kide-sdk-manifest` | `META-INF/kide/plugin.yaml`, the icon and the packages Kide shares, for the engine and the tools |
 | `kide-sdk/kide-sdk-archive` | `com.davils:kide-sdk-archive` | Packs a plugin into one archive and checks it as Kide does |
 | `kide-sdk/kide-sdk-gradle` | `com.davils:kide-sdk-gradle` | The Gradle plugin `com.davils.kide.plugin`: packs, checks and signs |
@@ -251,6 +251,15 @@ window of the settings changes them, and so does anyone who edits a file: both a
 - **The window is an addon of its own**, in `SettingsAddon.kt`: it contributes the window, its pages, its menu and
   the shortcut. The page of a plugin is described with `settings` of the SDK and drawn by Kide, so that every page looks
   alike and locks enforced values.
+- **Two topics become a dropdown, on every level.** Nothing gathers in the root of the menu: as soon as two pages or two
+  dropdowns belong together, they share one, and it may lie in another one. `topic` of the SDK does it: it shows a
+  dropdown from two entries on and the entry alone before that. The pages of plugins stand under
+  `SettingsTopic.Plugins`, and several plugins share a dropdown below it when they name the same `topic`.
+- **Every heading can be found.** `SettingsField` and `Findable` take the label of a setting as a `Message` and hide
+  themselves while the user searches for something else. A new setting is added to `SettingsHeadings` as well;
+  `SettingsHeadingsTest` fails until it is. The headings of plugins come from what they describe.
+- **The search belongs to the window**, in `SettingsSearchController`. The menu shows at most ten hits with the way to
+  them, the page only what matches. The breadcrumb above the page comes from the menu and is never written by hand.
 - **The font size is in points and the scale in percent.** Kiro keeps both as factors; 14 points are the factor 1. Only
   the mappers convert.
 
@@ -262,9 +271,10 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 - **One coherent DSL.** A plugin is one class that extends `Plugin<S>` and describes everything in one block. What it
   can do is a function of `PluginBuilder`; what it gets while it runs is a property of `PluginScope`. No second way
   beside it.
-- **Nothing is created twice.** A plugin gets the HTTP client, the files, the log, the events and its scope from Kide.
-  `SharedHttp` owns the only engine of HTTP; a plugin derives a client from it and cannot close it for the others. What
-  a new service needs is added to `PluginScope`, so that no plugin builds its own.
+- **Nothing is created twice.** A plugin gets the files, the log, the events and its scope from Kide. What a new
+  service needs is added to `PluginScope`, so that no plugin builds its own.
+- **Nothing goes over the network.** The engine has no HTTP client and the SDK offers none. Ask before anything of Kide
+  opens a connection.
 - **One state per loaded plugin.** `start` creates it, and pages, menus and shortcuts all get the same object.
 - **YAML in `META-INF/kide`.** `plugin.yaml` is the only manifest and `icon.svg` beside it the picture, which needs no
   entry. A key nobody knows is refused.
@@ -282,6 +292,11 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 - **The console is declared in the code, the file in the defaults.** `LoggingAddon.kt` holds the console, which also
   takes the records when the file cannot be written. `LoggingDefaults.kt` holds the file, because the settings can
   change only what the code does not declare.
+- **The console is for people, the file for machines.** `ConsoleTheme.kt` gives every part of a line its own color and
+  keeps red for the level, the message and the type of a failure. The console writes to the standard output, because an
+  IDE paints all of the standard error red. Colors appear only in a terminal, and in a run through Gradle, which sets
+  `FORCE_COLOR`; a pipe or a service gets plain text.
+- **SLF4J ends in the log of Kide.** `install(Slf4j)` connects it, for the libraries of the engine and of the plugins.
 - **The defaults are chosen for critical infrastructure**: every batch reaches the disk before the next one, one process
   writes a file at a time, secrets and personal data are masked, and the format is JSON after the Elastic Common Schema.
 - **Nothing hidden shortens the time the log is kept.** The number of files has no limit, because one would delete
