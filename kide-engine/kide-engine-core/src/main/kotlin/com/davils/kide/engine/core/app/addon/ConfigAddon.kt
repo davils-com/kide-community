@@ -18,7 +18,9 @@ package com.davils.kide.engine.core.app.addon
 
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kide.engine.core.app.addon.log.LOGGING_DEFAULTS
+import com.davils.kide.engine.core.data.dto.OnboardingRecord
 import com.davils.kide.engine.core.data.dto.plugin.RegisterRecord
+import com.davils.kide.engine.core.data.service.onboardingConfiguration
 import com.davils.kide.engine.core.data.service.plugin.pluginsConfiguration
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.OnInvalidText
@@ -35,6 +37,7 @@ internal fun HostBuilder.config() {
         appearance()
         shortcuts()
         crashReports()
+        configuration(onboardingConfiguration, defaults = OnboardingRecord()) { onInvalid = OnInvalidText.Defaults }
         configuration(pluginsConfiguration, defaults = RegisterRecord()) { onInvalid = OnInvalidText.Defaults }
     }
 }
