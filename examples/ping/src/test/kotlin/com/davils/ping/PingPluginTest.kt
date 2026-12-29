@@ -16,7 +16,10 @@
 
 package com.davils.ping
 
+import com.davils.katalog.core.file.getOrNull
+import com.davils.katalog.core.readText
 import com.davils.kide.sdk.testing.testPlugin
+import com.davils.kiro.application.addon.filesystem.FileSystem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -49,6 +52,16 @@ class PingPluginTest {
         testPlugin(PingPlugin()) {
             assertTrue(open(PingRoute))
             assertTrue(unload())
+        }
+    }
+
+    @Test
+    fun createsAProject(): Unit = runBlocking {
+        testPlugin(PingPlugin()) {
+            val project = createProject(template = "notes", name = "Nori")
+            val files = checkNotNull(navigation.host.addons.find(FileSystem))
+            val readme = files.readText(project.root.resolve("README.md")).getOrNull()
+            assertEquals(expected = "# Nori\n\nWhat answered, and how fast.\n", actual = readme)
         }
     }
 

@@ -41,5 +41,11 @@ class PingPlugin : Plugin<Ping>({
     val page = page(PingRoute, id = "ping", title = Message.of("Ping")) { ping -> PingPage(ping) }
     menu(Menus.Main) { item(page, icon = IconKey("activity")) }
     shortcut(PingNow) { ping -> ping.start() }
+    projectTemplate(
+        id = "notes",
+        title = Message.of("Ping notes"),
+        description = Message.of("A folder for what answered, with a README."),
+        icon = IconKey("activity"),
+    ) { _ -> text("README.md", "# $name\n\nWhat answered, and how fast.\n") }
     tray { ping -> item(label = "Ping", onClick = ping::start) }
 })

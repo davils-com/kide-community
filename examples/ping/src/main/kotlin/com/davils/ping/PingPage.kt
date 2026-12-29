@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.davils.kide.sdk.core.project.currentProject
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.text.Text
 
@@ -31,6 +32,7 @@ import com.davils.kiro.ui.components.text.Text
 fun PingPage(ping: Ping) {
     val history by ping.history.collectAsState()
     Column(modifier = Modifier.padding(32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        currentProject()?.let { project -> Text("Project ${project.name}") }
         Button(onClick = ping::start) { Text("Ping") }
         history.forEach { answer -> Text("$answer") }
     }
