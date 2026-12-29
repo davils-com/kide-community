@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kide.sdk.core.Menus
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.ShellScope
 import com.davils.kiro.application.addon.navigation.shell.shellStyle
@@ -51,7 +52,7 @@ internal object SettingsShell : Shell {
 
 @Composable
 private fun ShellScope.Pages(isWide: Boolean) {
-    val tree = menu(SettingsMenu)
+    val tree = menu(Menus.Settings)
     val state = remember { SidebarState(isInitiallyOpen = isWide) }
     LaunchedEffect(isWide) { state.show(isWide) }
     SidebarProvider(state = state, isShortcutEnabled = false) {

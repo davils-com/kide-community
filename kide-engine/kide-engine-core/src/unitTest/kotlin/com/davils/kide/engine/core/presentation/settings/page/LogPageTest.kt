@@ -21,12 +21,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.davils.kide.engine.core.data.dto.LogFileRecord
-import com.davils.kide.engine.core.data.dto.LogRecord
+import com.davils.kide.engine.core.data.dto.log.LogFileRecord
+import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.LogMock
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.fixture.scoped
-import com.davils.kide.engine.core.presentation.settings.controller.LogController
+import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kore.kheck.LogLevel

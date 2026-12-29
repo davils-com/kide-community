@@ -25,6 +25,7 @@ compose {
         application {
             mainClass = "$modulePackage.MainKt"
             jvmArgs += "--enable-native-access=ALL-UNNAMED"
+            jvmArgs += "-Djava.net.useSystemProxies=true"
         }
     }
 }

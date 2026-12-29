@@ -17,7 +17,7 @@
 package com.davils.kide.engine.core.presentation.settings
 
 import com.davils.kide.engine.core.data.repository.LogRepository
-import com.davils.kide.engine.core.presentation.settings.controller.LogController
+import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
 import com.davils.kide.engine.core.presentation.settings.page.LogPage
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.route.Destination

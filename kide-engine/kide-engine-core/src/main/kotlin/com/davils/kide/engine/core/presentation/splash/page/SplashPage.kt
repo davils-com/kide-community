@@ -20,7 +20,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.davils.kide.engine.core.domain.model.Product
+import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.presentation.splash.controller.SplashController
 import com.davils.kide.engine.core.presentation.splash.page.phoenix.PhoenixBackdrop
 import com.davils.kide.engine.core.resources.Res

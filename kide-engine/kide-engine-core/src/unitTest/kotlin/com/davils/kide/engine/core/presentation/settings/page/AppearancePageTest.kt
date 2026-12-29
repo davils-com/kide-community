@@ -28,7 +28,7 @@ import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.domain.usecase.ResetDisplay
 import com.davils.kide.engine.core.fixture.scoped
-import com.davils.kide.engine.core.presentation.settings.controller.AppearanceController
+import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec

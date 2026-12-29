@@ -17,7 +17,7 @@
 package com.davils.kide.engine.core.presentation.settings
 
 import com.davils.kide.engine.core.data.repository.LanguageRepository
-import com.davils.kide.engine.core.presentation.settings.controller.LanguageController
+import com.davils.kide.engine.core.presentation.settings.controller.language.LanguageController
 import com.davils.kide.engine.core.presentation.settings.page.LanguagePage
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.route.Destination

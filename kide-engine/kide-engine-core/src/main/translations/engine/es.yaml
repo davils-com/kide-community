@@ -70,3 +70,55 @@ settings:
     location: Ubicación
     unsaved: El registro no se escribe en ningún archivo. Sus ajustes no indican ninguno.
     unreadable: No se pueden leer los ajustes del registro. Se aplican los valores predeterminados hasta que se repare el archivo.
+  plugins:
+    title: Complementos
+    drop: Suelta aquí un complemento de este equipo o haz clic para elegir un archivo.
+    choose: Elegir un complemento
+    none: No hay ningún complemento instalado.
+    unsigned: Sin firma
+    about: 'Versión {$version :string}, {$publisher :string}'
+    enable: 'Usar {$plugin :string}'
+    remove: 'Eliminar {$plugin :string}'
+    restart: Reinicia Kide para liberar este complemento por completo.
+    cancel: Cancelar
+    safeMode: Kide se inició en modo seguro. Ningún complemento funciona hasta el próximo inicio normal.
+    unsignedAllowed: Kide acepta complementos sin firma porque se inició así. Nadie responde por ellos.
+    status:
+      waiting: Sin iniciar
+      failed: No funciona
+    capability:
+      http: Usa la red
+      files: Lee y escribe archivos de Kide
+    offer:
+      title: '¿Instalar {$plugin :string} {$version :string}?'
+      replace: '¿Sustituir {$plugin :string} {$installed :string} por {$version :string}?'
+      publisher: Editor
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: Qué utiliza
+      rights: Un complemento funciona con tus permisos. Instala solo aquello en lo que confíes.
+      withoutPublisher: Este complemento no tiene firma. Nadie puede decir de dónde viene ni si se ha modificado.
+      otherPublisher: La versión instalada se firmó con otro certificado. Continúa solo si esperas este cambio.
+      unknownPublisher: Kide aún no conoce a este editor. Compara la huella con la que indica el editor.
+      install: Instalar
+      trust: Confiar e instalar
+    leaving:
+      title: '¿Eliminar {$plugin :string}?'
+      description: Puedes conservar sus datos y ajustes para una instalación posterior.
+      keep: Conservar los datos
+      erase: Eliminar todo
+    refusal:
+      title: No ha funcionado
+      unreadable: El archivo no se puede leer. Está dañado o no es un archivo comprimido.
+      tooLarge: El archivo es demasiado grande para un complemento.
+      noPlugin: El archivo no es un complemento para Kide.
+      unsigned: El complemento no tiene firma.
+      altered: El complemento se modificó después de firmarlo o instalarlo.
+      untrusted: El editor no es de confianza.
+      blocked: Tu administrador ha bloqueado este complemento o a su editor.
+      expired: El certificado del editor ha caducado.
+      incompatible: El complemento necesita otra versión de Kide.
+      conflict: 'Su identificador se parece demasiado al de un complemento instalado: {$plugins :string}'
+      missingPlugin: 'Necesita estos complementos, que no están funcionando: {$plugins :string}'
+      stillNeeded: 'Estos complementos todavía lo necesitan: {$plugins :string}'
+      failed: No se pudo iniciar o detener el complemento. El registro contiene más información.
+      notSaved: No se pudo guardar el cambio.

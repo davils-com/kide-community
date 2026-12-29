@@ -19,8 +19,10 @@ package com.davils.kide.engine.core.presentation.settings.page
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.davils.kide.engine.core.domain.model.LanguageOption
-import com.davils.kide.engine.core.presentation.settings.controller.LanguageController
+import com.davils.kide.engine.core.domain.model.language.LanguageOption
+import com.davils.kide.engine.core.presentation.settings.controller.language.LanguageController
+import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
+import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.ui.components.select.Select
 import com.davils.kiro.ui.core.translation.text

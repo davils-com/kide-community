@@ -1,0 +1,50 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.engine.core.app.addon
+
+import com.davils.kide.engine.core.fixture.running
+import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
+import com.davils.kide.engine.core.presentation.settings.appearanceDestination
+import com.davils.kide.engine.core.presentation.settings.settingsWindow
+import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.link.LinkResult
+import com.davils.kiro.application.addon.navigation.window.WindowInstances
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.spec.tempdir
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+
+class SettingsAddonTest : FunSpec({
+    context("the settings") {
+        test("have one window of their own") {
+            val window = settingsWindow(start = appearanceDestination { error("nobody opens the page") })
+            window.id shouldBe SETTINGS_WINDOW
+            window.instances shouldBe WindowInstances.Single
+        }
+
+        test("are found by the navigation of the engine") {
+            running(tempdir()) { application ->
+                val addons = application.host.addons
+                val router = addons.find(Navigation).shouldNotBeNull()
+                val opened = listOf("appearance", "language", "log").map { page ->
+                    router.links.open("/settings/$page")
+                }
+                opened.filterIsInstance<LinkResult.Navigated>().size shouldBe opened.size
+            }
+        }
+    }
+})

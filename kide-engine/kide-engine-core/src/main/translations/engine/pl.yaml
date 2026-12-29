@@ -70,3 +70,55 @@ settings:
     location: Lokalizacja
     unsaved: Dziennik nie jest zapisywany do pliku. Jego ustawienia nie wskazują żadnego pliku.
     unreadable: Nie można odczytać ustawień dziennika. Do czasu naprawienia pliku obowiązują wartości domyślne.
+  plugins:
+    title: Wtyczki
+    drop: Upuść tutaj wtyczkę z tego komputera lub kliknij, aby wybrać plik.
+    choose: Wybierz wtyczkę
+    none: Nie zainstalowano żadnej wtyczki.
+    unsigned: Bez podpisu
+    about: 'Wersja {$version :string}, {$publisher :string}'
+    enable: 'Używaj {$plugin :string}'
+    remove: 'Usuń {$plugin :string}'
+    restart: Uruchom Kide ponownie, aby całkowicie zwolnić tę wtyczkę.
+    cancel: Anuluj
+    safeMode: Kide uruchomiono w trybie awaryjnym. Do następnego zwykłego uruchomienia nie działa żadna wtyczka.
+    unsignedAllowed: Kide przyjmuje wtyczki bez podpisu, ponieważ tak je uruchomiono. Nikt za nie nie ręczy.
+    status:
+      waiting: Nieuruchomiona
+      failed: Nie działa
+    capability:
+      http: Korzysta z sieci
+      files: Odczytuje i zapisuje pliki Kide
+    offer:
+      title: 'Zainstalować {$plugin :string} {$version :string}?'
+      replace: 'Zastąpić {$plugin :string} {$installed :string} wersją {$version :string}?'
+      publisher: Wydawca
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: Z czego korzysta
+      rights: Wtyczka działa z Twoimi uprawnieniami. Instaluj tylko to, czemu ufasz.
+      withoutPublisher: Ta wtyczka nie ma podpisu. Nikt nie może powiedzieć, skąd pochodzi i czy została zmieniona.
+      otherPublisher: Zainstalowaną wersję podpisano innym certyfikatem. Kontynuuj tylko wtedy, gdy spodziewasz się tej zmiany.
+      unknownPublisher: Kide nie zna jeszcze tego wydawcy. Porównaj odcisk z tym, który podaje wydawca.
+      install: Zainstaluj
+      trust: Zaufaj i zainstaluj
+    leaving:
+      title: 'Usunąć {$plugin :string}?'
+      description: Możesz zachować jej dane i ustawienia na potrzeby późniejszej instalacji.
+      keep: Zachowaj dane
+      erase: Usuń wszystko
+    refusal:
+      title: To się nie udało
+      unreadable: Nie można odczytać pliku. Jest uszkodzony lub nie jest archiwum.
+      tooLarge: Plik jest za duży na wtyczkę.
+      noPlugin: Plik nie jest wtyczką do Kide.
+      unsigned: Wtyczka nie ma podpisu.
+      altered: Wtyczkę zmieniono po podpisaniu lub zainstalowaniu.
+      untrusted: Wydawca nie jest zaufany.
+      blocked: Administrator zablokował tę wtyczkę lub jej wydawcę.
+      expired: Certyfikat wydawcy wygasł.
+      incompatible: Wtyczka wymaga innej wersji Kide.
+      conflict: 'Jej identyfikator jest zbyt podobny do identyfikatora zainstalowanej wtyczki: {$plugins :string}'
+      missingPlugin: 'Wymaga tych wtyczek, które nie działają: {$plugins :string}'
+      stillNeeded: 'Te wtyczki nadal jej potrzebują: {$plugins :string}'
+      failed: Nie udało się uruchomić lub zatrzymać wtyczki. Więcej informacji zawiera dziennik.
+      notSaved: Nie udało się zapisać zmiany.

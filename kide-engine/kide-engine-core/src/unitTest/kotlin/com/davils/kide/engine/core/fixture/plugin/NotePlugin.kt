@@ -1,0 +1,48 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.engine.core.fixture.plugin
+
+import androidx.compose.foundation.text.BasicText
+import com.davils.katalog.core.write
+import com.davils.kide.sdk.core.Menus
+import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kide.sdk.core.settings.SettingsOption
+import com.davils.kiro.translation.core.message.Message
+import kotlinx.io.bytestring.encodeToByteString
+
+private val Sizes: List<SettingsOption<NoteSize>> =
+    NoteSize.entries.map { size -> SettingsOption(value = size, label = Message.of(size.name)) }
+
+internal class NotePlugin : Plugin<Note>({
+    val settings = settings(defaults = NoteSettings(), title = Message.of("Settings of the note")) {
+        text(NoteSettings::text, label = Message.of("Text of the note")) { value -> copy(text = value) }
+        number(NoteSettings::lines, label = Message.of("Lines"), range = 1..9) { value -> copy(lines = value) }
+        toggle(NoteSettings::isPinned, label = Message.of("Pinned"), hint = Message.of("It stays on top.")) { value ->
+            copy(isPinned = value)
+        }
+        choice(NoteSettings::size, label = Message.of("Size"), options = Sizes) { value -> copy(size = value) }
+    }
+    start {
+        val config = settings.get()
+        val engine = System.identityHashCode(http.engine)
+        val _ = files.write(data.resolve("engine.txt"), engine.toString().encodeToByteString())
+        Note(config.value.value.text)
+    }
+
+    val page = page(NoteRoute, id = "note", title = Message.of("Note")) { note -> BasicText(note.text) }
+    menu(Menus.Main) { item(page) }
+})

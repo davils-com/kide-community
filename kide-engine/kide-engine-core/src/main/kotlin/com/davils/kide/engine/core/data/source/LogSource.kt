@@ -16,7 +16,7 @@
 
 package com.davils.kide.engine.core.data.source
 
-import com.davils.kide.engine.core.data.dto.LogRecord
+import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.kheck.LogLevel
 import kotlinx.coroutines.flow.Flow

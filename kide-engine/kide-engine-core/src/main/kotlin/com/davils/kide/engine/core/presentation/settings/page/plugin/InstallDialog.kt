@@ -1,0 +1,105 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.engine.core.presentation.settings.page.plugin
+
+import androidx.compose.runtime.Composable
+import com.davils.kide.engine.core.domain.model.plugin.PluginCandidate
+import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginOffer
+import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginsController
+import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
+import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kide.sdk.core.Capabilities
+import com.davils.kiro.translation.core.message.Message
+import com.davils.kiro.ui.components.alert.Alert
+import com.davils.kiro.ui.components.alert.AlertDescription
+import com.davils.kiro.ui.components.alert.AlertVariant
+import com.davils.kiro.ui.components.alertdialog.AlertDialog
+import com.davils.kiro.ui.components.alertdialog.AlertDialogAction
+import com.davils.kiro.ui.components.alertdialog.AlertDialogCancel
+import com.davils.kiro.ui.components.alertdialog.AlertDialogDescription
+import com.davils.kiro.ui.components.alertdialog.AlertDialogFooter
+import com.davils.kiro.ui.components.alertdialog.AlertDialogHeader
+import com.davils.kiro.ui.components.alertdialog.AlertDialogTitle
+import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.translation.text
+import com.davils.kiro.ui.icons.lucide.Info
+import com.davils.kiro.ui.icons.lucide.Lucide
+
+@Composable
+internal fun InstallDialog(offer: PluginOffer?, controller: PluginsController) {
+    AlertDialog(open = offer != null, onOpenChange = { controller.dismiss() }) {
+        offer?.let { found -> Candidate(found.candidate) }
+        AlertDialogFooter {
+            val texts = EngineTexts.settings.plugins.offer
+            val cancel = EngineTexts.settings.plugins.cancel
+            val isTrusted = offer == null || offer.candidate.isTrusted
+            val label = texts.install.takeIf { isTrusted } ?: texts.trust
+            AlertDialogCancel(onClick = controller::dismiss) { Text(cancel.text()) }
+            AlertDialogAction(onClick = controller::install) { Text(label.text()) }
+        }
+    }
+}
+
+@Composable
+private fun Candidate(candidate: PluginCandidate) {
+    val texts = EngineTexts.settings.plugins.offer
+    AlertDialogHeader(media = { PluginImage(candidate.icon) }) {
+        AlertDialogTitle(titleOf(candidate))
+        AlertDialogDescription(candidate.description ?: texts.rights.text())
+    }
+    warningOf(candidate)?.let { warning ->
+        Alert(variant = AlertVariant.Warning, icon = Lucide.Info) { AlertDescription(warning.text()) }
+    }
+    candidate.publisher?.let { publisher ->
+        SettingsField(label = texts.publisher.text(), hint = texts.fingerprint(publisher.fingerprint).text()) {
+            Text(publisher.name)
+        }
+    }
+    if (candidate.capabilities.isNotEmpty()) {
+        SettingsField(label = texts.capabilities.text(), hint = texts.rights.text()) {
+            candidate.capabilities.forEach { capability -> Text(nameOf(capability)) }
+        }
+    }
+}
+
+@Composable
+private fun titleOf(candidate: PluginCandidate): String {
+    val texts = EngineTexts.settings.plugins.offer
+    val message = candidate.installedVersion?.let { installed ->
+        texts.replace(installed = installed, plugin = candidate.name, version = candidate.version)
+    }
+    val title = message ?: texts.title(plugin = candidate.name, version = candidate.version)
+    return title.text()
+}
+
+private fun warningOf(candidate: PluginCandidate): Message? {
+    val texts = EngineTexts.settings.plugins.offer
+    val warnings = listOf(
+        texts.withoutPublisher to (candidate.publisher == null),
+        texts.otherPublisher to candidate.isOtherPublisher,
+        texts.unknownPublisher to !candidate.isTrusted,
+    )
+    val found = warnings.firstOrNull { (_, isShown) -> isShown }
+    return found?.first
+}
+
+@Composable
+private fun nameOf(capability: String): String {
+    val texts = EngineTexts.settings.plugins.capability
+    val names = mapOf(Capabilities.HTTP.name to texts.http, Capabilities.FILES.name to texts.files)
+    return names[capability]?.text() ?: capability
+}

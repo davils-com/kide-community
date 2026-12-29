@@ -18,7 +18,7 @@ package com.davils.kide.engine.core.data.repository
 
 import com.davils.kide.engine.core.data.mapper.speechOf
 import com.davils.kide.engine.core.data.source.LanguageSource
-import com.davils.kide.engine.core.domain.model.Speech
+import com.davils.kide.engine.core.domain.model.language.Speech
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

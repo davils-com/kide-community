@@ -19,10 +19,13 @@ package com.davils.kide.engine.core.presentation.settings.page
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.davils.kide.engine.core.domain.model.LogKeeping
-import com.davils.kide.engine.core.domain.model.LogVerbosity
 import com.davils.kide.engine.core.domain.model.Setting
-import com.davils.kide.engine.core.presentation.settings.controller.LogController
+import com.davils.kide.engine.core.domain.model.log.LogKeeping
+import com.davils.kide.engine.core.domain.model.log.LogVerbosity
+import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
+import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
+import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
+import com.davils.kide.engine.core.presentation.settings.page.form.WholeNumberInput
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.alert.Alert
@@ -37,12 +40,12 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 internal fun LogPage(controller: LogController) {
     val state by controller.state.collectAsState()
     val texts = EngineTexts.settings.log
-    val protocol = state.protocol
+    (val verbosity, val keeping, val isReadable) = state.protocol
     SettingsForm(title = texts.title.text(), isFailed = state.isFailed) {
-        if (!protocol.isReadable) Notice(texts.unreadable)
-        VerbosityField(verbosity = protocol.verbosity, onChange = controller::record)
-        if (protocol.keeping == null) Notice(texts.unsaved)
-        protocol.keeping?.let { keeping -> KeepingFields(keeping = keeping, controller = controller) }
+        if (!isReadable) Notice(texts.unreadable)
+        VerbosityField(verbosity = verbosity, onChange = controller::record)
+        if (keeping == null) Notice(texts.unsaved)
+        keeping?.let { keeping -> KeepingFields(keeping = keeping, controller = controller) }
     }
 }
 

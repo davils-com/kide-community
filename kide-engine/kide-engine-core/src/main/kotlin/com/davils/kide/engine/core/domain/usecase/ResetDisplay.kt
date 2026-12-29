@@ -17,8 +17,8 @@
 package com.davils.kide.engine.core.domain.usecase
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
-import com.davils.kide.engine.core.domain.model.FontSize
-import com.davils.kide.engine.core.domain.model.InterfaceScale
+import com.davils.kide.engine.core.domain.model.appearance.FontSize
+import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 
 internal class ResetDisplay(private val repository: AppearanceRepository) {
     suspend operator fun invoke(): Boolean {

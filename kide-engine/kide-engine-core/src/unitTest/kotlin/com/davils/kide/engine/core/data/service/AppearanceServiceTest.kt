@@ -17,8 +17,8 @@
 package com.davils.kide.engine.core.data.service
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
-import com.davils.kide.engine.core.domain.model.FontSize
-import com.davils.kide.engine.core.domain.model.InterfaceScale
+import com.davils.kide.engine.core.domain.model.appearance.FontSize
+import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import com.davils.kide.engine.core.fixture.configFile
 import com.davils.kide.engine.core.fixture.enforcing
 import com.davils.kide.engine.core.fixture.running

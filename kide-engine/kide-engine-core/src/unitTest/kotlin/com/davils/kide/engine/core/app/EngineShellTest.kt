@@ -28,13 +28,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.data.dto.LanguageRecord
-import com.davils.kide.engine.core.data.dto.LogRecord
+import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.mock.LogMock
+import com.davils.kide.engine.core.data.mock.PluginMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
+import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.presentation.main.Home
 import com.davils.kide.engine.core.presentation.main.MainWindow
@@ -42,6 +44,7 @@ import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW_SIZE
 import com.davils.kide.engine.core.presentation.settings.appearanceDestination
 import com.davils.kide.engine.core.presentation.settings.languageDestination
 import com.davils.kide.engine.core.presentation.settings.logDestination
+import com.davils.kide.engine.core.presentation.settings.pluginsDestination
 import com.davils.kide.engine.core.presentation.settings.rememberSettingsWindowState
 import com.davils.kide.engine.core.presentation.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.settings.settingsWindow
@@ -63,6 +66,8 @@ private val language = languageDestination {
     LanguageRepository(LanguageMock(LanguageRecord(chosen = null, languages = EngineLanguages.all)))
 }
 
+private val plugins = pluginsDestination { PluginRepository(PluginMock()) }
+
 private val log = logDestination { LogRepository(LogMock(LogRecord(level = LogLevel.Info, file = null))) }
 
 @OptIn(ExperimentalTestApi::class)
@@ -73,8 +78,8 @@ class EngineShellTest : FunSpec({
                 val kind = settingsWindow(start = appearance)
                 val navigation = testNavigation(scope) {
                     windows(kind)
-                    destinations(appearance, language, log)
-                    menus(settingsMenu(appearance = appearance, language = language, log = log))
+                    destinations(appearance, language, log, plugins)
+                    menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
                 }
                 val window = navigation.awaitWindow(kind)
                 runComposeUiTest {
@@ -98,8 +103,8 @@ class EngineShellTest : FunSpec({
                 val kind = settingsWindow(start = appearance)
                 val navigation = testNavigation(scope) {
                     windows(kind)
-                    destinations(appearance, language, log)
-                    menus(settingsMenu(appearance = appearance, language = language, log = log))
+                    destinations(appearance, language, log, plugins)
+                    menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
                 }
                 val window = navigation.awaitWindow(kind)
                 runComposeUiTest {

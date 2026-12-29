@@ -70,3 +70,55 @@ settings:
     location: الموقع
     unsaved: لا يُكتب السجل في ملف. إعداداته لا تحدد أي ملف.
     unreadable: تعذّرت قراءة إعدادات السجل. تسري القيم الافتراضية حتى يُصلَح الملف.
+  plugins:
+    title: الإضافات
+    drop: أفلت هنا إضافة من هذا الحاسوب، أو انقر لاختيار ملف.
+    choose: اختيار إضافة
+    none: لا توجد إضافة مثبتة.
+    unsigned: بلا توقيع
+    about: 'الإصدار {$version :string}، {$publisher :string}'
+    enable: 'استخدام {$plugin :string}'
+    remove: 'إزالة {$plugin :string}'
+    restart: أعد تشغيل Kide لتحرير هذه الإضافة بالكامل.
+    cancel: إلغاء
+    safeMode: بدأ Kide في الوضع الآمن. لن تعمل أي إضافة حتى التشغيل العادي التالي.
+    unsignedAllowed: يقبل Kide الإضافات غير الموقعة لأنه شُغّل بهذه الطريقة. لا أحد يضمنها.
+    status:
+      waiting: لم تبدأ
+      failed: لا تعمل
+    capability:
+      http: تستخدم الشبكة
+      files: تقرأ ملفات Kide وتكتبها
+    offer:
+      title: 'هل تريد تثبيت {$plugin :string} {$version :string}؟'
+      replace: 'هل تريد استبدال {$plugin :string} {$installed :string} بالإصدار {$version :string}؟'
+      publisher: الناشر
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: ما تستخدمه
+      rights: تعمل الإضافة بصلاحياتك. ثبّت فقط ما تثق به.
+      withoutPublisher: هذه الإضافة بلا توقيع. لا أحد يستطيع أن يقول من أين جاءت أو هل عُدّلت.
+      otherPublisher: وُقّع الإصدار المثبت بشهادة أخرى. تابع فقط إذا كنت تتوقع هذا التغيير.
+      unknownPublisher: لا يعرف Kide هذا الناشر بعد. قارن البصمة بالبصمة التي يعلنها الناشر.
+      install: تثبيت
+      trust: الثقة والتثبيت
+    leaving:
+      title: 'هل تريد إزالة {$plugin :string}؟'
+      description: يمكنك الاحتفاظ ببياناتها وإعداداتها لتثبيت لاحق.
+      keep: الاحتفاظ بالبيانات
+      erase: إزالة كل شيء
+    refusal:
+      title: لم ينجح ذلك
+      unreadable: لا يمكن قراءة الملف. إنه تالف أو ليس أرشيفًا.
+      tooLarge: الملف أكبر من أن يكون إضافة.
+      noPlugin: الملف ليس إضافة لـ Kide.
+      unsigned: الإضافة بلا توقيع.
+      altered: عُدّلت الإضافة بعد توقيعها أو تثبيتها.
+      untrusted: الناشر غير موثوق.
+      blocked: حظر المسؤول هذه الإضافة أو ناشرها.
+      expired: انتهت صلاحية شهادة الناشر.
+      incompatible: تحتاج الإضافة إلى إصدار آخر من Kide.
+      conflict: 'معرّفها قريب جدًا من معرّف إضافة مثبتة: {$plugins :string}'
+      missingPlugin: 'تحتاج إلى هذه الإضافات التي لا تعمل: {$plugins :string}'
+      stillNeeded: 'لا تزال هذه الإضافات بحاجة إليها: {$plugins :string}'
+      failed: تعذر تشغيل الإضافة أو إيقافها. يوضح السجل المزيد.
+      notSaved: تعذر حفظ التغيير.

@@ -70,3 +70,55 @@ settings:
     location: Konum
     unsaved: Günlük bir dosyaya yazılmıyor. Ayarlarında bir dosya belirtilmemiş.
     unreadable: Günlük ayarları okunamıyor. Dosya onarılana kadar varsayılan değerler geçerlidir.
+  plugins:
+    title: Eklentiler
+    drop: Bu bilgisayardaki bir eklentiyi buraya bırakın veya dosya seçmek için tıklayın.
+    choose: Eklenti seç
+    none: Yüklü eklenti yok.
+    unsigned: İmzasız
+    about: 'Sürüm {$version :string}, {$publisher :string}'
+    enable: '{$plugin :string} kullan'
+    remove: '{$plugin :string} kaldır'
+    restart: Bu eklentiyi tamamen serbest bırakmak için Kide’yi yeniden başlatın.
+    cancel: İptal
+    safeMode: Kide güvenli modda başlatıldı. Bir sonraki normal başlatmaya kadar hiçbir eklenti çalışmaz.
+    unsignedAllowed: Kide böyle başlatıldığı için imzasız eklentileri kabul ediyor. Onlara kimse kefil değildir.
+    status:
+      waiting: Başlatılmadı
+      failed: Çalışmıyor
+    capability:
+      http: Ağı kullanır
+      files: Kide dosyalarını okur ve yazar
+    offer:
+      title: '{$plugin :string} {$version :string} yüklensin mi?'
+      replace: '{$plugin :string} {$installed :string}, {$version :string} ile değiştirilsin mi?'
+      publisher: Yayıncı
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: Neleri kullanır
+      rights: Bir eklenti sizin haklarınızla çalışır. Yalnızca güvendiğiniz eklentileri yükleyin.
+      withoutPublisher: Bu eklentinin imzası yok. Nereden geldiğini veya değiştirilip değiştirilmediğini kimse söyleyemez.
+      otherPublisher: Yüklü sürüm başka bir sertifikayla imzalanmıştı. Yalnızca bu değişikliği bekliyorsanız devam edin.
+      unknownPublisher: Kide bu yayıncıyı henüz tanımıyor. Parmak izini yayıncının belirttiğiyle karşılaştırın.
+      install: Yükle
+      trust: Güven ve yükle
+    leaving:
+      title: '{$plugin :string} kaldırılsın mı?'
+      description: Verilerini ve ayarlarını daha sonraki bir yükleme için saklayabilirsiniz.
+      keep: Verileri sakla
+      erase: Her şeyi kaldır
+    refusal:
+      title: Bu işe yaramadı
+      unreadable: Dosya okunamıyor. Bozuk veya bir arşiv değil.
+      tooLarge: Dosya bir eklenti için çok büyük.
+      noPlugin: Dosya Kide için bir eklenti değil.
+      unsigned: Eklentinin imzası yok.
+      altered: Eklenti, imzalandıktan veya yüklendikten sonra değiştirilmiş.
+      untrusted: Yayıncıya güvenilmiyor.
+      blocked: Yöneticiniz bu eklentiyi veya yayıncısını engelledi.
+      expired: Yayıncının sertifikasının süresi dolmuş.
+      incompatible: Eklenti başka bir Kide sürümü gerektiriyor.
+      conflict: 'Kimliği, yüklü bir eklentinin kimliğine fazla benziyor: {$plugins :string}'
+      missingPlugin: 'Çalışmayan şu eklentilere ihtiyacı var: {$plugins :string}'
+      stillNeeded: 'Şu eklentilerin ona hâlâ ihtiyacı var: {$plugins :string}'
+      failed: Eklenti başlatılamadı veya durdurulamadı. Ayrıntılar günlükte yer alıyor.
+      notSaved: Değişiklik kaydedilemedi.

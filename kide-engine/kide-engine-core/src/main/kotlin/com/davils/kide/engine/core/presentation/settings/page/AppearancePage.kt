@@ -19,10 +19,13 @@ package com.davils.kide.engine.core.presentation.settings.page
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.davils.kide.engine.core.domain.model.FontSize
-import com.davils.kide.engine.core.domain.model.InterfaceScale
 import com.davils.kide.engine.core.domain.model.Setting
-import com.davils.kide.engine.core.presentation.settings.controller.AppearanceController
+import com.davils.kide.engine.core.domain.model.appearance.FontSize
+import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
+import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
+import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
+import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
+import com.davils.kide.engine.core.presentation.settings.page.form.WholeNumberInput
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.ui.components.button.Button

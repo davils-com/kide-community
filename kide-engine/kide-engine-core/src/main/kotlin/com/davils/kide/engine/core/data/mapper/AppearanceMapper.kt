@@ -17,10 +17,10 @@
 package com.davils.kide.engine.core.data.mapper
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
-import com.davils.kide.engine.core.domain.model.Display
-import com.davils.kide.engine.core.domain.model.FontSize
-import com.davils.kide.engine.core.domain.model.InterfaceScale
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kide.engine.core.domain.model.appearance.Display
+import com.davils.kide.engine.core.domain.model.appearance.FontSize
+import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import kotlin.math.roundToInt
 
 private const val PERCENT: Float = 100f

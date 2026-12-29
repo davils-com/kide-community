@@ -17,9 +17,9 @@
 package com.davils.kide.engine.core.data.mapper
 
 import com.davils.kide.engine.core.data.dto.LanguageRecord
-import com.davils.kide.engine.core.domain.model.LanguageOption
 import com.davils.kide.engine.core.domain.model.Setting
-import com.davils.kide.engine.core.domain.model.Speech
+import com.davils.kide.engine.core.domain.model.language.LanguageOption
+import com.davils.kide.engine.core.domain.model.language.Speech
 
 internal fun speechOf(record: LanguageRecord): Speech = Speech(
     language = Setting(value = record.chosen, isEnforced = record.isEnforced),

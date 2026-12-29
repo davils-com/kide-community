@@ -25,7 +25,7 @@ import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.fixture.scoped
-import com.davils.kide.engine.core.presentation.settings.controller.LanguageController
+import com.davils.kide.engine.core.presentation.settings.controller.language.LanguageController
 import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme

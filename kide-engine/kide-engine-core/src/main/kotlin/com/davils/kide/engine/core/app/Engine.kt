@@ -16,12 +16,15 @@
 
 package com.davils.kide.engine.core.app
 
+import com.davils.kaddon.core.Host
 import com.davils.kide.engine.core.RELEASE
-import com.davils.kide.engine.core.app.plugin.enginePlugins
-import com.davils.kide.engine.core.domain.model.Product
+import com.davils.kide.engine.core.app.addon.engineAddons
+import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
+import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
 import com.davils.kore.core.version.SemanticVersion
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Creates the engine of Kide: the application with its splash screen and its window, tied to the process it runs in.
@@ -29,17 +32,24 @@ import com.davils.kore.core.version.SemanticVersion
  * It is not started yet. At most one engine runs in a process.
  *
  * ```
- * val code = engine().runToExit()
+ * val code = engine(arguments.toList()).runToExit()
  * ShutdownRuntime.Platform.exit(code)
  * ```
  *
+ * @param arguments what Kide was started with: `--safe-mode` starts it without plugins, and `--allow-unsigned-plugins`
+ *   lets it take plugins nobody signed, unless the policy of the administrator forbids that.
  * @return the application.
  * @since 1.0.0
  */
-public fun engine(): Application = kiro {
-    identity {
-        name = Product.ID
-        version = SemanticVersion.parse(RELEASE)
+public fun engine(arguments: List<String> = emptyList()): Application {
+    val host = CompletableDeferred<Host>()
+    val application = kiro(arguments = arguments) {
+        identity {
+            name = Product.ID
+            version = SemanticVersion.parse(RELEASE)
+        }
+        kaddon { engineAddons(host = host, options = PluginOptions.of(arguments)) }
     }
-    kaddon { enginePlugins() }
+    val _ = host.complete(application.host)
+    return application
 }

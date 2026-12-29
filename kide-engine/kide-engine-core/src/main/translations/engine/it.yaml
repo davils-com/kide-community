@@ -70,3 +70,55 @@ settings:
     location: Posizione
     unsaved: Il registro non viene scritto in un file. Le sue impostazioni non ne indicano alcuno.
     unreadable: Le impostazioni del registro non sono leggibili. Finché il file non viene riparato valgono i valori predefiniti.
+  plugins:
+    title: Plugin
+    drop: Trascina qui un plugin da questo computer o fai clic per scegliere un file.
+    choose: Scegli un plugin
+    none: Nessun plugin è installato.
+    unsigned: Senza firma
+    about: 'Versione {$version :string}, {$publisher :string}'
+    enable: 'Usa {$plugin :string}'
+    remove: 'Rimuovi {$plugin :string}'
+    restart: Riavvia Kide per liberare completamente questo plugin.
+    cancel: Annulla
+    safeMode: Kide è stato avviato in modalità provvisoria. Nessun plugin è attivo fino al prossimo avvio normale.
+    unsignedAllowed: Kide accetta plugin senza firma perché è stato avviato così. Nessuno ne garantisce la provenienza.
+    status:
+      waiting: Non avviato
+      failed: Non in esecuzione
+    capability:
+      http: Usa la rete
+      files: Legge e scrive file di Kide
+    offer:
+      title: 'Installare {$plugin :string} {$version :string}?'
+      replace: 'Sostituire {$plugin :string} {$installed :string} con {$version :string}?'
+      publisher: Editore
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: Che cosa usa
+      rights: Un plugin funziona con i tuoi permessi. Installa solo ciò di cui ti fidi.
+      withoutPublisher: Questo plugin non ha una firma. Nessuno può dire da dove viene o se è stato modificato.
+      otherPublisher: La versione installata è stata firmata con un altro certificato. Continua solo se ti aspetti questo cambiamento.
+      unknownPublisher: Kide non conosce ancora questo editore. Confronta l’impronta con quella indicata dall’editore.
+      install: Installa
+      trust: Considera attendibile e installa
+    leaving:
+      title: 'Rimuovere {$plugin :string}?'
+      description: Puoi conservare i suoi dati e le sue impostazioni per un’installazione successiva.
+      keep: Conserva i dati
+      erase: Rimuovi tutto
+    refusal:
+      title: Non ha funzionato
+      unreadable: Il file non è leggibile. È danneggiato o non è un archivio.
+      tooLarge: Il file è troppo grande per un plugin.
+      noPlugin: Il file non è un plugin per Kide.
+      unsigned: Il plugin non ha una firma.
+      altered: Il plugin è stato modificato dopo la firma o l’installazione.
+      untrusted: L’editore non è attendibile.
+      blocked: L’amministratore ha bloccato questo plugin o il suo editore.
+      expired: Il certificato dell’editore è scaduto.
+      incompatible: Il plugin richiede un’altra versione di Kide.
+      conflict: 'Il suo identificativo è troppo simile a quello di un plugin installato: {$plugins :string}'
+      missingPlugin: 'Richiede questi plugin, che non sono in esecuzione: {$plugins :string}'
+      stillNeeded: 'Questi plugin ne hanno ancora bisogno: {$plugins :string}'
+      failed: Impossibile avviare o arrestare il plugin. Il registro contiene maggiori dettagli.
+      notSaved: Impossibile salvare la modifica.

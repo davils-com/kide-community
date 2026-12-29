@@ -23,7 +23,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.davils.kide.engine.core.domain.model.Product
+import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.fixture.TestSplashContext
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.presentation.splash.controller.SplashController

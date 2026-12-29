@@ -16,18 +16,20 @@
 
 package com.davils.kide.engine.core.presentation.settings
 
+import com.davils.kide.sdk.core.Menus
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.Menu
-import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.menu
-import com.davils.kiro.application.addon.navigation.menu.menuKey
 import com.davils.kiro.application.addon.navigation.route.Destination
 
-internal val SettingsMenu: MenuKey = menuKey(id = "settings")
-
-internal fun settingsMenu(appearance: Destination<*, *>, language: Destination<*, *>, log: Destination<*, *>): Menu =
-    menu(SettingsMenu) {
-        item(destination = appearance, icon = IconKey("palette"))
-        item(destination = language, icon = IconKey("languages"))
-        item(destination = log, icon = IconKey("scroll-text"))
-    }
+internal fun settingsMenu(
+    appearance: Destination<*, *>,
+    language: Destination<*, *>,
+    log: Destination<*, *>,
+    plugins: Destination<*, *>,
+): Menu = menu(Menus.Settings) {
+    item(destination = appearance, icon = IconKey("palette"))
+    item(destination = language, icon = IconKey("languages"))
+    item(destination = log, icon = IconKey("scroll-text"))
+    item(destination = plugins, icon = IconKey("puzzle"))
+}

@@ -17,9 +17,9 @@
 package com.davils.kide.engine.core.data.mapper
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
-import com.davils.kide.engine.core.domain.model.FontSize
-import com.davils.kide.engine.core.domain.model.InterfaceScale
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kide.engine.core.domain.model.appearance.FontSize
+import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 

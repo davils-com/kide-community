@@ -70,3 +70,55 @@ settings:
     location: Emplacement
     unsaved: Le journal n’est pas écrit dans un fichier. Ses réglages n’en indiquent aucun.
     unreadable: Les réglages du journal sont illisibles. Les valeurs par défaut s’appliquent jusqu’à la réparation du fichier.
+  plugins:
+    title: Extensions
+    drop: Déposez ici une extension de cet ordinateur, ou cliquez pour choisir un fichier.
+    choose: Choisir une extension
+    none: Aucune extension n’est installée.
+    unsigned: Sans signature
+    about: 'Version {$version :string}, {$publisher :string}'
+    enable: 'Utiliser {$plugin :string}'
+    remove: 'Supprimer {$plugin :string}'
+    restart: Redémarrez Kide pour libérer complètement cette extension.
+    cancel: Annuler
+    safeMode: Kide a démarré en mode sans échec. Aucune extension ne fonctionne avant le prochain démarrage normal.
+    unsignedAllowed: Kide accepte les extensions sans signature, car il a été démarré ainsi. Personne ne s’en porte garant.
+    status:
+      waiting: Non démarrée
+      failed: Ne fonctionne pas
+    capability:
+      http: Utilise le réseau
+      files: Lit et écrit des fichiers de Kide
+    offer:
+      title: 'Installer {$plugin :string} {$version :string} ?'
+      replace: 'Remplacer {$plugin :string} {$installed :string} par {$version :string} ?'
+      publisher: Éditeur
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: Ce qu’elle utilise
+      rights: Une extension fonctionne avec vos droits. N’installez que ce à quoi vous faites confiance.
+      withoutPublisher: Cette extension n’a pas de signature. Personne ne peut dire d’où elle vient ni si elle a été modifiée.
+      otherPublisher: La version installée a été signée avec un autre certificat. Ne continuez que si vous attendez ce changement.
+      unknownPublisher: Kide ne connaît pas encore cet éditeur. Comparez l’empreinte avec celle que l’éditeur indique.
+      install: Installer
+      trust: Faire confiance et installer
+    leaving:
+      title: 'Supprimer {$plugin :string} ?'
+      description: Vous pouvez conserver ses données et ses réglages pour une installation ultérieure.
+      keep: Garder les données
+      erase: Tout supprimer
+    refusal:
+      title: Cela n’a pas fonctionné
+      unreadable: Le fichier est illisible. Il est endommagé ou n’est pas une archive.
+      tooLarge: Le fichier est trop volumineux pour une extension.
+      noPlugin: Le fichier n’est pas une extension pour Kide.
+      unsigned: L’extension n’a pas de signature.
+      altered: L’extension a été modifiée après sa signature ou son installation.
+      untrusted: L’éditeur n’est pas digne de confiance.
+      blocked: Votre administrateur a bloqué cette extension ou son éditeur.
+      expired: Le certificat de l’éditeur a expiré.
+      incompatible: L’extension nécessite une autre version de Kide.
+      conflict: 'Son identifiant ressemble trop à celui d’une extension installée : {$plugins :string}'
+      missingPlugin: 'Elle a besoin de ces extensions, qui ne fonctionnent pas : {$plugins :string}'
+      stillNeeded: 'Ces extensions en ont encore besoin : {$plugins :string}'
+      failed: L’extension n’a pas pu être démarrée ou arrêtée. Le journal en dit plus.
+      notSaved: La modification n’a pas pu être enregistrée.

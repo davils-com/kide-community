@@ -19,8 +19,8 @@ package com.davils.kide.engine.core.data.repository
 import com.davils.kide.engine.core.data.mapper.levelOf
 import com.davils.kide.engine.core.data.mapper.protocolOf
 import com.davils.kide.engine.core.data.source.LogSource
-import com.davils.kide.engine.core.domain.model.LogVerbosity
-import com.davils.kide.engine.core.domain.model.Protocol
+import com.davils.kide.engine.core.domain.model.log.LogVerbosity
+import com.davils.kide.engine.core.domain.model.log.Protocol
 import com.davils.kore.core.size.mebibytes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

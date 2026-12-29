@@ -224,6 +224,7 @@ org.jetbrains.kotlin:kotlin-scripting-common:2.5.0=kotlinCompilerPluginClasspath
 org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.5.0=kotlinCompilerPluginClasspathDev,kotlinCompilerPluginClasspathMain,kotlinCompilerPluginClasspathTest,kotlinCompilerPluginClasspathUnitTest
 org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.5.0=kotlinCompilerPluginClasspathDev,kotlinCompilerPluginClasspathMain,kotlinCompilerPluginClasspathTest,kotlinCompilerPluginClasspathUnitTest
 org.jetbrains.kotlin:kotlin-scripting-jvm:2.5.0=kotlinCompilerPluginClasspathDev,kotlinCompilerPluginClasspathMain,kotlinCompilerPluginClasspathTest,kotlinCompilerPluginClasspathUnitTest
+org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0=kotlinCompilerPluginClasspathDev,kotlinCompilerPluginClasspathMain,kotlinCompilerPluginClasspathTest,kotlinCompilerPluginClasspathUnitTest
 org.jetbrains.kotlin:kotlin-stdlib:2.1.21=composeHotReloadRuntime
 org.jetbrains.kotlin:kotlin-stdlib:2.3.20=composeHotReloadDevTools
 org.jetbrains.kotlin:kotlin-stdlib:2.3.21=composeHotReloadMcp

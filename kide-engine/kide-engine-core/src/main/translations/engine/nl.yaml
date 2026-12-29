@@ -70,3 +70,55 @@ settings:
     location: Locatie
     unsaved: Het logboek wordt niet naar een bestand geschreven. De instellingen noemen geen bestand.
     unreadable: De instellingen van het logboek zijn niet leesbaar. Tot het bestand is hersteld, gelden de standaardwaarden.
+  plugins:
+    title: Plug-ins
+    drop: Sleep een plug-in van deze computer hierheen of klik om een bestand te kiezen.
+    choose: Plug-in kiezen
+    none: Er is geen plug-in geïnstalleerd.
+    unsigned: Niet ondertekend
+    about: 'Versie {$version :string}, {$publisher :string}'
+    enable: '{$plugin :string} gebruiken'
+    remove: '{$plugin :string} verwijderen'
+    restart: Start Kide opnieuw om deze plug-in volledig vrij te geven.
+    cancel: Annuleren
+    safeMode: Kide is in de veilige modus gestart. Tot de volgende normale start werkt er geen plug-in.
+    unsignedAllowed: Kide accepteert plug-ins zonder handtekening omdat het zo is gestart. Niemand staat ervoor in.
+    status:
+      waiting: Niet gestart
+      failed: Werkt niet
+    capability:
+      http: Gebruikt het netwerk
+      files: Leest en schrijft bestanden van Kide
+    offer:
+      title: '{$plugin :string} {$version :string} installeren?'
+      replace: '{$plugin :string} {$installed :string} vervangen door {$version :string}?'
+      publisher: Uitgever
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: Wat de plug-in gebruikt
+      rights: Een plug-in werkt met jouw rechten. Installeer alleen wat je vertrouwt.
+      withoutPublisher: Deze plug-in heeft geen handtekening. Niemand kan zeggen waar hij vandaan komt en of hij is gewijzigd.
+      otherPublisher: De geïnstalleerde versie is met een ander certificaat ondertekend. Ga alleen door als je dit verwacht.
+      unknownPublisher: Kide kent deze uitgever nog niet. Vergelijk de vingerafdruk met die van de uitgever.
+      install: Installeren
+      trust: Vertrouwen en installeren
+    leaving:
+      title: '{$plugin :string} verwijderen?'
+      description: Je kunt de gegevens en instellingen bewaren voor een latere installatie.
+      keep: Gegevens bewaren
+      erase: Alles verwijderen
+    refusal:
+      title: Dat is niet gelukt
+      unreadable: Het bestand is onleesbaar. Het is beschadigd of geen archief.
+      tooLarge: Het bestand is te groot voor een plug-in.
+      noPlugin: Het bestand is geen plug-in voor Kide.
+      unsigned: De plug-in heeft geen handtekening.
+      altered: De plug-in is na het ondertekenen of installeren gewijzigd.
+      untrusted: De uitgever wordt niet vertrouwd.
+      blocked: Je beheerder heeft deze plug-in of de uitgever geblokkeerd.
+      expired: Het certificaat van de uitgever is verlopen.
+      incompatible: De plug-in heeft een andere versie van Kide nodig.
+      conflict: 'De id lijkt te veel op die van een geïnstalleerde plug-in: {$plugins :string}'
+      missingPlugin: 'De plug-in heeft deze plug-ins nodig, die niet werken: {$plugins :string}'
+      stillNeeded: 'Deze plug-ins hebben hem nog nodig: {$plugins :string}'
+      failed: De plug-in kon niet worden gestart of gestopt. Het logboek vertelt meer.
+      notSaved: De wijziging kon niet worden opgeslagen.

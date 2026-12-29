@@ -16,8 +16,8 @@
 
 package com.davils.kide.engine.core.data.mock
 
-import com.davils.kide.engine.core.data.dto.LogFileRecord
-import com.davils.kide.engine.core.data.dto.LogRecord
+import com.davils.kide.engine.core.data.dto.log.LogFileRecord
+import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.source.LogSource
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.kheck.LogLevel

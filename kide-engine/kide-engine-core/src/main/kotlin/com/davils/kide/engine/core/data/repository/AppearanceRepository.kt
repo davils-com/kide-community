@@ -20,9 +20,9 @@ import com.davils.kide.engine.core.data.mapper.displayOf
 import com.davils.kide.engine.core.data.mapper.factorOf
 import com.davils.kide.engine.core.data.mapper.textScaleOf
 import com.davils.kide.engine.core.data.source.AppearanceSource
-import com.davils.kide.engine.core.domain.model.Display
-import com.davils.kide.engine.core.domain.model.FontSize
-import com.davils.kide.engine.core.domain.model.InterfaceScale
+import com.davils.kide.engine.core.domain.model.appearance.Display
+import com.davils.kide.engine.core.domain.model.appearance.FontSize
+import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

@@ -16,7 +16,7 @@
 
 package com.davils.kide.engine.core.presentation.main
 
-import com.davils.kide.engine.core.domain.model.Product
+import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.presentation.main.page.HomePage
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route

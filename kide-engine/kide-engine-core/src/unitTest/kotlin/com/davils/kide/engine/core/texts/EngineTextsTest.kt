@@ -16,7 +16,7 @@
 
 package com.davils.kide.engine.core.texts
 
-import com.davils.kide.engine.core.domain.model.Product
+import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.translation.core.message.Message

@@ -27,11 +27,14 @@ kreate {
 dependencies {
     api(project(":kide-sdk:kide-sdk-core"))
     api(libs.kiro.application.core)
+    implementation(libs.kaddon.loader)
+    implementation(libs.ktor.client.java)
     implementation(libs.bundles.engine)
     implementation(libs.bundles.compose)
 }
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.create(libs.kaddon.testing.get()))
     dependencies.add(project.dependencies.create(libs.kiro.application.testing.get()))
     dependencies.add(project.dependencies.create(libs.knot.testing.get()))
 }

@@ -16,10 +16,10 @@
 
 package com.davils.kide.engine.core.data.mapper
 
-import com.davils.kide.engine.core.data.dto.LogFileRecord
-import com.davils.kide.engine.core.data.dto.LogRecord
-import com.davils.kide.engine.core.domain.model.LogKeeping
-import com.davils.kide.engine.core.domain.model.LogVerbosity
+import com.davils.kide.engine.core.data.dto.log.LogFileRecord
+import com.davils.kide.engine.core.data.dto.log.LogRecord
+import com.davils.kide.engine.core.domain.model.log.LogKeeping
+import com.davils.kide.engine.core.domain.model.log.LogVerbosity
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.core.size.bytes
 import com.davils.kore.core.size.mebibytes

@@ -18,8 +18,7 @@ package com.davils.kide.engine.core.app
 
 import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.addon.Addon
-import com.davils.kide.engine.core.app.plugin.enginePlugins
-import com.davils.kide.engine.core.fixture.portable
+import com.davils.kide.engine.core.fixture.engineIn
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.sdk.core.Sdk
 import com.davils.kiro.application.addon.config.Config
@@ -28,11 +27,8 @@ import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.process.Process
-import com.davils.kiro.application.addon.process.jvm
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.addon.translation.Translation
-import com.davils.kiro.application.testing.testApplication
-import com.davils.knot.testing.RecordingShutdownRuntime
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
@@ -62,11 +58,7 @@ class EngineTest : FunSpec({
         test("runs every addon and stops cleanly") {
             val root = tempdir()
             scoped { scope ->
-                val application = testApplication(scope) {
-                    kaddon {
-                        enginePlugins(process = { jvm(RecordingShutdownRuntime()) }, files = { portable(root) })
-                    }
-                }
+                val application = engineIn(scope, root)
                 application.start().failureOrNull() shouldBe null
                 application.host.state.value shouldBe HostState.Running
                 val addons = application.host.addons

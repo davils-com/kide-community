@@ -33,7 +33,7 @@ private val Broken = createAddon<String>(id = "com.acme.broken") { start { error
 
 class ExitsTest : FunSpec({
     context("the exit code of a run") {
-        test("is a success after a clean shutdown, although the process is given back by then") {
+        test("is a success after a clean shutdown") {
             scoped { scope ->
                 val application = testApplication(scope) {
                     kaddon { install(Process) { jvm(RecordingShutdownRuntime()) } }
@@ -41,7 +41,6 @@ class ExitsTest : FunSpec({
                 val code = scope.async { application.runToExit() }
                 application.host.state.first { state -> state == HostState.Running }
                 application.stop().isClean shouldBe true
-                application.process shouldBe null
                 code.await() shouldBe ExitCode.SUCCESS
             }
         }

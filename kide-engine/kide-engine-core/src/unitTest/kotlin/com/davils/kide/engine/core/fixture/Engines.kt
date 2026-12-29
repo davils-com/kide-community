@@ -16,16 +16,20 @@
 
 package com.davils.kide.engine.core.fixture
 
+import com.davils.kaddon.core.Host
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
-import com.davils.kide.engine.core.app.plugin.enginePlugins
-import com.davils.kide.engine.core.domain.model.Product
+import com.davils.kide.engine.core.app.addon.engineAddons
+import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
+import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kiro.application.addon.process.jvm
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.testing.testApplication
 import com.davils.knot.testing.RecordingShutdownRuntime
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import java.io.File
 
 internal fun placesIn(root: File): StorageDirectories = directories {
@@ -33,17 +37,36 @@ internal fun placesIn(root: File): StorageDirectories = directories {
     portableRoot = hostPathOf(root)
 }
 
-internal suspend fun running(root: File, shared: File? = null, block: suspend (Application) -> Unit) {
-    scoped { scope ->
-        val application = testApplication(scope) {
-            kaddon {
-                enginePlugins(
-                    process = { jvm(RecordingShutdownRuntime()) },
-                    files = { portable(root = root, shared = shared) },
-                    places = placesIn(root),
-                )
-            }
+internal fun engineIn(
+    scope: CoroutineScope,
+    root: File,
+    shared: File? = null,
+    options: PluginOptions = PluginOptions(),
+): Application {
+    val host = CompletableDeferred<Host>()
+    val application = testApplication(scope) {
+        kaddon {
+            engineAddons(
+                host = host,
+                options = options,
+                process = { jvm(RecordingShutdownRuntime()) },
+                files = { portable(root = root, shared = shared) },
+                places = placesIn(root),
+            )
         }
+    }
+    val _ = host.complete(application.host)
+    return application
+}
+
+internal suspend fun running(
+    root: File,
+    shared: File? = null,
+    options: PluginOptions = PluginOptions(),
+    block: suspend (Application) -> Unit,
+) {
+    scoped { scope ->
+        val application = engineIn(scope = scope, root = root, shared = shared, options = options)
         application.start().failureOrNull() shouldBe null
         block(application)
         application.stop().isClean shouldBe true

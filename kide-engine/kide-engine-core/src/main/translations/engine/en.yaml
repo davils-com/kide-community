@@ -111,3 +111,101 @@ settings:
     unsaved: The log is not written to a file. The settings of the log name no file.
     # Shown when the file with the settings of the log cannot be read.
     unreadable: The settings of the log cannot be read. The defaults apply until the file is repaired.
+  plugins:
+    # The page with the plugins.
+    title: Plugins
+    # In the area a plugin is dropped on.
+    drop: Drop a plugin from this computer here, or click to choose a file.
+    # The title of the dialog that picks the file of a plugin.
+    choose: Choose a plugin
+    # Shown while no plugin is installed.
+    none: No plugin is installed.
+    # Stands for the publisher of a plugin without a signature.
+    unsigned: Unsigned
+    # Below the name of a plugin, with its version and its publisher.
+    about: 'Version {$version :string}, {$publisher :string}'
+    # The name of the switch of a plugin for a screen reader.
+    enable: 'Use {$plugin :string}'
+    # The name of the button that removes a plugin for a screen reader.
+    remove: 'Remove {$plugin :string}'
+    # Shown when an unloaded plugin still holds memory.
+    restart: Restart Kide to release this plugin completely.
+    # The button that closes a dialog without doing anything.
+    cancel: Cancel
+    # Shown when Kide was started without its plugins.
+    safeMode: Kide was started in safe mode. No plugin runs until the next normal start.
+    # Shown when Kide was started so that it takes plugins without a signature.
+    unsignedAllowed: Kide accepts unsigned plugins because it was started that way. Nobody vouches for them.
+    status:
+      # An enabled plugin that has not been started.
+      waiting: Not started
+      # A plugin that could not be started.
+      failed: Not running
+    capability:
+      # What a plugin may do: use the network.
+      http: Uses the network
+      # What a plugin may do: use the files of Kide.
+      files: Reads and writes files of Kide
+    offer:
+      # The title of the question whether a plugin is installed.
+      title: 'Install {$plugin :string} {$version :string}?'
+      # The same title when another version is installed.
+      replace: 'Replace {$plugin :string} {$installed :string} with {$version :string}?'
+      # The label of the name of the publisher.
+      publisher: Publisher
+      # The fingerprint of the certificate of the publisher.
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      # The label of what the plugin uses.
+      capabilities: What it uses
+      # Says what installing a plugin means.
+      rights: A plugin runs with your rights. Only install what you trust.
+      # The warning for a plugin without a signature.
+      withoutPublisher: This plugin has no signature. Nobody can say where it comes from or whether it was changed.
+      # The warning for an update that another publisher signed.
+      otherPublisher: The installed version was signed with another certificate. Only continue if you expect this change.
+      # The warning for a publisher Kide does not know yet.
+      unknownPublisher: Kide does not know this publisher yet. Compare the fingerprint with the one the publisher names.
+      # The button that installs a plugin of a trusted publisher.
+      install: Install
+      # The button that trusts the publisher and installs the plugin.
+      trust: Trust and install
+    leaving:
+      # The title of the question whether a plugin is removed.
+      title: 'Remove {$plugin :string}?'
+      # What the user sees below that title.
+      description: You can keep its data and settings for a later installation.
+      # The button that removes the plugin and keeps its data.
+      keep: Keep data
+      # The button that removes the plugin and everything it saved.
+      erase: Remove everything
+    refusal:
+      # The title of the message that says why something did not work.
+      title: That did not work
+      # The file is damaged or no archive.
+      unreadable: The file cannot be read. It is damaged or not an archive.
+      # The archive is larger than Kide allows.
+      tooLarge: The file is too large for a plugin.
+      # The archive holds no valid description of a plugin.
+      noPlugin: The file is not a plugin for Kide.
+      # The plugin has no signature.
+      unsigned: The plugin has no signature.
+      # The content does not match its signature or what was installed.
+      altered: The plugin was changed after it was signed or installed.
+      # Nobody trusts the publisher.
+      untrusted: The publisher is not trusted.
+      # An administrator blocked the plugin or its publisher.
+      blocked: Your administrator blocked this plugin or its publisher.
+      # The certificate of the publisher expired.
+      expired: The certificate of the publisher has expired.
+      # The plugin needs another version of Kide.
+      incompatible: The plugin needs another version of Kide.
+      # The settings of both plugins would share a file.
+      conflict: 'Its id is too similar to the id of a plugin that is installed: {$plugins :string}'
+      # The plugin needs plugins that do not run.
+      missingPlugin: 'It needs these plugins, which are not running: {$plugins :string}'
+      # Other plugins need the plugin that is to stop.
+      stillNeeded: 'These plugins still need it: {$plugins :string}'
+      # The plugin did not start or stop.
+      failed: The plugin could not be started or stopped. The log says more.
+      # The change could not be written to the disk.
+      notSaved: The change could not be saved.

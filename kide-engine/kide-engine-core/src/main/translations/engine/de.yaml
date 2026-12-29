@@ -70,3 +70,55 @@ settings:
     location: Speicherort
     unsaved: Das Protokoll wird nicht in eine Datei geschrieben. Seine Einstellungen nennen keine Datei.
     unreadable: Die Einstellungen des Protokolls sind nicht lesbar. Bis die Datei repariert ist, gelten die Standardwerte.
+  plugins:
+    title: Plugins
+    drop: Lege ein Plugin von diesem Computer hier ab oder klicke, um eine Datei zu wählen.
+    choose: Plugin wählen
+    none: Es ist kein Plugin installiert.
+    unsigned: Ohne Signatur
+    about: 'Version {$version :string}, {$publisher :string}'
+    enable: '{$plugin :string} verwenden'
+    remove: '{$plugin :string} entfernen'
+    restart: Starte Kide neu, um dieses Plugin vollständig freizugeben.
+    cancel: Abbrechen
+    safeMode: Kide wurde im abgesicherten Modus gestartet. Bis zum nächsten normalen Start läuft kein Plugin.
+    unsignedAllowed: Kide nimmt Plugins ohne Signatur an, weil es so gestartet wurde. Niemand bürgt für sie.
+    status:
+      waiting: Nicht gestartet
+      failed: Läuft nicht
+    capability:
+      http: Nutzt das Netzwerk
+      files: Liest und schreibt Dateien von Kide
+    offer:
+      title: '{$plugin :string} {$version :string} installieren?'
+      replace: '{$plugin :string} {$installed :string} durch {$version :string} ersetzen?'
+      publisher: Herausgeber
+      fingerprint: 'SHA-256 {$fingerprint :string}'
+      capabilities: Was es nutzt
+      rights: Ein Plugin läuft mit deinen Rechten. Installiere nur Plugins, denen du vertraust.
+      withoutPublisher: Dieses Plugin hat keine Signatur. Niemand kann sagen, woher es kommt und ob es verändert wurde.
+      otherPublisher: Die installierte Version wurde mit einem anderen Zertifikat signiert. Fahre nur fort, wenn du das erwartest.
+      unknownPublisher: Kide kennt diesen Herausgeber noch nicht. Vergleiche den Fingerabdruck mit dem, den der Herausgeber nennt.
+      install: Installieren
+      trust: Vertrauen und installieren
+    leaving:
+      title: '{$plugin :string} entfernen?'
+      description: Du kannst seine Daten und Einstellungen für eine spätere Installation behalten.
+      keep: Daten behalten
+      erase: Alles entfernen
+    refusal:
+      title: Das hat nicht geklappt
+      unreadable: Die Datei ist nicht lesbar. Sie ist beschädigt oder kein Archiv.
+      tooLarge: Die Datei ist zu groß für ein Plugin.
+      noPlugin: Die Datei ist kein Plugin für Kide.
+      unsigned: Das Plugin hat keine Signatur.
+      altered: Das Plugin wurde nach dem Signieren oder Installieren verändert.
+      untrusted: Dem Herausgeber wird nicht vertraut.
+      blocked: Dein Administrator hat dieses Plugin oder seinen Herausgeber gesperrt.
+      expired: Das Zertifikat des Herausgebers ist abgelaufen.
+      incompatible: Das Plugin braucht eine andere Version von Kide.
+      conflict: 'Seine Id ist der eines installierten Plugins zu ähnlich: {$plugins :string}'
+      missingPlugin: 'Es braucht diese Plugins, die nicht laufen: {$plugins :string}'
+      stillNeeded: 'Diese Plugins brauchen es noch: {$plugins :string}'
+      failed: Das Plugin ließ sich nicht starten oder beenden. Mehr steht im Protokoll.
+      notSaved: Die Änderung konnte nicht gespeichert werden.

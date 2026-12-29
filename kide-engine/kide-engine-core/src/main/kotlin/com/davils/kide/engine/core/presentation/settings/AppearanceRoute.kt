@@ -18,7 +18,7 @@ package com.davils.kide.engine.core.presentation.settings
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.domain.usecase.ResetDisplay
-import com.davils.kide.engine.core.presentation.settings.controller.AppearanceController
+import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
 import com.davils.kide.engine.core.presentation.settings.page.AppearancePage
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.route.Destination

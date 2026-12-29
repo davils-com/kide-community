@@ -26,7 +26,7 @@ import com.davils.knot.shutdown.process.ShutdownRuntime
  *
  * @since 1.0.0
  */
-public suspend fun main() {
-    val code = engine().runToExit()
+public suspend fun main(arguments: Array<String>) {
+    val code = engine(arguments.toList()).runToExit()
     ShutdownRuntime.Platform.exit(code)
 }

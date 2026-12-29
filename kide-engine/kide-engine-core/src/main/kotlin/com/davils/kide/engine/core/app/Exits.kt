@@ -23,7 +23,7 @@ import com.davils.kore.core.outcome.getOrNull
 /**
  * Runs the application until its shutdown ended, such as after its last window closed.
  *
- * The application gives its process back with its shutdown, so the caller ends the process with the result.
+ * It leaves the process running, so the caller ends the process with the result.
  *
  * @return the exit code of the shutdown, or [ExitCode.FAILURE] if the application did not start.
  * @since 1.0.0
