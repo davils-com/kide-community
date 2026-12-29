@@ -46,5 +46,6 @@ public object SdkPackages {
         "org.jetbrains.compose.resources",
         "org.jetbrains.skia",
         "org.jetbrains.skiko",
+        "org.slf4j",
     )
 }

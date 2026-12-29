@@ -21,6 +21,7 @@ import com.davils.kheck.core.format.plain.plain
 import com.davils.kheck.core.sink.console.console
 import com.davils.kheck.core.terminal.ConsoleTarget
 import com.davils.kiro.application.addon.logging.Logging
+import com.davils.kiro.application.addon.slf4j.Slf4j
 
 internal fun HostBuilder.logging() {
     install(Logging) {
@@ -31,4 +32,5 @@ internal fun HostBuilder.logging() {
             }
         }
     }
+    install(Slf4j)
 }
