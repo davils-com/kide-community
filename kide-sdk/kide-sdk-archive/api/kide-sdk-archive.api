@@ -1,0 +1,8 @@
+public final class com/davils/kide/sdk/archive/PluginCheckKt {
+	public static final fun problemsIn (Ljava/io/File;Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/davils/kide/sdk/archive/PluginPackingKt {
+	public static final fun packPlugin (Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/io/File;)V
+}
+

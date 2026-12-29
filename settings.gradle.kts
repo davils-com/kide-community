@@ -109,7 +109,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "kide-community"
 
+include(":kide-sdk:kide-sdk-archive")
 include(":kide-sdk:kide-sdk-core")
+include(":kide-sdk:kide-sdk-gradle")
 include(":kide-sdk:kide-sdk-manifest")
+include(":kide-sdk:kide-sdk-testing")
 include(":kide-engine:kide-engine-core")
 include(":kide-engine:kide-engine-desktop")

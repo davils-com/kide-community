@@ -1,0 +1,51 @@
+public abstract class com/davils/kide/sdk/gradle/PluginExtension {
+	public fun <init> ()V
+	public abstract fun getFileName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSigning ()Lcom/davils/kide/sdk/gradle/signing/SigningSpec;
+	public final fun signing (Lorg/gradle/api/Action;)V
+}
+
+public final class com/davils/kide/sdk/gradle/SdkPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public abstract class com/davils/kide/sdk/gradle/archive/CheckPlugin : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun check ()V
+	public abstract fun getArchive ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPackaging ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getProjectVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getReport ()Lorg/gradle/api/file/RegularFileProperty;
+}
+
+public abstract class com/davils/kide/sdk/gradle/archive/PackPlugin : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getArchive ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getClasses ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getLibraries ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getPackaging ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getProvided ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public final fun pack ()V
+}
+
+public abstract class com/davils/kide/sdk/gradle/signing/SignPlugin : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getAlias ()Lorg/gradle/api/provider/Property;
+	public abstract fun getArchive ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getKeyPassword ()Lorg/gradle/api/provider/Property;
+	public abstract fun getKeyStore ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPassword ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSigned ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun sign ()V
+}
+
+public abstract class com/davils/kide/sdk/gradle/signing/SigningSpec {
+	public fun <init> ()V
+	public abstract fun getAlias ()Lorg/gradle/api/provider/Property;
+	public abstract fun getKeyPassword ()Lorg/gradle/api/provider/Property;
+	public abstract fun getKeyStore ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPassword ()Lorg/gradle/api/provider/Property;
+}
+
