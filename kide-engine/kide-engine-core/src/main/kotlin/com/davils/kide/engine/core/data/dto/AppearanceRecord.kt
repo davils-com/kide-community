@@ -16,11 +16,14 @@
 
 package com.davils.kide.engine.core.data.dto
 
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.core.data.DataTransferObject
 
 internal data class AppearanceRecord(
     val textScale: Float,
     val interfaceScale: Float,
+    val mode: ColorMode = ColorMode.System,
     val isTextScaleEnforced: Boolean = false,
     val isInterfaceScaleEnforced: Boolean = false,
+    val isModeEnforced: Boolean = false,
 ) : DataTransferObject

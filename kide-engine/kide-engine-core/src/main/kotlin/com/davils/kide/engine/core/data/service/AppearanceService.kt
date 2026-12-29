@@ -21,6 +21,7 @@ import com.davils.kide.engine.core.data.source.AppearanceSource
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.core.data.Service
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.application.core.domain.liveValueOf
@@ -32,6 +33,9 @@ internal class AppearanceService(private val state: AppearanceState) : Appearanc
             recordOf(appearance = state.value.value, enforcement = state.enforcement.value)
         }
 
+    override suspend fun writeMode(mode: ColorMode): Boolean =
+        state.change { appearance -> appearance.copy(mode = mode) }
+
     override suspend fun writeTextScale(scale: Float): Boolean =
         state.change { appearance -> appearance.copy(textScale = scale) }
 
@@ -42,6 +46,8 @@ internal class AppearanceService(private val state: AppearanceState) : Appearanc
 private fun recordOf(appearance: Appearance, enforcement: AppearanceEnforcement): AppearanceRecord = AppearanceRecord(
     textScale = appearance.textScale,
     interfaceScale = appearance.interfaceScale,
+    mode = appearance.mode,
     isTextScaleEnforced = enforcement.isTextScaleEnforced,
     isInterfaceScaleEnforced = enforcement.isInterfaceScaleEnforced,
+    isModeEnforced = enforcement.isModeEnforced,
 )

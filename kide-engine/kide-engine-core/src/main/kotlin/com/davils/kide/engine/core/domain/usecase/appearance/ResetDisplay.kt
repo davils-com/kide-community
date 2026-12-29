@@ -17,15 +17,17 @@
 package com.davils.kide.engine.core.domain.usecase.appearance
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import com.davils.kiro.application.core.domain.UseCase
 
 internal class ResetDisplay(private val repository: AppearanceRepository) : UseCase<Unit, Boolean> {
     override suspend fun invoke(input: Unit): Boolean {
-        (val fontSize, val interfaceScale) = repository.display.current()
+        (val scheme, val fontSize, val interfaceScale) = repository.display.current()
+        val isSchemeReset = scheme.isEnforced || repository.choose(ColorScheme.System)
         val isSizeReset = fontSize.isEnforced || repository.choose(FontSize.Default)
         val isScaleReset = interfaceScale.isEnforced || repository.choose(InterfaceScale.Default)
-        return isSizeReset && isScaleReset
+        return isSchemeReset && isSizeReset && isScaleReset
     }
 }

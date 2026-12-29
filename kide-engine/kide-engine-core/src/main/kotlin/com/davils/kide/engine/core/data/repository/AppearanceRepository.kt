@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.data.repository
 
 import com.davils.kide.engine.core.data.mapper.AppearanceMapper
 import com.davils.kide.engine.core.data.source.AppearanceSource
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.Display
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
@@ -30,6 +31,8 @@ internal class AppearanceRepository(
     private val mapper: AppearanceMapper = AppearanceMapper(),
 ) : Repository<AppearanceSource>(source) {
     val display: LiveValue<Display> = source.records.map(mapper::toDomain)
+
+    suspend fun choose(scheme: ColorScheme): Boolean = source.writeMode(mapper.modeOf(scheme))
 
     suspend fun choose(size: FontSize): Boolean = source.writeTextScale(mapper.textScaleOf(size))
 

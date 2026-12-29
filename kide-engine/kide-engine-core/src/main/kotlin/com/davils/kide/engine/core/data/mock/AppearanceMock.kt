@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.data.mock
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.data.source.AppearanceSource
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.core.data.Mock
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.application.core.domain.asLiveValue
@@ -32,6 +33,8 @@ internal class AppearanceMock(
     private val kept: MutableStateFlow<AppearanceRecord> = MutableStateFlow(record)
 
     override val records: LiveValue<AppearanceRecord> = kept.asLiveValue()
+
+    override suspend fun writeMode(mode: ColorMode): Boolean = write { record -> record.copy(mode = mode) }
 
     override suspend fun writeTextScale(scale: Float): Boolean = write { record -> record.copy(textScale = scale) }
 

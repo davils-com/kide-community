@@ -18,9 +18,11 @@ package com.davils.kide.engine.core.data.mapper
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.Display
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.core.data.ToDomainMapper
 import kotlin.math.roundToInt
 
@@ -28,6 +30,7 @@ private const val PERCENT: Float = 100f
 
 internal class AppearanceMapper : ToDomainMapper<AppearanceRecord, Display> {
     override fun toDomain(dto: AppearanceRecord): Display = Display(
+        scheme = Setting(value = schemeOf(dto.mode), isEnforced = dto.isModeEnforced),
         fontSize = Setting(value = fontSizeOf(dto.textScale), isEnforced = dto.isTextScaleEnforced),
         interfaceScale = Setting(
             value = interfaceScaleOf(dto.interfaceScale),
@@ -35,9 +38,21 @@ internal class AppearanceMapper : ToDomainMapper<AppearanceRecord, Display> {
         ),
     )
 
+    fun modeOf(scheme: ColorScheme): ColorMode = when (scheme) {
+        ColorScheme.System -> ColorMode.System
+        ColorScheme.Light -> ColorMode.Light
+        ColorScheme.Dark -> ColorMode.Dark
+    }
+
     fun textScaleOf(size: FontSize): Float = size.points.toFloat() / FontSize.Default.points
 
     fun factorOf(scale: InterfaceScale): Float = scale.percent / PERCENT
+
+    private fun schemeOf(mode: ColorMode): ColorScheme = when (mode) {
+        ColorMode.System -> ColorScheme.System
+        ColorMode.Light -> ColorScheme.Light
+        ColorMode.Dark -> ColorScheme.Dark
+    }
 
     private fun fontSizeOf(textScale: Float): FontSize = FontSize((textScale * FontSize.Default.points).roundToInt())
 

@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.data.mapper
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.Display
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
@@ -31,6 +32,14 @@ private fun read(textScale: Float = 1f, interfaceScale: Float = 1f): Display =
 
 class AppearanceMapperTest : FunSpec({
     context("the look") {
+        test("keeps every color scheme on its way to the settings and back") {
+            val schemes = ColorScheme.entries
+            schemes.map { scheme ->
+                val record = AppearanceRecord(textScale = 1f, interfaceScale = 1f, mode = mapper.modeOf(scheme))
+                mapper.toDomain(record).scheme.value
+            } shouldBe schemes
+        }
+
         test("keeps every font size on its way to the settings and back") {
             val sizes = FontSize.RANGE.map(::FontSize)
             sizes.map { size -> read(textScale = mapper.textScaleOf(size)).fontSize.value } shouldBe sizes

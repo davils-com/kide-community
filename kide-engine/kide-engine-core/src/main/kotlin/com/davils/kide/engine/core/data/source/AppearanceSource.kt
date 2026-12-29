@@ -17,11 +17,14 @@
 package com.davils.kide.engine.core.data.source
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.core.data.DataSource
 import com.davils.kiro.application.core.domain.LiveValue
 
 internal interface AppearanceSource : DataSource {
     val records: LiveValue<AppearanceRecord>
+
+    suspend fun writeMode(mode: ColorMode): Boolean
 
     suspend fun writeTextScale(scale: Float): Boolean
 

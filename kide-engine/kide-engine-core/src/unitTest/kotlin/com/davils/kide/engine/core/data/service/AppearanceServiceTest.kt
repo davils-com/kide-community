@@ -17,6 +17,8 @@
 package com.davils.kide.engine.core.data.service
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import com.davils.kide.engine.core.fixture.configFile
@@ -32,6 +34,8 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.flow.first
 
+private const val FILE: String = "appearance.yaml"
+
 private fun Application.look(): AppearanceRepository {
     val addons = host.addons
     val router = addons.find(Navigation).shouldNotBeNull()
@@ -43,6 +47,7 @@ class AppearanceServiceTest : FunSpec({
         test("starts with the defaults") {
             running(tempdir()) { application ->
                 val display = application.look().display.current()
+                display.scheme.value shouldBe ColorScheme.System
                 display.fontSize.value shouldBe FontSize.Default
                 display.interfaceScale.value shouldBe InterfaceScale.Default
             }
@@ -54,24 +59,26 @@ class AppearanceServiceTest : FunSpec({
                 val look = application.look()
                 look.choose(FontSize(points = 18)) shouldBe true
                 look.choose(InterfaceScale(percent = 125)) shouldBe true
+                look.choose(ColorScheme.Dark) shouldBe true
             }
             running(root) { application ->
                 val changes = application.look().display.changes
                 val display = changes.first { found -> found.fontSize.value == FontSize(points = 18) }
                 display.interfaceScale.value shouldBe InterfaceScale(percent = 125)
+                display.scheme.value shouldBe ColorScheme.Dark
             }
         }
 
         test("writes the changed value alone") {
             val root = tempdir()
             running(root) { application -> application.look().choose(FontSize(points = 18)) shouldBe true }
-            val text = root.configFile("appearance.yaml").readText()
+            val text = root.configFile(FILE).readText()
             text shouldContain "textScale"
             text shouldNotContain "interfaceScale"
         }
 
         test("stays as an administrator enforces it") {
-            val shared = tempdir().enforcing(name = "appearance.yaml", text = "textScale: 2.0")
+            val shared = tempdir().enforcing(name = FILE, text = "textScale: 2.0")
             running(root = tempdir(), shared = shared) { application ->
                 val look = application.look()
                 val display = look.display.current()
@@ -80,6 +87,15 @@ class AppearanceServiceTest : FunSpec({
                 look.choose(FontSize(points = 10)) shouldBe false
                 look.display.current() shouldBe display
                 display.fontSize.value shouldBe FontSize(points = 28)
+            }
+        }
+
+        test("keeps the light colors an administrator enforces") {
+            val shared = tempdir().enforcing(name = FILE, text = "mode: light")
+            running(root = tempdir(), shared = shared) { application ->
+                val look = application.look()
+                look.display.current().scheme shouldBe Setting(value = ColorScheme.Light, isEnforced = true)
+                look.choose(ColorScheme.Dark) shouldBe false
             }
         }
     }
