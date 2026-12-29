@@ -3,16 +3,21 @@
 Kide is the desktop IDE of Davils: an open engine that everything else extends as a plugin. The engine and the plugin
 SDK are open source; some plugins of Davils will need a license.
 
-Kide is in development and has no release yet. Today it starts, shows its splash screen, opens an empty window and has
-settings for its look, its language and its log. It does not load plugins yet.
+Kide is in development and has no release yet. Today it starts, shows its splash screen, opens a window, has settings
+for its look, its language and its log, and runs plugins. What the window holds comes from them.
 
 ## Modules
 
 | Module | Purpose |
 |---|---|
-| `kide-sdk/kide-sdk-core` | The plugin SDK, published as `com.davils:kide-sdk-core`: what a plugin compiles against. It hands on [Kaddon](https://github.com/davils-com/kaddon), the addon system every plugin is built on, and names the version of the SDK |
+| `kide-sdk/kide-sdk-core` | The plugin SDK: what a plugin compiles against. It hands on [Kaddon](https://github.com/davils-com/kaddon), the addon system every plugin is built on, Kiro, Compose and the HTTP client |
+| `kide-sdk/kide-sdk-manifest` | The manifest `META-INF/kide/plugin.yaml` and the icon of a plugin |
+| `kide-sdk/kide-sdk-archive` | Packs a plugin into one archive and checks it as Kide does |
+| `kide-sdk/kide-sdk-gradle` | The Gradle plugin `com.davils.kide.plugin`, which packs, checks and signs a plugin |
+| `kide-sdk/kide-sdk-testing` | `testPlugin`, which runs a plugin in a test |
 | `kide-engine/kide-engine-core` | The engine: the application on [Kiro](https://github.com/davils-com/kiro), its splash screen and its window |
 | `kide-engine/kide-engine-desktop` | The program for the desktop |
+| `examples/ping` | A small plugin to start from |
 
 A plugin compiles against the SDK and never against the engine.
 
@@ -27,13 +32,113 @@ Kide needs JDK 25.
 ./gradlew :kide-engine:kide-engine-desktop:run
 ```
 
-Kiro has no release yet. Until it has one, publish it from its own repository to this machine first:
+Kiro 1.0.0 and Kaddon 1.2.0 have no release yet. Until then, publish both from their own repositories to this machine
+first:
 
 ```bash
 ./gradlew kreateLocalPublish -Pkreate.local=false
 ```
 
 That builds the native code of Kiro for the platform it runs on and needs CMake and Ninja.
+
+## Plugins
+
+The page "Plugins" of the settings shows what is installed. Drop the file of a plugin on it or choose the file there.
+Kide checks it, shows its publisher and what it asks for, and installs it when you agree. A plugin runs at once, without
+a restart, and can be switched off, updated with a newer file and removed on the same page.
+
+| Start Kide with | To |
+|---|---|
+| `--safe-mode` | Start without plugins, such as after one that causes trouble |
+| `--allow-unsigned-plugins` | Take plugins nobody signed, while you develop one |
+
+### Your first plugin
+
+A plugin is a project of its own. [examples/ping](examples/ping) is a complete one: it checks an address with the HTTP
+client of Kide, has a page, settings, a shortcut and tests.
+
+`build.gradle.kts` names Kotlin and the plugin of the SDK, which adds the SDK itself:
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.compose") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("com.davils.kide.plugin") version "1.0.0"
+}
+```
+
+`src/main/resources/META-INF/kide/plugin.yaml` says what the plugin is. An `icon.svg` beside it is its picture:
+
+```yaml
+id: com.acme.hello
+name: Hello
+version: 1.0.0
+entry: com.acme.hello.HelloPlugin
+sdk: ^1.0
+capabilities: [kide.http]
+```
+
+And one class describes the plugin:
+
+```kotlin
+class HelloPlugin : Plugin<Hello>({
+    val settings = settings(defaults = HelloSettings(), title = Message.of("Hello")) {
+        text(HelloSettings::name, label = Message.of("Name")) { value -> copy(name = value) }
+    }
+
+    start { Hello(http = http, scope = scope, settings = settings.get()) }
+    stop { hello -> hello.close() }
+
+    val page = page(HelloRoute, id = "hello", title = Message.of("Hello")) { hello -> HelloPage(hello) }
+    menu(Menus.Main) { item(page, icon = IconKey("activity")) }
+})
+```
+
+`start` runs once and creates the state of the plugin, here `Hello`. Every page, menu and shortcut gets that same object
+until the plugin is unloaded. In `start` everything Kide offers is at hand: `http`, `files`, `data`, `log`, `events`,
+`windows`, `plugins` and `scope`, which ends with the plugin. `http` and `files` need `kide.http` and `kide.files` among
+the `capabilities` of the manifest. The HTTP client is ready and shares its connections with all of Kide; `http.config {
+}` derives one with other settings.
+
+A test runs the plugin as Kide does, and no request leaves the process:
+
+```kotlin
+testPlugin(HelloPlugin(), http = { respondOk() }, settings = "name: Ada") {
+    state.greet()
+    requests.size shouldBe 1
+}
+```
+
+`./gradlew checkPlugin` finds what Kide would refuse. `./gradlew assemble` writes the archive to `build/kide`, signed
+once there is a key. Create one and keep it out of the repository:
+
+```bash
+keytool -genkeypair -alias acme -keyalg EC -groupname secp256r1 -dname "CN=ACME" -validity 1095 -storetype PKCS12 -keystore acme.p12 -ext KeyUsage=digitalSignature -ext ExtendedKeyUsage=codeSigning
+```
+
+Name it as `KIDE_SIGNING_KEYSTORE` and its password as `KIDE_SIGNING_PASSWORD` in the environment. Kide refuses a plugin
+once the certificate has expired.
+
+### Plugins for administrators
+
+`plugins.yaml` in the directory of the policy, `/etc/xdg/kide/policy` on Linux, decides for every user:
+
+```yaml
+policy:
+  userTrust: false
+  unsigned: false
+  publishers:
+    - |
+      -----BEGIN CERTIFICATE-----
+      ...
+      -----END CERTIFICATE-----
+  blockedPublishers: ["<SHA-256 fingerprint of a certificate>"]
+  blockedPlugins: [com.acme.hello]
+```
+
+`userTrust` says whether a user may accept a publisher that is not named here, and `unsigned` whether
+`--allow-unsigned-plugins` has an effect.
 
 ## Settings
 
@@ -51,7 +156,8 @@ once as well.
 ### For administrators
 
 The same files in `/etc/xdg/kide` set defaults for every user of a Linux computer. Those in `/etc/xdg/kide/policy`
-enforce a value: Kide shows it, and the user cannot change it. This `logging.yaml` enforces the level and a year of logs:
+enforce a value: Kide shows it, and the user cannot change it. This `logging.yaml` enforces the level and a year of
+logs:
 
 ```yaml
 level: info
@@ -72,8 +178,8 @@ and are deleted after 30 days or once all of them take more than 1 GiB. Password
 
 - The first records of a start, until the settings are open, go to the console only.
 - A second Kide of the same user cannot write to the same file and logs to the console.
-- After a crash Kide keeps a report without the message of the error in `~/.local/state/kide/crashes`, at most 20 of them
-  and for 30 days.
+- After a crash Kide keeps a report without the message of the error in `~/.local/state/kide/crashes`, at most 20 of
+  them and for 30 days.
 - The log is not protected against changes by somebody who can write to the file. Send it to a central system where you
   need that.
 

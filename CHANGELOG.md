@@ -9,8 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **The plugin SDK in `kide-sdk-core`.** It hands on Kaddon, the addon system every plugin is built on, and `Sdk.version`
-  names the version of the SDK that a plugin declares its range for.
+- **The plugin SDK in `kide-sdk-core`.** A plugin is one class that extends `Plugin` and describes its settings, its
+  pages, its menus, its shortcuts and its state in one block. It gets the one HTTP client of Kide, its files, its log,
+  its events and its windows ready to use, and `Sdk.version` names the version of the SDK that it declares its range
+  for.
+- **Plugins at run time.** The page "Plugins" installs an archive by drag and drop or from a file, shows its publisher,
+  its icon and what it asks for, and switches, updates and removes a plugin without a restart. Only signed plugins run,
+  from publishers the user or an administrator trusts. `--safe-mode` starts without plugins and
+  `--allow-unsigned-plugins` takes unsigned ones for development, unless the policy forbids it.
+- **`META-INF/kide/plugin.yaml` in `kide-sdk-manifest`**, the only manifest of a plugin, with `icon.svg` beside it.
+- **The Gradle plugin `com.davils.kide.plugin` in `kide-sdk-gradle`**, which packs a plugin with its libraries, checks
+  the archive as Kide does with `kide-sdk-archive` and signs it.
+- **`testPlugin` in `kide-sdk-testing`**, which runs a plugin in a test with answers the test gives.
+- **The example `examples/ping`**, a complete plugin with a page, settings, a shortcut and tests.
 - **The engine in `kide-engine-core` and `kide-engine-desktop`**, a desktop program that shows a splash screen and then
   an empty window. It ends in order when its window closes or the process is asked to end.
 - **A splash screen of code.** Symbols of source code rise like embers and build the phoenix of Kide from the bottom to

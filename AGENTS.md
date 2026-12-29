@@ -11,29 +11,37 @@ Davils will be licensed; they never live in this repository.
 | Module | Artifact | Purpose |
 |---|---|---|
 | `kide-sdk` | - | The parent folder of the modules of the SDK, without a build file of its own |
-| `kide-sdk/kide-sdk-core` | `com.davils:kide-sdk-core` | What a plugin compiles against: Kaddon, handed on, and the version of the SDK |
+| `kide-sdk/kide-sdk-core` | `com.davils:kide-sdk-core` | What a plugin compiles against: the DSL of `Plugin`, with Kaddon, Kiro, Compose and the client of Ktor handed on |
+| `kide-sdk/kide-sdk-manifest` | `com.davils:kide-sdk-manifest` | `META-INF/kide/plugin.yaml`, the icon and the packages Kide shares, for the engine and the tools |
+| `kide-sdk/kide-sdk-archive` | `com.davils:kide-sdk-archive` | Packs a plugin into one archive and checks it as Kide does |
+| `kide-sdk/kide-sdk-gradle` | `com.davils:kide-sdk-gradle` | The Gradle plugin `com.davils.kide.plugin`: packs, checks and signs |
+| `kide-sdk/kide-sdk-testing` | `com.davils:kide-sdk-testing` | `testPlugin`, which runs a plugin in a test as Kide does |
 | `kide-engine` | - | The parent folder of the modules of the engine, without a build file of its own |
 | `kide-engine/kide-engine-core` | - | The engine: the application and its addons, the splash screen and the window; never published |
 | `kide-engine/kide-engine-desktop` | - | The program: `main` and nothing else; never published |
+| `examples/ping` | - | A plugin as somebody outside writes it, in a build of its own that includes this repository |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by the plugins below |
 
-The dependencies run one way: `kide-engine-desktop` → `kide-engine-core` → `kide-sdk-core` → `kaddon-core`. The SDK never
-depends on the engine, on Kiro or on Compose, and a plugin never compiles against the engine.
+The dependencies run one way: `kide-engine-desktop` → `kide-engine-core` → `kide-sdk-core` → `kide-sdk-manifest`. The
+SDK hands on the public API of Kaddon, Kiro and Compose, so a plugin can do what the engine can. It never depends on the
+engine, and a plugin never compiles against the engine.
 
 The root package of a module is `com.davils.kide.<module name without kide- and with dots>`, such as
-`com.davils.kide.sdk.core`. The parent folder plays no part in it. The SDK has a `module-info.java` with the same name
-and exports only packages with public API. Every module is a plain JVM module for JDK 25, because Kide runs on the
-desktop only.
+`com.davils.kide.sdk.core`. The parent folder plays no part in it. `kide-sdk-manifest` has a `module-info.java` with the
+same name, which exports only packages with public API. The modules of the SDK that hand on Compose have none, because
+Compose is not made of Java modules, and neither do the tools built on them. Every module is a plain JVM module for
+JDK 25, because Kide runs on the desktop only.
 
 ## Structure of the engine
 
 Every module of the engine that holds more than `main` is built from the same five layers below its root package, and no
 source file lies outside of them. The layers and their packages are fixed: a new one needs the approval of a maintainer.
+Within them every topic with more than one file has a package of its own, as [Packages](#packages) demands.
 A package appears in Git with its first file.
 
 ```
 app/                        engine() and runToExit(): how the application is put together
-  plugin/                   the installation of the addons of the engine, one file per addon
+  addon/                    the installation of the addons of the engine, one file or package per addon
 data/
   dto/                      data as a file, a process or a server holds it
   mapper/                   between a DTO and a model
@@ -51,7 +59,7 @@ presentation/
     <Window>WindowController.kt   the controller of the window itself, if the window has state or actions
     <Name>Route.kt          the route and the destination of a page
     page/                   every page of the window
-    controller/             the controllers of the pages and their states
+    controller/             the controllers of the pages and their states, one package per page
 ```
 
 **A layer imports only what this table names.** The generated `resources`, `texts` and `RELEASE` are
@@ -74,10 +82,10 @@ open to every layer.
 
 - A page is a composable `<Name>Page` that takes its controller, reads its state with `collectAsState` and calls its
   functions. It holds no logic and never sees a repository or a use case.
-- A controller is a class `<Name>Controller` that extends `Controller<<Name>State>` of Kiro. A destination, a window kind
-  and the splash screen accept nothing else, so the compiler enforces it. It gets everything through its constructor,
-  including the `CoroutineScope` it works in, and changes its state only through `update`. Every action of the user is a
-  function of it. It never touches Compose.
+- A controller is a class `<Name>Controller` that extends `Controller<<Name>State>` of Kiro. A destination, a window
+  kind and the splash screen accept nothing else, so the compiler enforces it. It gets everything through its
+  constructor, including the `CoroutineScope` it works in, and changes its state only through `update`. Every action of
+  the user is a function of it. It never touches Compose.
 - The controller of a page is created in its destination, that of a window in its window kind. A page finds the
   controller of its window with `controllerOf`, never through a global value.
 - The state is an immutable `internal data class <Name>State`; what follows from it is a computed property.
@@ -90,6 +98,7 @@ Tests mirror the packages of what they test.
 
 ```bash
 ./gradlew check
+./gradlew -p examples/ping check assemble
 ```
 
 Nothing is done until it is green. `check` compiles with warnings as errors, runs Detekt with type resolution, the
@@ -97,12 +106,12 @@ Kreate rule set and `allRules`, the tests, Kover verification, the API and semve
 changelog check, every Trivy scan and the Kreate assurance gate, which blocks on every finding. It needs the network.
 The build runs on JDK 25; toolchains are never downloaded.
 
-**Until Kiro 1.0.0 is released** the engine resolves the local build of Kiro, which `kreateLocalPublish` puts there, and
-`kreate.local.only=kiro` in `gradle.properties` keeps every other library on its release. Gradle writes no lock state
-for a configuration that resolves a local build, so the class paths of the engine are not locked yet. Their advisories
-are audited all the same, from the resolved graph; the scan of the lockfiles by Trivy does not see them. With the release
-of Kiro, write the locks and remove `kreate.local.only`. Every build needs that local build of Kiro, also one of the SDK
-alone, because `build-logic` holds its Gradle plugin; `-Pkreate.local=false` works again with the release.
+**Until Kiro 1.0.0 and Kaddon 1.2.0 are released** the modules resolve their local builds, which `kreateLocalPublish`
+puts there, and `kreate.local.only=kiro,kaddon` in `gradle.properties` keeps every other library on its release. Gradle
+writes no lock state for a configuration that resolves a local build, so those class paths are not locked yet. Their
+advisories are audited all the same, from the resolved graph; the scan of the lockfiles by Trivy does not see them. With
+both releases, write the locks and remove `kreate.local.only`. Every build needs that local build of Kiro, also one of
+the SDK alone, because `build-logic` holds its Gradle plugin; `-Pkreate.local=false` works again with the release.
 
 ## Code rules
 
@@ -122,9 +131,12 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
 - **Named arguments** wherever a call passes two or more values of which the meaning is not obvious from the call.
 - **One top-level type per file**, named after it; a file of functions is named after its role, such as
   `Hosts.kt`.
+- **One package per topic, without exception.** As soon as a second file belongs to the same topic, the files of that
+  topic move into a package of their own, in the same change that adds the second file. See
+  [Packages](#packages).
 - **No package for a single file.** A subpackage holds at least two files. A file that would stand alone in a
-  package lives in the parent package instead. Exceptions are the root package of a module, an `internal` package and the
-  packages of the structure of the engine.
+  package lives in the parent package instead. Exceptions are the root package of a module, an `internal` package, the
+  packages of the structure of the engine and a package of tests that mirrors one of the sources.
 - **No `!!`, no `lateinit`.** Model absence as a type or return early.
 - **Explicit API.** Everything is `internal` unless a consumer needs it.
 - **Names.** No type, file, function or property carries the name of Kide as a prefix: `Sdk`, never `KideSdk`. The
@@ -136,21 +148,51 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
   `equals`, `hashCode` and `toString`; `value class` stays allowed.
 - **Explicit return types** on public functions with an expression body or a result; a block body that returns
   nothing omits `: Unit`, which the compiler rejects as redundant.
-- **Kotlin first**, Java only where Kotlin offers no equivalent, such as for `module-info.java`. Experimental Kotlin API is
-  allowed only through a local `@OptIn` and never appears in a public signature.
-- **Nothing global.** No mutable singletons and no static configuration. The program holds its `Application` and passes it
-  on. Detekt does not enforce this rule; reviews do.
+- **Kotlin first**, Java only where Kotlin offers no equivalent, such as for `module-info.java`. Experimental Kotlin API
+  is allowed only through a local `@OptIn` and never appears in a public signature.
+- **Nothing global.** No mutable singletons and no static configuration. The program holds its `Application` and passes
+  it on. Detekt does not enforce this rule; reviews do.
 - **Never Material.** The interface is built from the components of Kiro and the foundation of Compose; `kide.compose`
   excludes every group of Material.
+
+## Packages
+
+A package that collects the files of several topics side by side becomes unreadable. This rule is strict: it holds for
+every module and for every change, no reviewer waives it, and a change that breaks it is not merged.
+
+- **Two files are enough.** One file of a topic lies directly in its package, such as `data/dto/LanguageRecord.kt`. With
+  the second one the topic gets a package, such as `data/dto/log` with `LogRecord.kt` and `LogFileRecord.kt`. Nobody
+  waits for a third file and nobody leaves the move for later.
+- **The topic decides, not the name.** Files belong together when they describe or do one thing, also when their names
+  do not begin alike: `Protocol`, `LogKeeping` and `LogVerbosity` are all `domain/model/log`.
+- **The package is named after the topic**: one word in lower case, and the same word in every layer. The log is `log`
+  in `data/dto`, `domain/model` and `controller`, never `logging` in one of them.
+- **A package that holds one topic only is already its package.** `page/phoenix` is not divided again, and the files of
+  a window that describe the window itself, such as `SettingsWindow.kt` and `SettingsMenu.kt`, stay in its root. The
+  same holds for `Engine.kt`, `EngineShell.kt` and `Exits.kt` in `app`, and for the routes of a window, which the
+  structure of the engine places in its root.
+- **The layers come first.** A topic is a package within a layer, never a package across layers or beside them. It
+  needs no approval of a maintainer, unlike a new layer.
+- **What several topics share stays above them**, such as `domain/model/Setting.kt`.
+- **No collective packages.** `util`, `common`, `misc` and `helper` name no topic.
+- **The tests move along**, into the same package as what they test.
+
+Detekt does not enforce this rule. Before a change is done, look through every package it adds a file to, and
+divide the package if two of its files share a topic.
 
 ## Security rules
 
 - **Nothing leaks.** `toString` and log records show ids, names, counts and states, never a configuration value, the
   message of an exception or a secret.
-- **No plugin is loaded before its verification and isolation are designed.** They come from the archive, the loader and
-  the process of Kaddon and are never written a second time here.
-- **Known advisories are lifted.** `kide.engine` constrains a transitive library of Davils to the release that fixes it
-  when Kiro still names an older one. Remove the constraint once Kiro names that release.
+- **No plugin runs unchecked.** Every archive passes `PluginGate` at the installation and at every start: limits,
+  manifest, signature, trust, the blocks of the policy, digest and version of the SDK. The checks come from the archive
+  and the loader of Kaddon and are never written a second time here.
+- **A class space is no sandbox**, and no text of Kide says so. Whoever trusts a publisher gives it the rights of the
+  user.
+- **No key and no password in the repository**, not for a test either; a test creates its own.
+- **Known advisories are lifted.** `kide.lifted-versions` constrains a transitive library of Davils to the release that
+  fixes it when Kiro or Kaddon still name an older one, and always all modules of krypt together, because they check the
+  signature of a plugin. Remove a constraint once both name that release.
 
 ## Translations
 
@@ -163,7 +205,7 @@ which `kide.translations` applies, checks the files and generates `EngineTexts` 
   Arabic as drafts. A language Kiro adds is added here as well, so that the texts of Kiro and of Kide never mix.
 - **Names stay as they are**: Kide, Davils and the editions, such as Community. They are constants of `Product` and
   `Edition`, and a text takes them as a variable.
-- **Kide shows drafts**, with `isDraftAllowed` in `TranslationPlugin.kt`. A draft loses its mark in `kide.translations`
+- **Kide shows drafts**, with `isDraftAllowed` in `TranslationAddon.kt`. A draft loses its mark in `kide.translations`
   only when a person who speaks the language reviewed it.
 - **A reviewed translation is confirmed.** When an English text changes, compare the translations with it, correct them
   and only then run `./gradlew :kide-engine:kide-engine-core:kiroTranslationsReview`, which writes `translations.lock`.
@@ -184,14 +226,38 @@ window of the settings changes them, and so does anyone who edits a file: both a
 - **A change is saved or refused, never lost.** A repository returns whether the value was saved. The controller tells
   the page when it was not, and the old value stays.
 - **Only the changed value is written.** The defaults stay in the code, so that a later release can change them.
-- **`Settings` is an addon of its own**, in `SettingsPlugin.kt`: it contributes the window, its pages, its menu and
-  the shortcut. A page of a plugin comes the same way, through the extension points of Kiro.
+- **The window is an addon of its own**, in `SettingsAddon.kt`: it contributes the window, its pages, its menu and
+  the shortcut. The page of a plugin is described with `settings` of the SDK and drawn by Kide, so that every page looks
+  alike and locks enforced values.
 - **The font size is in points and the scale in percent.** Kiro keeps both as factors; 14 points are the factor 1. Only
   the mappers convert.
 
+## Plugins
+
+Kide is the engine that draws. Every feature of the product is a plugin: an addon of Kaddon in an archive, loaded,
+switched off, updated and removed while Kide runs. An addon of the engine itself is called an addon, never a plugin.
+
+- **One coherent DSL.** A plugin is one class that extends `Plugin<S>` and describes everything in one block. What it
+  can do is a function of `PluginBuilder`; what it gets while it runs is a property of `PluginScope`. No second way
+  beside it.
+- **Nothing is created twice.** A plugin gets the HTTP client, the files, the log, the events and its scope from Kide.
+  `SharedHttp` owns the only engine of HTTP; a plugin derives a client from it and cannot close it for the others. What
+  a new service needs is added to `PluginScope`, so that no plugin builds its own.
+- **One state per loaded plugin.** `start` creates it, and pages, menus and shortcuts all get the same object.
+- **YAML in `META-INF/kide`.** `plugin.yaml` is the only manifest and `icon.svg` beside it the picture, which needs no
+  entry. A key nobody knows is refused.
+- **Unloading leaves nothing.** Whatever observes something of a plugin ends with it, or its classes stay in memory.
+  `PluginsAddonTest` fails when a class space is not released.
+- **A broken plugin never stops Kide.** It is shown with the reason, the log has the details, and `--safe-mode` starts
+  without plugins.
+- **Shared packages are named once**, in `SdkPackages`. The engine shares them and the Gradle plugin leaves them out.
+- **Only local files.** Kide downloads no plugin. A plugin comes through the file dialog or by drag and drop.
+- **Virtual time.** The deadlines of Kaddon run on the clock of the caller. A test loads and unloads a plugin on a real
+  dispatcher, never on the one of `runComposeUiTest`.
+
 ## Log
 
-- **The console is declared in the code, the file in the defaults.** `LoggingPlugin.kt` holds the console, which also
+- **The console is declared in the code, the file in the defaults.** `LoggingAddon.kt` holds the console, which also
   takes the records when the file cannot be written. `LoggingDefaults.kt` holds the file, because the settings can
   change only what the code does not declare.
 - **The defaults are chosen for critical infrastructure**: every batch reaches the disk before the next one, one process
@@ -206,15 +272,14 @@ window of the settings changes them, and so does anyone who edits a file: both a
 
 ## End of the program
 
-`main` ends the process with the exit code of `runToExit`, through `ShutdownRuntime` of Knot. It never calls
-`Application.exit()` after `run()`: the application has given its process back by then, and the call fails.
+`main` ends the process with the exit code of `runToExit`, through `ShutdownRuntime` of Knot.
 
 ## Splash screen
 
 - **It shows the real start.** Its steps are addons of the engine and its phoenix grows with their progress; nothing is
   invented. `MINIMUM_DURATION` only keeps it on the screen long enough for the phoenix to be complete.
 - **The phoenix is drawn from the logo.** `silhouetteOf` reads `phoenix.svg`, so a new logo changes the scene as well.
-- **It has a controller like every page**, given to `content` in `DesktopPlugin.kt`. The other `content` of Kiro, which
+- **It has a controller like every page**, given to `content` in `DesktopAddon.kt`. The other `content` of Kiro, which
   draws the start directly, is not used.
 - **It respects the user.** Where the system asks for less motion, the phoenix is there at once.
 - **The edition** is `Product.edition`. It is Community here; Professional and Enterprise come with their plugins.
@@ -236,26 +301,28 @@ window of the settings changes them, and so does anyone who edits a file: both a
   | Plugin | For |
   |---|---|
   | `kide.sdk-library` | A module of the SDK, with publishing, API validation and documentation |
+  | `kide.sdk-ui-library` | A module of the SDK that also hands on Compose |
+  | `kide.gradle-plugin` | The Gradle plugin of the SDK |
   | `kide.engine-library` | A module of the engine, with Compose and without publishing |
   | `kide.application` | The program, with its main class |
 
 - Every other plugin in `build-logic` configures one concern and applies `kide.base`. A new concern gets a plugin of its
   own, never a block in a composing plugin.
-- **`GenerateRelease` is the only class and the only task of `build-logic`.** It turns the version in `gradle.properties`
-  into an `internal` constant, because the build constants of Kreate are public and would become part of the API of the
-  SDK. It goes once Kreate can generate them as `internal`. Everything else Kreate cannot express is added to Kreate.
+- **`GenerateRelease` is the only class and the only task of `build-logic`.** It turns the version in
+  `gradle.properties` into an `internal` constant, because the build constants of Kreate are public and would become
+  part of the API of the SDK. It goes once Kreate can generate them as `internal`. Everything else Kreate cannot express
+  is added to Kreate.
 - **The plugin of Kiro reaches the modules through `build-logic`.** Its task `kiroPlugin` resolves the plugin and hands
   on the file, because Kreate admits a local build only in the dependencies of a build, never in the class path of a
-  build script. With the release of Kiro, name `kiro-application-gradle` in the bundle `build-logic` instead and remove the
-  task and `build-logic/gradle.properties`.
+  build script. With the release of Kiro, name `kiro-application-gradle` in the bundle `build-logic` instead and remove
+  the task and `build-logic/gradle.properties`.
 - `kide.native-platform` leaves out the native code of Kiro for every platform but the one that builds.
 - Dependencies are declared in `gradle/libs.versions.toml`, grouped and commented. Libraries of JetBrains and of Davils
   may be added when they are needed; every other dependency needs the approval of a maintainer.
-- Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; `androidx` comes from Google and everything else
-  from Maven Central.
-- After a dependency changes, refresh the locks and the verification metadata and review what changed. The
-  command needs a release of Kiro, because `build-logic` holds its plugin and Kreate writes no locks from a local
-  build:
+- Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; `androidx` comes from Google and everything
+  else from Maven Central.
+- After a dependency changes, refresh the locks and the verification metadata and review what changed. The command needs
+  the releases of Kiro and Kaddon, because `build-logic` holds its plugin and Kreate writes no locks from a local build:
 
   ```bash
   ./gradlew -Pkreate.local=false :kide-sdk:kide-sdk-core:dependencies :kide-engine:kide-engine-core:dependencies :kide-engine:kide-engine-desktop:dependencies :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache
@@ -265,10 +332,10 @@ window of the settings changes them, and so does anyone who edits a file: both a
 
 ## Public API
 
-`kide-sdk/kide-sdk-core/api` is the contract with every plugin. `kreateApiCheck` fails on every unrecorded change and
-`kreateApiSemverCheck` on a version that does not match it. A deliberate change is recorded with
-`./gradlew kreateApiDump` and gets a `CHANGELOG.md` entry. A breaking change needs a major version and a commit marked as
-breaking. Deprecate before removing, for at least one minor release.
+The `api` folder of every module of the SDK is the contract with every plugin. `kreateApiCheck` fails on every
+unrecorded change and `kreateApiSemverCheck` on a version that does not match it. A deliberate change is recorded with
+`./gradlew kreateApiDump` and gets a `CHANGELOG.md` entry. A breaking change needs a major version and a commit marked
+as breaking. Deprecate before removing, for at least one minor release.
 
 ## Releases
 

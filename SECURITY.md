@@ -28,12 +28,31 @@ We acknowledge a report within three working days and agree on a disclosure date
 
 ## Threat Model
 
-Kide is a desktop program that runs with the privileges of the user who starts it. Today it reads no project, opens no
-connection and loads no plugin, so its attack surface is its process, its dependencies and its build.
+Kide is a desktop program that runs with the privileges of the user who starts it. The engine opens no connection of
+its own. Its attack surface is its process, the plugins somebody installs, its dependencies and its build.
 
-- **Plugins are not loaded yet.** Code in the same JVM is not confined by a class loader. How plugins are verified and
-  isolated is decided and described here before the engine loads the first one.
+- **A plugin has the rights of the user.** It runs in the process of Kide. Its class space keeps it away from classes it
+  should not use and is no sandbox: reflection, files and the network stay within its reach. Whoever trusts a publisher
+  trusts its code.
+- **Capabilities are information, not a boundary.** `kide.http` and `kide.files` decide what the SDK hands to a plugin,
+  and Kide shows them before the installation. They do not stop code that goes around the SDK.
+- **Only signed plugins run.** At the installation and at every start Kide checks the limits of the archive, its
+  manifest, its signature over every file, its publisher, the blocks of the policy, the digest of what was installed and
+  the version of the SDK. A plugin somebody changed on the disk does not start.
+- **Who is trusted.** The publishers an administrator names, and those a user accepts at an installation unless the
+  policy forbids that. Kide shows the name in the certificate, which nobody verified, and its fingerprint; compare the
+  fingerprint with the one the publisher names. Trust ends with the last plugin of a publisher. No certificate of Davils
+  is built in yet.
+- **An expired certificate stops a plugin**, because Kide reads no timestamp of a signature. The publisher signs the
+  plugin again with a new one. Kide asks no server whether a certificate was revoked; block it in the policy.
+- **Unsigned plugins** run only when Kide was started with `--allow-unsigned-plugins`, which is meant for their
+  development and which a policy forbids. Kide says so on the page of the plugins and in the log.
+- **Kide downloads no plugins** and has no updates of its own for them. They come from files on this computer.
+- **The policy lies where only an administrator can write**, see
+  [For administrators](README.md#plugins-for-administrators). A key `policy` in the file of a user has no effect.
+- **The log records every decision**: what was found at a start, installed, switched, removed, trusted and refused, with
+  the version and the digest of the plugin.
 - **The log goes to the standard error stream** and names ids, states and counts, never a secret or the message of an
   exception.
 - **The build is locked and verified.** Every dependency is verified by signature or checksum. Every configuration is
-  locked, except those that resolve a local build of Kiro until it has a release.
+  locked, except those that resolve a local build of Kiro or Kaddon until these have a release.
