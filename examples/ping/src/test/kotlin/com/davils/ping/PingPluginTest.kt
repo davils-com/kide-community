@@ -17,10 +17,13 @@
 package com.davils.ping
 
 import com.davils.kide.sdk.testing.testPlugin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 class PingPluginTest {
     @Test
@@ -46,6 +49,15 @@ class PingPluginTest {
         testPlugin(PingPlugin()) {
             assertTrue(open(PingRoute))
             assertTrue(unload())
+        }
+    }
+
+    @Test
+    fun pingsFromTheTray(): Unit = runBlocking {
+        testPlugin(PingPlugin(), settings = "pause: 0") {
+            assertTrue(tray.choose("Ping"))
+            val answers = withTimeout(5.seconds) { state.history.first { history -> history.isNotEmpty() } }
+            assertEquals(expected = 1, actual = answers.size)
         }
     }
 }

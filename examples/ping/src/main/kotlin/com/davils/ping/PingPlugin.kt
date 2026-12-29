@@ -41,4 +41,5 @@ class PingPlugin : Plugin<Ping>({
     val page = page(PingRoute, id = "ping", title = Message.of("Ping")) { ping -> PingPage(ping) }
     menu(Menus.Main) { item(page, icon = IconKey("activity")) }
     shortcut(PingNow) { ping -> ping.start() }
+    tray { ping -> item(label = "Ping", onClick = ping::start) }
 })
