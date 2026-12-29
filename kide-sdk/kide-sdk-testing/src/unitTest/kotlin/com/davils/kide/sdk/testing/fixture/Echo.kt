@@ -16,20 +16,24 @@
 
 package com.davils.kide.sdk.testing.fixture
 
+import com.davils.katalog.core.FileSystem
+import com.davils.katalog.core.file.getOrNull
+import com.davils.katalog.core.path.Path
+import com.davils.katalog.core.readText
+import com.davils.katalog.core.write
 import com.davils.konfig.store.Config
-import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.http.HttpStatusCode
+import kotlinx.io.bytestring.encodeToByteString
 
-internal class Echo(private val http: HttpClient, private val config: Config<EchoSettings>) {
+internal class Echo(private val files: FileSystem, private val note: Path, private val config: Config<EchoSettings>) {
     val word: String
         get() {
             val settings = config.value.value
             return settings.word
         }
 
-    suspend fun ask(): HttpStatusCode {
-        val response = http.get("https://echo.example/$word")
-        return response.status
+    suspend fun keep(): String? {
+        val _ = files.write(note, word.encodeToByteString())
+        val kept = files.readText(note)
+        return kept.getOrNull()
     }
 }

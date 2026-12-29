@@ -87,7 +87,6 @@ settings:
       waiting: لم تبدأ
       failed: لا تعمل
     capability:
-      http: تستخدم الشبكة
       files: تقرأ ملفات Kide وتكتبها
     offer:
       title: 'هل تريد تثبيت {$plugin :string} {$version :string}؟'

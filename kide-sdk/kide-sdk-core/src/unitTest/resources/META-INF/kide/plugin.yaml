@@ -19,4 +19,3 @@ name: Probe
 version: 1.0.0
 entry: com.davils.kide.sdk.core.fixture.ProbePlugin
 sdk: ^1.0
-capabilities: [kide.http]

@@ -19,9 +19,8 @@ name: Ping
 version: 1.0.0
 entry: com.davils.ping.PingPlugin
 sdk: ^1.0
-description: Tells whether an address answers, and how fast.
+description: Answers what the settings say, after the pause they name.
 vendor:
   name: Davils
   url: https://davils.com
 license: Apache-2.0
-capabilities: [kide.http]

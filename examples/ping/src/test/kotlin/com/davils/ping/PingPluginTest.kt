@@ -17,29 +17,27 @@
 package com.davils.ping
 
 import com.davils.kide.sdk.testing.testPlugin
-import io.ktor.client.engine.mock.respondOk
 import kotlinx.coroutines.runBlocking
-import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PingPluginTest {
     @Test
-    fun asksTheAddressOfTheSettings(): Unit = runBlocking {
-        testPlugin(PingPlugin(), http = { _ -> respondOk() }, settings = "address: https://example.com/health") {
-            val answer = state.check()
-            assertEquals(expected = 200, actual = answer.status)
+    fun answersWhatTheSettingsSay(): Unit = runBlocking {
+        testPlugin(PingPlugin(), settings = "answer: hello\npause: 20") {
+            val answer = state.ping()
+            assertEquals(expected = "hello", actual = answer.text)
+            assertTrue(answer.duration.inWholeMilliseconds >= 20)
             assertEquals(expected = listOf(answer), actual = state.history.value)
-            assertEquals(expected = "https://example.com/health", actual = requests.single().url.toString())
         }
     }
 
     @Test
-    fun tellsThatNobodyAnswers(): Unit = runBlocking {
-        testPlugin(PingPlugin(), http = { _ -> throw IOException("refused") }) {
-            assertNull(state.check().status)
+    fun keepsTheLastTenAnswers(): Unit = runBlocking {
+        testPlugin(PingPlugin(), settings = "pause: 0") {
+            repeat(12) { state.ping() }
+            assertEquals(expected = 10, actual = state.history.value.size)
         }
     }
 

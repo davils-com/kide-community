@@ -52,12 +52,12 @@ private val API: SemanticVersionRange = SemanticVersionRange.caret(ApiVersion.CU
  * version: 1.0.0
  * entry: com.acme.ping.PingPlugin
  * sdk: ^1.0
- * description: Tells whether an address answers.
+ * description: Answers a ping.
  * vendor:
  *   name: ACME
  *   url: https://acme.example
  * license: Apache-2.0
- * capabilities: [kide.http]
+ * capabilities: [kide.files]
  * dependencies:
  *   - id: com.acme.network
  *     range: ^1.0

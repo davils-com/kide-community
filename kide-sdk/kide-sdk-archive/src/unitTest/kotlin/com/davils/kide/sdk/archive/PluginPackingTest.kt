@@ -94,7 +94,7 @@ class PluginPackingTest : FunSpec({
     context("a library") {
         test("is refused with a class that would be missing in Kide") {
             val root = tempdir()
-            val library = root.jar(name = "negotiation.jar", entries = mapOf("io/ktor/Negotiation.class" to "x"))
+            val library = root.jar(name = "negotiation.jar", entries = mapOf("org/slf4j/Negotiation.class" to "x"))
             val failure = shouldThrow<IllegalStateException> { root.packed(libraries = listOf(library)) }
             failure.message shouldContain "negotiation.jar has classes in packages a plugin takes from Kide"
         }

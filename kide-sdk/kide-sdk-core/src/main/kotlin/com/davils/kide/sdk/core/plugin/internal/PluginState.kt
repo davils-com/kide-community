@@ -23,32 +23,16 @@ import kotlinx.coroutines.flow.getAndUpdate
 
 internal class PluginState<S : Any> {
     private val states: MutableStateFlow<S?> = MutableStateFlow(null)
-    private var context: PluginContext? = null
 
     val current: StateFlow<S?> = states.asStateFlow()
 
-    suspend fun open(context: PluginContext, create: suspend () -> S): S {
-        this.context = context
-        try {
-            val created = create()
-            states.value = created
-            return created
-        } finally {
-            if (states.value == null) release()
-        }
+    suspend fun open(create: suspend () -> S): S {
+        val created = create()
+        states.value = created
+        return created
     }
 
     suspend fun close(stop: suspend (state: S) -> Unit) {
-        val found = states.getAndUpdate { null }
-        try {
-            found?.let { state -> stop(state) }
-        } finally {
-            release()
-        }
-    }
-
-    private fun release() {
-        context?.close()
-        context = null
+        states.getAndUpdate { null }?.let { state -> stop(state) }
     }
 }

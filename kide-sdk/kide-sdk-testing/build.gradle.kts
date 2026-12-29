@@ -20,13 +20,12 @@ plugins {
 
 kreate {
     project {
-        description = "What the tests of a plugin of Kide run it in: a host as Kide has it, with answers to its HTTP " +
-            "requests that the test gives."
+        description = "What the tests of a plugin of Kide run it in: a host as Kide has it, with its files, " +
+            "its settings and its windows."
     }
 }
 
 dependencies {
     api(project(":kide-sdk:kide-sdk-core"))
     api(libs.kiro.application.testing)
-    api(libs.ktor.client.mock)
 }

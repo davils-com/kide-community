@@ -271,7 +271,7 @@ public class PluginBuilder<S : Any> internal constructor(
                 windows = router.get().windows,
                 shared = files,
             )
-            state.open(context) { context.create() }
+            state.open { context.create() }
         }
         setup.stop { _ -> state.close(close) }
     }

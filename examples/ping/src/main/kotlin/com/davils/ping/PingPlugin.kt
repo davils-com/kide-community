@@ -24,15 +24,15 @@ import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.shortcut
 import com.davils.kiro.translation.core.message.Message
 
-private val CheckNow = shortcutAction(id = "com.davils.ping.check", title = "Check the address") {
+private val PingNow = shortcutAction(id = "com.davils.ping.now", title = "Ping") {
     binding(shortcut("P", KeyModifier.Primary, KeyModifier.Alt))
 }
 
 class PingPlugin : Plugin<Ping>({
     val settings = settings(defaults = PingSettings(), title = Message.of("Ping")) {
-        text(PingSettings::address, label = Message.of("Address")) { value -> copy(address = value) }
-        number(PingSettings::timeout, label = Message.of("Seconds to wait"), range = 1..60) { value ->
-            copy(timeout = value)
+        text(PingSettings::answer, label = Message.of("Answer")) { value -> copy(answer = value) }
+        number(PingSettings::pause, label = Message.of("Milliseconds to wait"), range = 0..5_000) { value ->
+            copy(pause = value)
         }
     }
 
@@ -40,5 +40,5 @@ class PingPlugin : Plugin<Ping>({
 
     val page = page(PingRoute, id = "ping", title = Message.of("Ping")) { ping -> PingPage(ping) }
     menu(Menus.Main) { item(page, icon = IconKey("activity")) }
-    shortcut(CheckNow) { ping -> ping.start() }
+    shortcut(PingNow) { ping -> ping.start() }
 })

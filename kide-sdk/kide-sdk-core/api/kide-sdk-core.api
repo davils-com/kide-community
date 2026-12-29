@@ -2,7 +2,6 @@ public final class com/davils/kide/sdk/core/Capabilities {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Capabilities;
 	public final fun getFILES-5sOztPs ()Ljava/lang/String;
-	public final fun getHTTP-5sOztPs ()Ljava/lang/String;
 }
 
 public final class com/davils/kide/sdk/core/Menus {
@@ -16,12 +15,6 @@ public final class com/davils/kide/sdk/core/Sdk {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Sdk;
 	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
-}
-
-public final class com/davils/kide/sdk/core/Services {
-	public static final field $stable I
-	public static final field INSTANCE Lcom/davils/kide/sdk/core/Services;
-	public final fun getHTTP ()Lcom/davils/kaddon/core/service/HostService;
 }
 
 public class com/davils/kide/sdk/core/plugin/Plugin : com/davils/kaddon/core/addon/AddonEntry {
@@ -51,7 +44,6 @@ public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope {
 	public abstract fun getData ()Lcom/davils/katalog/core/path/Path;
 	public abstract fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public abstract fun getFiles ()Lcom/davils/katalog/core/FileSystem;
-	public abstract fun getHttp ()Lio/ktor/client/HttpClient;
 	public abstract fun getLog ()Lcom/davils/kore/kheck/Logger;
 	public abstract fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
 	public abstract fun getPlugins ()Lcom/davils/kaddon/core/addon/AddonLookup;

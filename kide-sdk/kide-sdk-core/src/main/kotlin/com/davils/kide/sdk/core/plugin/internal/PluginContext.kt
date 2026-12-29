@@ -24,12 +24,10 @@ import com.davils.kaddon.manifest.AddonManifest
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
 import com.davils.kide.sdk.core.Capabilities
-import com.davils.kide.sdk.core.Services
 import com.davils.kide.sdk.core.plugin.PluginScope
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.kheck.Logger
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 
 internal class PluginContext(
@@ -38,11 +36,7 @@ internal class PluginContext(
     override val windows: WindowRouter,
     private val shared: Dependency<FileSystem>,
 ) : PluginScope {
-    private val client: HttpClient? = addon.services.find(Services.HTTP)?.config { }
-
     override val scope: CoroutineScope get() = addon.scope
-
-    override val http: HttpClient get() = checkNotNull(client) { missing(Capabilities.HTTP) }
 
     override val files: FileSystem
         get() {
@@ -57,10 +51,6 @@ internal class PluginContext(
     override val events: EventBus get() = addon.events
 
     override val plugins: AddonLookup get() = addon.addons
-
-    fun close() {
-        client?.close()
-    }
 
     private fun missing(capability: Capability): String =
         "The plugin ${manifest.id} does not have the capability $capability; its plugin.yaml must name it"

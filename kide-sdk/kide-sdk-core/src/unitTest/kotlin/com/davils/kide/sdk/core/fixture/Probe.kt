@@ -18,8 +18,6 @@ package com.davils.kide.sdk.core.fixture
 
 import com.davils.kide.sdk.core.plugin.PluginScope
 import com.davils.konfig.store.Config
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
 
 internal class Probe(val scope: PluginScope, val settings: Config<ProbeSettings>) {
     var isClosed: Boolean = false
@@ -27,8 +25,6 @@ internal class Probe(val scope: PluginScope, val settings: Config<ProbeSettings>
 
     var triggered: Int = 0
         private set
-
-    suspend fun ask(): String = scope.http.get(settings.value.value.address).bodyAsText()
 
     fun trigger() {
         triggered += 1

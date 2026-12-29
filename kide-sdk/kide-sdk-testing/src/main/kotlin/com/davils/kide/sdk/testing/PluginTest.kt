@@ -19,32 +19,19 @@ package com.davils.kide.sdk.testing
 import com.davils.kide.sdk.testing.internal.PluginHost
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.testing.TestNavigation
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.request.HttpRequestData
 
 /**
  * A plugin that runs in a test, see [testPlugin].
  *
  * @since 1.0.0
  */
-public class PluginTest<S : Any> internal constructor(
-    private val host: PluginHost,
-    private val engine: MockEngine,
-    state: S,
-) {
+public class PluginTest<S : Any> internal constructor(private val host: PluginHost, state: S) {
     /**
      * What the plugin created in its `start`.
      *
      * @since 1.0.0
      */
     public val state: S = state
-
-    /**
-     * The requests the plugin made so far, in order.
-     *
-     * @since 1.0.0
-     */
-    public val requests: List<HttpRequestData> get() = engine.requestHistory
 
     /**
      * The windows and the pages, for a test that needs more than [open].

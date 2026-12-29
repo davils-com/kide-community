@@ -44,7 +44,8 @@ import kotlinx.io.bytestring.encodeToByteString
 import java.io.File
 
 private const val POLICY: String = "plugins.yaml"
-private const val DATA: String = "engine.txt"
+private const val DATA: String = "note.txt"
+private const val OTHER: String = "com.davils.other"
 
 private suspend fun PluginRepository.trusting(archive: ByteString): Refusal? =
     install(archive = archive, isTrusting = true)
@@ -77,7 +78,7 @@ class PluginServiceTest : FunSpec({
                 offer.isTrusted shouldBe false
                 offer.publisher.shouldNotBeNull().name shouldBe "kaddon test signer trusted"
                 offer.icon.shouldNotBeNull()
-                offer.capabilities shouldBe listOf("kide.files", "kide.http")
+                offer.capabilities shouldBe listOf("kide.files")
                 val refusal = plugins.install(archive = archives.signed(), isTrusting = false)
                 refusal?.reason shouldBe RefusalReason.Untrusted
                 plugins.installed shouldBe emptyList()
@@ -109,17 +110,15 @@ class PluginServiceTest : FunSpec({
             }
         }
 
-        test("uses the one HTTP engine of Kide together with every other plugin") {
+        test("keeps its files apart from those of every other plugin") {
             val root = tempdir()
             val archives = PluginArchives.create()
             running(root) { application ->
                 val plugins = application.plugins
                 plugins.trusting(archives.signed()) shouldBe null
-                plugins.trusting(archives.signed(archives.unsigned(id = "com.davils.other"))) shouldBe null
-                val engines = root.walkTopDown().filter { file -> file.name == DATA }
-                val texts = engines.map { file -> file.readText() }.toList()
-                texts.size shouldBe 2
-                texts.distinct().size shouldBe 1
+                plugins.trusting(archives.signed(archives.unsigned(id = OTHER))) shouldBe null
+                val notes = root.walkTopDown().filter { file -> file.name == DATA }
+                notes.map { file -> file.readText() }.toSet() shouldBe setOf(PluginArchives.NOTE, OTHER)
             }
         }
     }
@@ -277,7 +276,7 @@ class PluginServiceTest : FunSpec({
                 val plugins = application.plugins
                 plugins.overview.current().isUnsignedAllowed shouldBe false
                 plugins.refusalOf(archives.signed()) shouldBe RefusalReason.Blocked
-                plugins.refusalOf(archives.unsigned(id = "com.davils.other")) shouldBe RefusalReason.Unsigned
+                plugins.refusalOf(archives.unsigned(id = OTHER)) shouldBe RefusalReason.Unsigned
             }
         }
 

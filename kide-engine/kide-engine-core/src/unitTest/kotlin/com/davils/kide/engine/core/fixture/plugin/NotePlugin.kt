@@ -38,8 +38,7 @@ internal class NotePlugin : Plugin<Note>({
     }
     start {
         val config = settings.get()
-        val engine = System.identityHashCode(http.engine)
-        val _ = files.write(data.resolve("engine.txt"), engine.toString().encodeToByteString())
+        val _ = files.write(data.resolve("note.txt"), manifest.id.value.encodeToByteString())
         Note(config.value.value.text)
     }
 

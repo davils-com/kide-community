@@ -20,6 +20,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class PingSettings(
-    val address: String = "https://davils.com",
-    val timeout: Int = 5,
+    val answer: String = "pong",
+    val pause: Int = 100,
 )

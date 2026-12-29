@@ -24,7 +24,6 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.katalog.directories.HostPath
-import com.davils.kide.sdk.core.Services
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.filesystem.FileSystem
@@ -34,9 +33,6 @@ import com.davils.kiro.application.testing.TestNavigation
 import com.davils.kiro.application.testing.testNavigation
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,34 +43,23 @@ import java.io.File
 
 internal suspend fun hosted(
     root: File,
-    isGranted: Boolean = true,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    block: suspend (navigation: TestNavigation, engine: MockEngine) -> Unit,
+    block: suspend (navigation: TestNavigation) -> Unit,
 ) {
     val scope = CoroutineScope(SupervisorJob() + dispatcher)
     try {
-        MockEngine { _ -> respond("pong") }.use { engine ->
-            HttpClient(engine).use { client ->
-                val navigation = navigationOf(scope = scope, root = root, client = client, isGranted = isGranted)
-                withContext(dispatcher) { block(navigation, engine) }
-                val _ = navigation.stop()
-            }
-        }
+        val navigation = navigationOf(scope = scope, root = root)
+        withContext(dispatcher) { block(navigation) }
+        val _ = navigation.stop()
     } finally {
         scope.cancel()
     }
 }
 
-private suspend fun navigationOf(
-    scope: CoroutineScope,
-    root: File,
-    client: HttpClient,
-    isGranted: Boolean,
-): TestNavigation = testNavigation(
+private suspend fun navigationOf(scope: CoroutineScope, root: File): TestNavigation = testNavigation(
     scope = scope,
     host = {
-        grants { _, _ -> isGranted }
-        service(Services.HTTP, client)
+        grants { _, _ -> true }
         install(FileSystem) { directories { portableRoot = HostPath.parse(root.absolutePath) } }
         install(Shortcuts)
         install(Config)

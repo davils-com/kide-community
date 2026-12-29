@@ -87,7 +87,6 @@ settings:
       waiting: Başlatılmadı
       failed: Çalışmıyor
     capability:
-      http: Ağı kullanır
       files: Kide dosyalarını okur ve yazar
     offer:
       title: '{$plugin :string} {$version :string} yüklensin mi?'

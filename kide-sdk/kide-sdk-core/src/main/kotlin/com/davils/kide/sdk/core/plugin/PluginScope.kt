@@ -23,12 +23,11 @@ import com.davils.katalog.core.path.Path
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.kheck.Logger
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 
 /**
  * What Kide hands to a running plugin. Everything here is ready to use and shared with the engine, so a plugin never
- * creates a client, a scope or a logger of its own.
+ * creates a scope or a logger of its own.
  *
  * Thread-safe. It works until the plugin is unloaded.
  *
@@ -48,15 +47,6 @@ public interface PluginScope {
      * @since 1.0.0
      */
     public val scope: CoroutineScope
-
-    /**
-     * The HTTP client. It shares the engine of Kide, with its connections and its proxy; `http.config { }` derives a
-     * client with other settings on the same engine. Kide closes it when the plugin is unloaded.
-     *
-     * @throws IllegalStateException if the manifest does not name the capability `kide.http`.
-     * @since 1.0.0
-     */
-    public val http: HttpClient
 
     /**
      * The files of Kide.

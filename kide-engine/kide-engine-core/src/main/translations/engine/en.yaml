@@ -142,8 +142,6 @@ settings:
       # A plugin that could not be started.
       failed: Not running
     capability:
-      # What a plugin may do: use the network.
-      http: Uses the network
       # What a plugin may do: use the files of Kide.
       files: Reads and writes files of Kide
     offer:

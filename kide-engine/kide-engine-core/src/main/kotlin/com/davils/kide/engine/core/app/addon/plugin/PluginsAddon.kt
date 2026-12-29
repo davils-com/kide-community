@@ -28,7 +28,6 @@ import com.davils.kide.engine.core.data.service.plugin.PluginRegister
 import com.davils.kide.engine.core.data.service.plugin.PluginService
 import com.davils.kide.engine.core.data.service.plugin.PluginStore
 import com.davils.kide.engine.core.data.service.plugin.pluginsConfiguration
-import com.davils.kide.engine.core.infrastructure.SharedHttp
 import com.davils.kide.engine.core.infrastructure.archive.PublisherVerifier
 import com.davils.kide.engine.core.infrastructure.archive.loaderOf
 import com.davils.kiro.application.addon.config.Config
@@ -41,29 +40,27 @@ private const val ID: String = "com.davils.kide.plugins"
 
 internal typealias PluginsAddon = Addon<UnconfiguredBuilder, Unconfigured, PluginRepository>
 
-internal fun pluginsAddon(host: Deferred<Host>, http: SharedHttp, options: PluginOptions): PluginsAddon =
-    createAddon(id = ID) {
-        val configs = requires(Config)
-        val files = requires(FileSystem)
-        start {
-            val running = host.await()
-            val config = configs.get().await(pluginsConfiguration)
-            val register = PluginRegister(config = config, isUnsignedRequested = options.isUnsignedAllowed)
-            val verifier = PublisherVerifier(trust = register, events = events)
-            val service = PluginService(
-                loader = loaderOf(running, verifier),
-                verifier = verifier,
-                store = PluginStore(files.get()),
-                register = register,
-                log = PluginLog(logger),
-                isSafeMode = options.isSafeMode,
-            )
-            scope.launch { service.follow(running.events) }
-            scope.launch {
-                val _ = running.state.first { state -> state == HostState.Running }
-                service.start()
-            }
-            PluginRepository(service)
+internal fun pluginsAddon(host: Deferred<Host>, options: PluginOptions): PluginsAddon = createAddon(id = ID) {
+    val configs = requires(Config)
+    val files = requires(FileSystem)
+    start {
+        val running = host.await()
+        val config = configs.get().await(pluginsConfiguration)
+        val register = PluginRegister(config = config, isUnsignedRequested = options.isUnsignedAllowed)
+        val verifier = PublisherVerifier(trust = register, events = events)
+        val service = PluginService(
+            loader = loaderOf(running, verifier),
+            verifier = verifier,
+            store = PluginStore(files.get()),
+            register = register,
+            log = PluginLog(logger),
+            isSafeMode = options.isSafeMode,
+        )
+        scope.launch { service.follow(running.events) }
+        scope.launch {
+            val _ = running.state.first { state -> state == HostState.Running }
+            service.start()
         }
-        stop { _ -> http.release() }
+        PluginRepository(service)
     }
+}

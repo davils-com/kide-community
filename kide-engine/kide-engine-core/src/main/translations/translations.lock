@@ -36,7 +36,6 @@ engine de settings.log.unsaved 8e30909d79963be4
 engine de settings.plugins.about 52355a72f8009e18
 engine de settings.plugins.cancel 19766ed6ccb2f4a3
 engine de settings.plugins.capability.files 0a0c2fb493fc572b
-engine de settings.plugins.capability.http 00536cfc688f3abd
 engine de settings.plugins.choose 3788684904d97fd0
 engine de settings.plugins.drop bdd828027ecd8eca
 engine de settings.plugins.enable 4b8e93d05d522cb1

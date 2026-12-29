@@ -87,7 +87,6 @@ settings:
       waiting: Sin iniciar
       failed: No funciona
     capability:
-      http: Usa la red
       files: Lee y escribe archivos de Kide
     offer:
       title: '¿Instalar {$plugin :string} {$version :string}?'

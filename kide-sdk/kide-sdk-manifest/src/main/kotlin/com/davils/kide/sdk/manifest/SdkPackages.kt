@@ -39,7 +39,6 @@ public object SdkPackages {
         "com.davils.kide.sdk",
         "com.davils.kiro",
         "com.davils.konfig",
-        "io.ktor",
         "kotlinx.io",
         "kotlinx.serialization",
         "kotlinx.serialization.internal",

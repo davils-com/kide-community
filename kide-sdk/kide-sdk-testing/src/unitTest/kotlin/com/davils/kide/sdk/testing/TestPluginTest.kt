@@ -23,24 +23,21 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
-import io.ktor.client.engine.mock.respondOk
-import io.ktor.http.HttpStatusCode
 
 class TestPluginTest : FunSpec({
     context("a plugin in a test") {
-        test("runs with its defaults, its page and answers that no server gives") {
+        test("runs with its defaults, its page and its files") {
             testPlugin(EchoPlugin()) {
                 state.word shouldBe "echo"
-                state.ask() shouldBe HttpStatusCode.NotFound
-                requests.map { request -> request.url.encodedPath } shouldBe listOf("/echo")
+                state.keep() shouldBe "echo"
                 open(EchoRoute) shouldBe true
             }
         }
 
-        test("takes the settings and the answers of the test") {
-            testPlugin(EchoPlugin(), http = { _ -> respondOk() }, settings = "word: hello\n") {
+        test("takes the settings of the test") {
+            testPlugin(EchoPlugin(), settings = "word: hello\n") {
                 state.word shouldBe "hello"
-                state.ask() shouldBe HttpStatusCode.OK
+                state.keep() shouldBe "hello"
             }
         }
 

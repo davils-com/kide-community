@@ -46,7 +46,7 @@ private val SMALLEST: List<String> = listOf(
     "sdk: ^1.0",
 )
 
-private val HTTP: Capability = Capability("kide.http")
+private val FILES: Capability = Capability("kide.files")
 
 private val codec: YamlManifestCodec = YamlManifestCodec()
 
@@ -87,7 +87,7 @@ class YamlManifestCodecTest : FunSpec({
                 "description: Tells whether an address answers.",
                 "vendor: { name: ACME, url: https://acme.example }",
                 "license: Apache-2.0",
-                "capabilities: [kide.http]",
+                "capabilities: [kide.files]",
                 "dependencies:",
                 "  - { id: com.acme.network, range: ^1.0, optional: true }",
                 "exports: [com.acme.ping.api]",
@@ -96,16 +96,16 @@ class YamlManifestCodecTest : FunSpec({
                 description = "Tells whether an address answers."
                 vendor(name = "ACME", url = "https://acme.example")
                 license = "Apache-2.0"
-                uses(HTTP)
+                uses(FILES)
                 optional(AddonId("com.acme.network"), SemanticVersionRange.parse("^1.0"))
                 export("com.acme.ping.api")
             }
         }
 
         test("is written as it is read") {
-            val written = codec.encode(manifest { uses(HTTP) })
+            val written = codec.encode(manifest { uses(FILES) })
             written.decodeToString() shouldNotContain "host"
-            codec.decode(written).getOrNull() shouldBe manifest { uses(HTTP) }
+            codec.decode(written).getOrNull() shouldBe manifest { uses(FILES) }
         }
     }
 

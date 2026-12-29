@@ -46,7 +46,7 @@ internal class PluginArchives private constructor(private val archives: TestArch
             "version: $version",
             "vendor: { name: Davils, url: 'https://davils.com' }",
             "entry: ${entry.java.name}",
-            "capabilities: [kide.http, kide.files]",
+            "capabilities: [kide.files]",
         )
         val manifest = (described + lines).joinToString(separator = "\n", postfix = "\n")
         val entries = mapOf(PluginManifests.PATH to manifest, PluginIcons.PATH to ICON.trim())

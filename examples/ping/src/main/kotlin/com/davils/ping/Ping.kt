@@ -18,15 +18,13 @@ package com.davils.ping
 
 import com.davils.kide.sdk.core.plugin.PluginScope
 import com.davils.konfig.store.Config
-import io.ktor.client.request.get
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.io.IOException
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 private const val KEPT: Int = 10
@@ -37,21 +35,15 @@ class Ping(private val kide: PluginScope, private val settings: Config<PingSetti
     val history: StateFlow<List<Answer>> = answers.asStateFlow()
 
     fun start() {
-        val _ = kide.scope.launch { check() }
+        val _ = kide.scope.launch { ping() }
     }
 
-    suspend fun check(): Answer {
+    suspend fun ping(): Answer {
         val current = settings.value.value
         val mark = TimeSource.Monotonic.markNow()
-        val status = withTimeoutOrNull(current.timeout.seconds) { statusOf(current.address) }
-        val answer = Answer(address = current.address, status = status, duration = mark.elapsedNow())
+        delay(current.pause.milliseconds)
+        val answer = Answer(text = current.answer, duration = mark.elapsedNow())
         answers.update { known -> (listOf(answer) + known).take(KEPT) }
         return answer
-    }
-
-    private suspend fun statusOf(address: String): Int? = try {
-        kide.http.get(address).status.value
-    } catch (_: IOException) {
-        null
     }
 }

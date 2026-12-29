@@ -23,7 +23,7 @@ import io.kotest.matchers.collections.shouldNotContain
 class SdkPackagesTest : FunSpec({
     context("the shared packages") {
         test("hold what a plugin and Kide exchange") {
-            val exchanged = listOf("androidx.compose", "com.davils.kide.sdk", "com.davils.kiro", "io.ktor")
+            val exchanged = listOf("androidx.compose", "com.davils.kide.sdk", "com.davils.kiro", "org.slf4j")
             SdkPackages.ALL shouldContainAll exchanged
         }
 

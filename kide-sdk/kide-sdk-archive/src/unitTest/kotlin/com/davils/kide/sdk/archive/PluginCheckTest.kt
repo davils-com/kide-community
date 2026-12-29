@@ -52,14 +52,14 @@ class PluginCheckTest : FunSpec({
 
         test("fails with every problem at once") {
             val changed = described(old = "^1.0", new = "^2.0") - "com/acme/ping/PingPlugin.class"
-            val broken = mapOf(ICON to "<svg", "io/ktor/Own.class" to "x")
+            val broken = mapOf(ICON to "<svg", "org/slf4j/Own.class" to "x")
             val refusal = tempdir().refusal(entries = changed + broken, version = "1.1.0")
             val expected = listOf(
                 "does not include 1.0.0, which it is built with",
                 "The version 1.0.0 in META-INF/kide/plugin.yaml is not 1.1.0 of the project",
                 "The entry com.acme.ping.PingPlugin is no class of the plugin",
                 "Kide cannot show META-INF/kide/icon.svg",
-                "The class io/ktor/Own.class lies in a package of Kide",
+                "The class org/slf4j/Own.class lies in a package of Kide",
             )
             expected.filterNot { problem -> problem in refusal } shouldBe emptyList()
         }

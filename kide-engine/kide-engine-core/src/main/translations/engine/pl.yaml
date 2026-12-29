@@ -87,7 +87,6 @@ settings:
       waiting: Nieuruchomiona
       failed: Nie działa
     capability:
-      http: Korzysta z sieci
       files: Odczytuje i zapisuje pliki Kide
     offer:
       title: 'Zainstalować {$plugin :string} {$version :string}?'

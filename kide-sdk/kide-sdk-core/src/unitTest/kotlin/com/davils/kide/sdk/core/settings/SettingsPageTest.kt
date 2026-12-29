@@ -54,7 +54,7 @@ class SettingsPageTest : FunSpec({
     context("the settings of a plugin") {
         test("are offered as a page, saved in a file and followed by the plugin") {
             val root = tempdir()
-            hosted(root = root) { navigation, _ ->
+            hosted(root = root) { navigation ->
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val page = pagesOf(navigation).single()
                 page.plugin shouldBe ID
@@ -85,7 +85,7 @@ class SettingsPageTest : FunSpec({
         }
 
         test("have a field for a number, a switch and a choice") {
-            hosted(root = tempdir()) { navigation, _ ->
+            hosted(root = tempdir()) { navigation ->
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val page = pagesOf(navigation).single()
                 page.toString() shouldBe "SettingsPage(com.davils.probe, fields=4)"

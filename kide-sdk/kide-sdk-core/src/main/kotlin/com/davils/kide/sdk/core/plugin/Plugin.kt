@@ -26,7 +26,7 @@ import com.davils.kide.sdk.core.plugin.internal.manifestOf
  *
  * ```kotlin
  * public class PingPlugin : Plugin<Ping>({
- *     start { Ping(http = http, scope = scope) }
+ *     start { Ping(scope = scope) }
  *     stop { ping -> ping.close() }
  *
  *     val page = page(PingRoute, id = "ping", title = PingTexts.title) { ping -> PingPage(ping) }

@@ -25,7 +25,7 @@ internal class EchoPlugin(isBroken: Boolean = false) : Plugin<Echo>({
     }
     start {
         check(!isBroken) { "broken" }
-        Echo(http = http, config = settings.get())
+        Echo(files = files, note = data.resolve("word.txt"), config = settings.get())
     }
     val _ = page(EchoRoute, id = "echo", title = Message.of("Echo")) { _ -> }
 })

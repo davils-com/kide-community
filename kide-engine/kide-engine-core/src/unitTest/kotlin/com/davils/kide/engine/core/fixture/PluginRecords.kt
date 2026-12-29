@@ -45,6 +45,6 @@ internal val PingCandidate: CandidateRecord = CandidateRecord(
     version = "1.1.0",
     description = "Tells whether an address answers.",
     publisher = Publisher,
-    capabilities = listOf("kide.http"),
+    capabilities = listOf("kide.files"),
     icon = RedIcon,
 )

@@ -52,7 +52,7 @@ private const val SHOWN: String = "1"
 class PluginPageTest : FunSpec({
     context("the shortcut of a plugin") {
         test("reaches the state of the plugin") {
-            hosted(root = tempdir()) { navigation, _ ->
+            hosted(root = tempdir()) { navigation ->
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val keymap = navigation.host.addons.find(Shortcuts)
                 val probe = navigation.host.addons.find(AddonId("com.davils.probe"), Probe::class)
@@ -70,7 +70,7 @@ class PluginPageTest : FunSpec({
 
     context("the page of a plugin") {
         test("draws the one state of the plugin and nothing once it is unloaded") {
-            hosted(root = tempdir()) { navigation, _ ->
+            hosted(root = tempdir()) { navigation ->
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val pages = navigation.awaitWindow(HomeWindow).pages
                 pages.navigate(ProbeRoute).isSuccess shouldBe true

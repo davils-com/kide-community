@@ -18,9 +18,6 @@ package com.davils.ping
 
 import kotlin.time.Duration
 
-data class Answer(val address: String, val status: Int?, val duration: Duration) {
-    override fun toString(): String {
-        val outcome = status?.toString() ?: "no answer"
-        return "$address: $outcome after ${duration.inWholeMilliseconds} ms"
-    }
+data class Answer(val text: String, val duration: Duration) {
+    override fun toString(): String = "$text after ${duration.inWholeMilliseconds} ms"
 }

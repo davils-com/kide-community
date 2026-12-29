@@ -87,7 +87,6 @@ settings:
       waiting: Niet gestart
       failed: Werkt niet
     capability:
-      http: Gebruikt het netwerk
       files: Leest en schrijft bestanden van Kide
     offer:
       title: '{$plugin :string} {$version :string} installeren?'

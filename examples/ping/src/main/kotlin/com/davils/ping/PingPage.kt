@@ -31,7 +31,7 @@ import com.davils.kiro.ui.components.text.Text
 fun PingPage(ping: Ping) {
     val history by ping.history.collectAsState()
     Column(modifier = Modifier.padding(32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Button(onClick = ping::start) { Text("Check now") }
+        Button(onClick = ping::start) { Text("Ping") }
         history.forEach { answer -> Text("$answer") }
     }
 }

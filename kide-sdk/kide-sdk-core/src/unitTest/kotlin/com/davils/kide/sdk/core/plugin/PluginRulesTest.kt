@@ -36,7 +36,6 @@ import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.isActive
 
@@ -68,7 +67,7 @@ private val BROKEN: List<PluginBuilder<Unit>.() -> Unit> = listOf(
 class PluginRulesTest : FunSpec({
     context("a plugin that breaks a rule") {
         test("is refused and leaves the others alone") {
-            hosted(root = tempdir()) { navigation, _ ->
+            hosted(root = tempdir()) { navigation ->
                 BROKEN.forEach { describe ->
                     val refused = navigation.load(BrokenPlugin(describe))
                     refused.failureOrNull().shouldNotBeNull()
@@ -79,25 +78,25 @@ class PluginRulesTest : FunSpec({
     }
 
     context("a plugin whose start fails") {
-        test("is refused and does not keep its HTTP client") {
-            hosted(root = tempdir()) { navigation, _ ->
-                val client = CompletableDeferred<HttpClient>()
+        test("is refused and ends its scope") {
+            hosted(root = tempdir()) { navigation ->
+                val scope = CompletableDeferred<PluginScope>()
                 val broken = BrokenPlugin {
                     start {
-                        val _ = client.complete(http)
+                        val _ = scope.complete(this)
                         error("The plugin does not start")
                     }
                 }
                 val refused = navigation.load(broken)
                 refused.failureOrNull().shouldNotBeNull()
-                client.await().isActive shouldBe false
+                scope.await().scope.isActive shouldBe false
             }
         }
     }
 
     context("a plugin") {
         test("needs no stop and names every capability it uses") {
-            hosted(root = tempdir()) { navigation, _ ->
+            hosted(root = tempdir()) { navigation ->
                 val scope = CompletableDeferred<PluginScope>()
                 val plain = BrokenPlugin {
                     val settings = settings(definition = Definition, defaults = ProbeSettings(), title = TITLE) {}
@@ -111,18 +110,8 @@ class PluginRulesTest : FunSpec({
             }
         }
 
-        test("needs the grant of the host for the HTTP client") {
-            hosted(root = tempdir(), isGranted = false) { navigation, _ ->
-                navigation.load(ProbePlugin()).failureOrNull() shouldBe null
-                val probe = navigation.host.addons.find(ID, Probe::class)
-                probe.shouldNotBeNull()
-                val refused = shouldThrow<IllegalStateException> { probe.scope.http }
-                refused.message shouldContain "kide.http"
-            }
-        }
-
         test("sees the log, the events, the windows and the other plugins of Kide") {
-            hosted(root = tempdir()) { navigation, _ ->
+            hosted(root = tempdir()) { navigation ->
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val probe = navigation.host.addons.find(ID, Probe::class)
                 val scope = probe?.scope

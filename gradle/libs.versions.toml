@@ -7,7 +7,6 @@ kreate = "5.12.1"
 kore = "3.4.1"
 kaddon = "1.2.0"
 kaml = "1.2.1"
-ktor = "3.6.3"
 kiro = "1.0.0"
 konnect = "2.2.0"
 krypt = "2.1.0"
@@ -46,11 +45,6 @@ kaddon-testing = { module = "com.davils:kaddon-testing", version.ref = "kaddon" 
 # kaml: the YAML of the manifest of a plugin
 kaml-core = { module = "com.davils:kaml-core", version.ref = "kaml" }
 kaml-serialization = { module = "com.davils:kaml-serialization", version.ref = "kaml" }
-
-# ktor: the one HTTP client of Kide, which the SDK hands to every plugin
-ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
-ktor-client-java = { module = "io.ktor:ktor-client-java", version.ref = "ktor" }
-ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 # kiro: the application framework of the engine, its addons and the components of its windows
 kiro-application-core = { module = "com.davils:kiro-application-core", version.ref = "kiro" }

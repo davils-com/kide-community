@@ -26,16 +26,14 @@ import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
 import com.davils.kide.engine.core.app.addon.plugin.pluginsAddon
 import com.davils.kide.engine.core.app.addon.settings.settingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
-import com.davils.kide.engine.core.infrastructure.SharedHttp
 import com.davils.kide.sdk.core.Capabilities
-import com.davils.kide.sdk.core.Services
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.FileSystemBuilder
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.ProcessBuilder
 import kotlinx.coroutines.Deferred
 
-private val GRANTED: Set<Capability> = setOf(Capabilities.HTTP, Capabilities.FILES)
+private val GRANTED: Set<Capability> = setOf(Capabilities.FILES)
 
 internal fun HostBuilder.engineAddons(
     host: Deferred<Host>,
@@ -44,8 +42,6 @@ internal fun HostBuilder.engineAddons(
     files: FileSystemBuilder.() -> Unit = {},
     places: StorageDirectories = directories { application = Product.ID },
 ) {
-    val http = SharedHttp()
-    service(Services.HTTP, http.client)
     grants { _, capability -> capability in GRANTED }
     logging()
     install(Process) { process() }
@@ -53,7 +49,7 @@ internal fun HostBuilder.engineAddons(
     config()
     translation()
     shortcuts()
-    val plugins = pluginsAddon(host = host, http = http, options = options)
+    val plugins = pluginsAddon(host = host, options = options)
     val settings = settingsAddon(directories = places, plugins = plugins)
     navigation(settings)
     install(plugins)

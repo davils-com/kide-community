@@ -157,7 +157,7 @@ class PluginsPageTest : FunSpec({
                 awaitText(INSTALL)
                 onNodeWithText("Tells whether an address answers.").assertExists()
                 onNodeWithText("SHA-256 A1B2 C3D4").assertExists()
-                onNodeWithText("Uses the network").assertExists()
+                onNodeWithText("Reads and writes files of Kide").assertExists()
                 onNodeWithText("Kide does not know this publisher yet.", substring = true).assertExists()
                 onNodeWithText(TRUST).performClick()
                 awaitText("Version 1.1.0")

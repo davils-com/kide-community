@@ -18,11 +18,6 @@ package com.davils.kide.sdk.testing
 
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kide.sdk.testing.internal.PluginHost
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.MockRequestHandler
-import io.ktor.client.engine.mock.respondError
-import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,18 +32,17 @@ import kotlin.io.path.deleteRecursively
  * Loads [plugin] into a host that offers what Kide offers, runs [block] and takes the plugin back.
  *
  * ```
- * testPlugin(PingPlugin(), http = { respond("pong") }) {
- *     state.check()
- *     requests.size shouldBe 1
+ * testPlugin(PingPlugin(), settings = "answer: hello") {
+ *     state.ping().text shouldBe "hello"
+ *     open(PingRoute) shouldBe true
  * }
  * ```
  *
  * The plugin reads its `META-INF/kide/plugin.yaml` from the resources of the project, gets the capabilities named there
- * as in Kide, and keeps its files in a directory that is deleted afterwards. No request leaves the process.
+ * as in Kide, and keeps its files in a directory that is deleted afterwards.
  *
  * @param S what the plugin creates in its `start`.
  * @param plugin the plugin.
- * @param http answers the requests of the plugin; with 404 by default.
  * @param settings the settings of the plugin as YAML, or `null` for its defaults.
  * @param dispatcher what the plugin and [block] run on.
  * @param block the test.
@@ -58,7 +52,6 @@ import kotlin.io.path.deleteRecursively
 @OptIn(ExperimentalPathApi::class)
 public suspend fun <S : Any> testPlugin(
     plugin: Plugin<S>,
-    http: MockRequestHandler = { _ -> respondError(HttpStatusCode.NotFound) },
     settings: String? = null,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     block: suspend PluginTest<S>.() -> Unit,
@@ -67,20 +60,10 @@ public suspend fun <S : Any> testPlugin(
     val root = createTempDirectory("kide-plugin")
     try {
         withContext(dispatcher) {
-            MockEngine(http).use { engine ->
-                HttpClient(engine).use { client ->
-                    val (host, state) = PluginHost.started(
-                        scope = scope,
-                        root = root,
-                        client = client,
-                        plugin = plugin,
-                        settings = settings,
-                    )
-                    val test = PluginTest(host = host, engine = engine, state = state)
-                    test.block()
-                    host.stop()
-                }
-            }
+            val (host, state) = PluginHost.started(scope = scope, root = root, plugin = plugin, settings = settings)
+            val test = PluginTest(host = host, state = state)
+            test.block()
+            host.stop()
         }
     } finally {
         scope.cancel()

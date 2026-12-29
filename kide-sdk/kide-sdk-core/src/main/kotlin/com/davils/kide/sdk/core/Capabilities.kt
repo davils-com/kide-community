@@ -27,13 +27,6 @@ import com.davils.kaddon.core.service.Capability
  */
 public object Capabilities {
     /**
-     * The HTTP client of Kide, `kide.http`.
-     *
-     * @since 1.0.0
-     */
-    public val HTTP: Capability = Capability("kide.http")
-
-    /**
      * The files of Kide and of the plugin, `kide.files`.
      *
      * @since 1.0.0

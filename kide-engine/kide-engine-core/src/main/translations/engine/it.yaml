@@ -87,7 +87,6 @@ settings:
       waiting: Non avviato
       failed: Non in esecuzione
     capability:
-      http: Usa la rete
       files: Legge e scrive file di Kide
     offer:
       title: 'Installare {$plugin :string} {$version :string}?'

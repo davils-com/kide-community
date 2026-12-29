@@ -36,12 +36,10 @@ dependencies {
     api(libs.kiro.translation.core)
     api(libs.compose.ui)
     api(libs.compose.foundation)
-    api(libs.ktor.client.core)
     implementation(libs.compose.resources)
     api(project(":kide-sdk:kide-sdk-manifest"))
 }
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
     dependencies.add(project.dependencies.create(libs.kiro.application.testing.get()))
-    dependencies.add(project.dependencies.create(libs.ktor.client.mock.get()))
 }

@@ -100,6 +100,6 @@ private fun warningOf(candidate: PluginCandidate): Message? {
 @Composable
 private fun nameOf(capability: String): String {
     val texts = EngineTexts.settings.plugins.capability
-    val names = mapOf(Capabilities.HTTP.name to texts.http, Capabilities.FILES.name to texts.files)
+    val names = mapOf(Capabilities.FILES.name to texts.files)
     return names[capability]?.text() ?: capability
 }
