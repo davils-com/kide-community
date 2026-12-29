@@ -75,10 +75,12 @@ engine de settings.plugins.restart 2af5d519794070c6
 engine de settings.plugins.safeMode 6d516d68782cc205
 engine de settings.plugins.status.failed 9e3856eef37c48e5
 engine de settings.plugins.status.waiting ba35f0c47d862763
-engine de settings.plugins.title 9514b7ff4860ead7
+engine de settings.plugins.title d6ee4272fa928e5a
 engine de settings.plugins.unsigned 9daf8e05c68470c3
 engine de settings.plugins.unsignedAllowed 53f484549329e8fb
 engine de settings.title 74a883a037bc227f
+engine de settings.topic.display c26b3ed4ce70e202
+engine de settings.topic.plugins 9514b7ff4860ead7
 engine de splash.copyright 2cc6fca96c15956a
 engine de step.language 6ba64899cc4ab67c
 engine de step.log 8a4e7107bdfc8fa5

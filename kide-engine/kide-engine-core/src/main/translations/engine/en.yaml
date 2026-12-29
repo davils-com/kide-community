@@ -40,6 +40,11 @@ settings:
     title: The setting could not be saved
     # What the user sees below that title.
     description: The previous value stays in force.
+  topic:
+    # The dropdown with the pages about how Kide looks and speaks.
+    display: Interface
+    # The dropdown with the pages of the plugins.
+    plugins: Plugins
   appearance:
     # The page with the settings of the look.
     title: Appearance
@@ -112,8 +117,8 @@ settings:
     # Shown when the file with the settings of the log cannot be read.
     unreadable: The settings of the log cannot be read. The defaults apply until the file is repaired.
   plugins:
-    # The page with the plugins.
-    title: Plugins
+    # The page with the plugins that are installed.
+    title: Installed plugins
     # In the area a plugin is dropped on.
     drop: Drop a plugin from this computer here, or click to choose a file.
     # The title of the dialog that picks the file of a plugin.

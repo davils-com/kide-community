@@ -30,6 +30,9 @@ settings:
   failure:
     title: De instelling kon niet worden opgeslagen
     description: De vorige waarde blijft van kracht.
+  topic:
+    display: Interface
+    plugins: Plug-ins
   appearance:
     title: Weergave
     fontSize:
@@ -71,7 +74,7 @@ settings:
     unsaved: Het logboek wordt niet naar een bestand geschreven. De instellingen noemen geen bestand.
     unreadable: De instellingen van het logboek zijn niet leesbaar. Tot het bestand is hersteld, gelden de standaardwaarden.
   plugins:
-    title: Plug-ins
+    title: Geïnstalleerde plug-ins
     drop: Sleep een plug-in van deze computer hierheen of klik om een bestand te kiezen.
     choose: Plug-in kiezen
     none: Er is geen plug-in geïnstalleerd.

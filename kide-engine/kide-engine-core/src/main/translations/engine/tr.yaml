@@ -30,6 +30,9 @@ settings:
   failure:
     title: Ayar kaydedilemedi
     description: Önceki değer geçerli kalır.
+  topic:
+    display: Arayüz
+    plugins: Eklentiler
   appearance:
     title: Görünüm
     fontSize:
@@ -71,7 +74,7 @@ settings:
     unsaved: Günlük bir dosyaya yazılmıyor. Ayarlarında bir dosya belirtilmemiş.
     unreadable: Günlük ayarları okunamıyor. Dosya onarılana kadar varsayılan değerler geçerlidir.
   plugins:
-    title: Eklentiler
+    title: Yüklü eklentiler
     drop: Bu bilgisayardaki bir eklentiyi buraya bırakın veya dosya seçmek için tıklayın.
     choose: Eklenti seç
     none: Yüklü eklenti yok.

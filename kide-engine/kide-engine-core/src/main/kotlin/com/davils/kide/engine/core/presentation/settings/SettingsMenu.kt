@@ -16,11 +16,23 @@
 
 package com.davils.kide.engine.core.presentation.settings
 
+import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kide.sdk.core.Menus
+import com.davils.kide.sdk.core.settings.topic.SettingsTopic
+import com.davils.kide.sdk.core.settings.topic.topic
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.menu.menu
 import com.davils.kiro.application.addon.navigation.route.Destination
+
+private val Display: SettingsTopic =
+    SettingsTopic(id = "display", title = EngineTexts.settings.topic.display, icon = IconKey("monitor"))
+
+private val Plugins: SettingsTopic = SettingsTopic(
+    id = SettingsTopic.Plugins.id,
+    title = EngineTexts.settings.topic.plugins,
+    icon = SettingsTopic.Plugins.icon,
+)
 
 internal fun settingsMenu(
     appearance: Destination<*, *>,
@@ -28,8 +40,10 @@ internal fun settingsMenu(
     log: Destination<*, *>,
     plugins: Destination<*, *>,
 ): Menu = menu(Menus.Settings) {
-    item(destination = appearance, icon = IconKey("palette"))
-    item(destination = language, icon = IconKey("languages"))
+    topic(Display) {
+        item(destination = appearance, icon = IconKey("palette"))
+        item(destination = language, icon = IconKey("languages"))
+    }
     item(destination = log, icon = IconKey("scroll-text"))
-    item(destination = plugins, icon = IconKey("puzzle"))
+    topic(Plugins) { item(destination = plugins, icon = IconKey("blocks")) }
 }

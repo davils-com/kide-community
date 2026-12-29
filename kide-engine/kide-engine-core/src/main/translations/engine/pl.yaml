@@ -30,6 +30,9 @@ settings:
   failure:
     title: Nie udało się zapisać ustawienia
     description: Nadal obowiązuje poprzednia wartość.
+  topic:
+    display: Interfejs
+    plugins: Wtyczki
   appearance:
     title: Wygląd
     fontSize:
@@ -71,7 +74,7 @@ settings:
     unsaved: Dziennik nie jest zapisywany do pliku. Jego ustawienia nie wskazują żadnego pliku.
     unreadable: Nie można odczytać ustawień dziennika. Do czasu naprawienia pliku obowiązują wartości domyślne.
   plugins:
-    title: Wtyczki
+    title: Zainstalowane wtyczki
     drop: Upuść tutaj wtyczkę z tego komputera lub kliknij, aby wybrać plik.
     choose: Wybierz wtyczkę
     none: Nie zainstalowano żadnej wtyczki.

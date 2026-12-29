@@ -30,6 +30,9 @@ settings:
   failure:
     title: Die Einstellung konnte nicht gespeichert werden
     description: Der bisherige Wert gilt weiter.
+  topic:
+    display: Oberfläche
+    plugins: Plugins
   appearance:
     title: Darstellung
     fontSize:
@@ -71,7 +74,7 @@ settings:
     unsaved: Das Protokoll wird nicht in eine Datei geschrieben. Seine Einstellungen nennen keine Datei.
     unreadable: Die Einstellungen des Protokolls sind nicht lesbar. Bis die Datei repariert ist, gelten die Standardwerte.
   plugins:
-    title: Plugins
+    title: Installierte Plugins
     drop: Lege ein Plugin von diesem Computer hier ab oder klicke, um eine Datei zu wählen.
     choose: Plugin wählen
     none: Es ist kein Plugin installiert.

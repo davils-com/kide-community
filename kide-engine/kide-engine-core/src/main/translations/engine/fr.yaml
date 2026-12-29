@@ -30,6 +30,9 @@ settings:
   failure:
     title: Le réglage n’a pas pu être enregistré
     description: La valeur précédente reste en vigueur.
+  topic:
+    display: Interface
+    plugins: Extensions
   appearance:
     title: Apparence
     fontSize:
@@ -71,7 +74,7 @@ settings:
     unsaved: Le journal n’est pas écrit dans un fichier. Ses réglages n’en indiquent aucun.
     unreadable: Les réglages du journal sont illisibles. Les valeurs par défaut s’appliquent jusqu’à la réparation du fichier.
   plugins:
-    title: Extensions
+    title: Extensions installées
     drop: Déposez ici une extension de cet ordinateur, ou cliquez pour choisir un fichier.
     choose: Choisir une extension
     none: Aucune extension n’est installée.

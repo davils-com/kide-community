@@ -105,6 +105,29 @@ class EngineShellTest : FunSpec({
             }
         }
 
+        test("puts pages that belong together into a dropdown and says where the user is") {
+            scoped { scope ->
+                val kind = settingsWindow(start = appearance)
+                val navigation = testNavigation(scope) {
+                    windows(kind)
+                    destinations(appearance, language, log, plugins)
+                    menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
+                }
+                val window = navigation.awaitWindow(kind)
+                runComposeUiTest {
+                    setContent {
+                        ApplicationThemeProvider(theme = Theme.dark()) {
+                            WindowContent(router = navigation.router, window = window, shell = EngineShell)
+                        }
+                    }
+                    onAllNodes(hasText("Interface")).fetchSemanticsNodes().size shouldBe 2
+                    onAllNodes(hasText("Plugins")).fetchSemanticsNodes().size shouldBe 0
+                    onNode(hasText("Installed plugins") and hasClickAction()).assertIsDisplayed()
+                }
+                val _ = navigation.stop()
+            }
+        }
+
         test("leaves the space to the page where the window is narrow or everything is large") {
             scoped { scope ->
                 val kind = settingsWindow(start = appearance)

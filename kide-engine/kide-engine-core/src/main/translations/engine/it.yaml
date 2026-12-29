@@ -30,6 +30,9 @@ settings:
   failure:
     title: Impossibile salvare l’impostazione
     description: Resta valido il valore precedente.
+  topic:
+    display: Interfaccia
+    plugins: Plugin
   appearance:
     title: Aspetto
     fontSize:
@@ -71,7 +74,7 @@ settings:
     unsaved: Il registro non viene scritto in un file. Le sue impostazioni non ne indicano alcuno.
     unreadable: Le impostazioni del registro non sono leggibili. Finché il file non viene riparato valgono i valori predefiniti.
   plugins:
-    title: Plugin
+    title: Plugin installati
     drop: Trascina qui un plugin da questo computer o fai clic per scegliere un file.
     choose: Scegli un plugin
     none: Nessun plugin è installato.
