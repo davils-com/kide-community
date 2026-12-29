@@ -23,7 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`testPlugin` in `kide-sdk-testing`**, which runs a plugin in a test with answers the test gives.
 - **The example `examples/ping`**, a complete plugin with a page, settings, a shortcut and tests.
 - **The engine in `kide-engine-core` and `kide-engine-desktop`**, a desktop program that shows a splash screen and then
-  an empty window. It ends in order when its window closes or the process is asked to end.
+  an empty window. It ends in order when its main window closes, whatever else is open, or the process is asked to end.
+- **Layers the build enforces.** Every class of the engine has the type of its layer from Kiro, the controllers start
+  and stop with their page, and `ArchitectureTest` breaks the build when a layer knows too much.
+- **Windows in the middle of the screen.** Every window opens there, also one of a plugin, unless it has a place of its
+  own. A window opened from another one always opens in the middle of that one, and its place is never kept.
 - **A splash screen of code.** Symbols of source code rise like embers and build the phoenix of Kide from the bottom to
   the top as the addons of the engine start. It names the edition, Community, and shows the phoenix at once where the
   user asks for less motion.

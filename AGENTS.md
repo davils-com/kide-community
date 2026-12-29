@@ -48,10 +48,10 @@ data/
   source/                   the interface of a source of data, which speaks in DTOs
   service/                  the real implementation of a source
   mock/                     the implementation of a source without the outside world
-  repository/               what the rest of the engine asks for data, which speaks in models
+  repository/               what the use cases ask for data, which speaks in models
 domain/
   model/                    the values and the rules of Kide
-  usecase/                  one action of the user per class
+  usecase/                  one action of the user or one value to watch per class
 infrastructure/             technical helpers that know nothing of the features of Kide
 presentation/
   <window>/                 one package per window, named after it, such as splash and main
@@ -62,33 +62,55 @@ presentation/
     controller/             the controllers of the pages and their states, one package per page
 ```
 
-**A layer imports only what this table names.** The generated `resources`, `texts` and `RELEASE` are
-open to every layer.
+**A layer holds only its type and knows only what this table names.** The types come from `core.data`, `core.domain` and
+`core.controller` of Kiro. The generated `resources`, `texts` and `RELEASE` are open to every layer, and the table speaks
+of the packages of the engine, not of libraries.
 
-| Layer | May import |
-|---|---|
-| `domain/model` | nothing |
-| `domain/usecase` | `domain/model`, `data/repository` |
-| `data/dto` | nothing |
-| `data/mapper` | `data/dto`, `domain/model` |
-| `data/source` | `data/dto` |
-| `data/service`, `data/mock` | `data/dto`, `data/source`, `infrastructure` |
-| `data/repository` | `data/dto`, `data/mapper`, `data/source`, `domain/model`, `infrastructure` |
-| `infrastructure` | nothing |
-| `presentation` | `domain`, `data/repository`, `infrastructure`; never another window |
-| `app` | every layer; nothing imports `app` but `main` |
+| Layer | Type of its classes | May know |
+|---|---|---|
+| `domain/model` | `DomainModel` | nothing |
+| `domain/usecase` | `UseCase` or `WatchUseCase`, one per action, with its `<Name>Input` | `domain/model`, `data/repository` |
+| `data/dto` | `DataTransferObject` | nothing |
+| `data/mapper` | `ToDomainMapper`, `ToDtoMapper` or `Mapper` | `data/dto`, `domain/model` |
+| `data/source` | an interface that extends `DataSource` | `data/dto` |
+| `data/service` | `Service` and the source it implements, with its helpers beside it | `data/dto`, `data/source`, `infrastructure` |
+| `data/mock` | `Mock` and the source it implements | `data/dto`, `data/source` |
+| `data/repository` | `Repository<<Name>Source>` | `data/dto`, `data/mapper`, `data/source`, `domain/model` |
+| `infrastructure` | free | nothing |
+| `presentation` | `Controller`, `ControllerState`, pages and routes | `domain`, `infrastructure`; never another window |
+| `app` | free | every layer but `data/mock`; nothing knows `app` but `main` |
+
+**These rules are binding, without exceptions.** The compiler enforces the types, and `ArchitectureTest` runs
+`ArchitectureCheck` of Kiro in every `check` and reports the rest: a class without the type of its package, a type or a
+name ending such as `Repository` outside of its layer, a layer that knows too much, a mock outside of the tests, a
+scope or an `init` block in a controller. A violation breaks the build. Never suppress one, never widen the packages
+`ArchitectureTest` leaves out and never add a type of your own beside those of Kiro: change the code. A new module of
+the engine gets an `ArchitectureTest` with its first layer.
+
+- **The way of a value is fixed:** source, repository, use case, controller, page. A DTO ends at the repository, which
+  turns it into a model with a mapper; a mapper is a class, never a loose function.
+- **A value that changes is a `LiveValue`** on that whole way. A `Flow` with a `current()` beside it is one, built by
+  hand.
+- **The presentation knows no repository.** Every action of the user and every value a page shows is a use case, also
+  where it only passes a call on. A use case without an input is called as `reset()`.
+- **The chain is built in `app/addon` alone.** A destination takes a function that returns its controller. Only `app`
+  names a service, and only a test names a mock.
 
 **Pages and controllers:**
 
 - A page is a composable `<Name>Page` that takes its controller, reads its state with `collectAsState` and calls its
-  functions. It holds no logic and never sees a repository or a use case.
-- A controller is a class `<Name>Controller` that extends `Controller<<Name>State>` of Kiro. A destination, a window
-  kind and the splash screen accept nothing else, so the compiler enforces it. It gets everything through its
-  constructor, including the `CoroutineScope` it works in, and changes its state only through `update`. Every action of
-  the user is a function of it. It never touches Compose.
-- The controller of a page is created in its destination, that of a window in its window kind. A page finds the
+  functions. It holds no logic and never sees a use case.
+- A controller is a class `<Name>Controller` that extends `StatefulController<<Name>State>` of Kiro, or `Controller`
+  where it has no state. A destination, a window kind and the splash screen accept nothing else. It gets its use cases
+  through its constructor and changes its state only through `update`, `updateIf`, `reset` and `observe`. Every action
+  of the user is a function of it. It never touches Compose.
+- **A controller has no `init` block and no `CoroutineScope`.** Its work begins in `onStart`, runs with `launch` and
+  `observe` and ends in `onStop`. Kiro starts it, stops it and cancels what is left; nothing in Kide does that by hand.
+  A test does it with `started` of the fixtures.
+- The controller of a page is created for its destination, that of a window for its window kind. A page finds the
   controller of its window with `controllerOf`, never through a global value.
-- The state is an immutable `internal data class <Name>State`; what follows from it is a computed property.
+- The state is an immutable `internal data class <Name>State` that is a `ControllerState`; what follows from it is a
+  computed property.
 - A page or a window without state and actions says so with `NoController`.
 - The parts of one page that are too large for its file lie in a package below `page/`, such as `page/phoenix`.
 
@@ -273,6 +295,18 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 ## End of the program
 
 `main` ends the process with the exit code of `runToExit`, through `ShutdownRuntime` of Knot.
+
+**A window without a place of its own opens in the middle of the screen.** Kiro does that for every window, also for one
+of a plugin. Never give a window a fixed position, only its size.
+
+**A child window opens in the middle of the window it was opened from, always.** Every window but the main one is a child,
+also the settings and a window of a plugin. Kiro lets every kind of window choose, Kide does not: a child has
+`origin = WindowOrigin.Parent` and `memory = WindowMemory.Forget`. Never save, restore or set the position of a child, and
+never add a setting for it.
+
+**Kide never runs without its main window.** `MainWindowAddon.kt` closes every other window as soon as the main window
+is closed, and then stops the program, also when a window of a plugin would keep it running. If a window has to stay
+open, such as for changes nobody saved, the main window comes back.
 
 ## Splash screen
 
