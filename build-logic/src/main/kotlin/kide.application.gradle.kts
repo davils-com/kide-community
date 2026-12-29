@@ -20,6 +20,8 @@ plugins {
     id("kide.engine")
 }
 
+tasks.withType<JavaExec>().configureEach { environment("FORCE_COLOR", "1") }
+
 compose {
     desktop {
         application {

@@ -17,10 +17,18 @@
 package com.davils.kide.engine.core.app.addon.log
 
 import com.davils.kaddon.core.HostBuilder
+import com.davils.kheck.core.format.plain.plain
 import com.davils.kheck.core.sink.console.console
 import com.davils.kheck.core.terminal.ConsoleTarget
 import com.davils.kiro.application.addon.logging.Logging
 
 internal fun HostBuilder.logging() {
-    install(Logging) { kheck { console(CONSOLE) { target = ConsoleTarget.StandardError } } }
+    install(Logging) {
+        kheck {
+            console(CONSOLE) {
+                target = ConsoleTarget.StandardOutput
+                format = plain { theme = ConsoleTheme }
+            }
+        }
+    }
 }
