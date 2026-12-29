@@ -24,9 +24,11 @@ import com.davils.katalog.directories.StorageDirectories
 import com.davils.kheck.konfig.loggingConfiguration
 import com.davils.kide.engine.core.app.addon.plugin.PluginsAddon
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.data.service.AppearanceService
+import com.davils.kide.engine.core.data.service.HeadingService
 import com.davils.kide.engine.core.data.service.LanguageService
 import com.davils.kide.engine.core.data.service.log.LogService
 import com.davils.kide.engine.core.infrastructure.hostLocationOf
@@ -81,7 +83,10 @@ internal fun settingsAddon(directories: StorageDirectories, plugins: PluginsAddo
             logControllerOf(LogRepository(LogService(config = config, locate = directories::hostLocationOf)))
         }
         val plugin = pluginsDestination { pluginsControllerOf(installed.get()) }
-        val window = settingsWindow(start = appearance)
+        val window = settingsWindow(start = appearance) {
+            val headings = headingsOf(pages = pages, plugins = installed.get().overview)
+            searchControllerOf(HeadingRepository(HeadingService(pages = headings, formats = translator.get().formats)))
+        }
         extend(Destinations, appearance)
         extend(Destinations, language)
         extend(Destinations, log)

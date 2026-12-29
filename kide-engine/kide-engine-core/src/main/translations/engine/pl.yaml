@@ -30,6 +30,9 @@ settings:
   failure:
     title: Nie udało się zapisać ustawienia
     description: Nadal obowiązuje poprzednia wartość.
+  search:
+    placeholder: Szukaj w ustawieniach
+    nothing: Nie znaleziono ustawienia
   topic:
     display: Interfejs
     plugins: Wtyczki

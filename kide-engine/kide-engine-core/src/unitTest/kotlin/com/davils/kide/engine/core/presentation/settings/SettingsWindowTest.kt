@@ -26,7 +26,7 @@ import io.kotest.matchers.shouldBe
 class SettingsWindowTest : FunSpec({
     context("the settings window") {
         test("opens over the window it was opened from and never keeps its place") {
-            val window = settingsWindow(Home)
+            val window = settingsWindow(Home) { error("nobody opens the window") }
 
             window.instances shouldBe WindowInstances.Single
             window.origin shouldBe WindowOrigin.Parent

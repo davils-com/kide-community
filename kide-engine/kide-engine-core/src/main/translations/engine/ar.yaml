@@ -30,6 +30,9 @@ settings:
   failure:
     title: تعذّر حفظ الإعداد
     description: تبقى القيمة السابقة سارية.
+  search:
+    placeholder: البحث في الإعدادات
+    nothing: لم يُعثر على أي إعداد
   topic:
     display: الواجهة
     plugins: الإضافات

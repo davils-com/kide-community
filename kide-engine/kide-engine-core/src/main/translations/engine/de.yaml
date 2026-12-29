@@ -30,6 +30,9 @@ settings:
   failure:
     title: Die Einstellung konnte nicht gespeichert werden
     description: Der bisherige Wert gilt weiter.
+  search:
+    placeholder: Einstellungen durchsuchen
+    nothing: Keine Einstellung gefunden
   topic:
     display: Oberfläche
     plugins: Plugins

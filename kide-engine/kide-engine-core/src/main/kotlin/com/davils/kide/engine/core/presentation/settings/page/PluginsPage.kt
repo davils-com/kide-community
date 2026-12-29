@@ -28,6 +28,8 @@ import com.davils.kide.engine.core.presentation.settings.page.plugin.PluginDrop
 import com.davils.kide.engine.core.presentation.settings.page.plugin.PluginItem
 import com.davils.kide.engine.core.presentation.settings.page.plugin.RemoveDialog
 import com.davils.kide.engine.core.presentation.settings.page.plugin.textOf
+import com.davils.kide.engine.core.presentation.settings.page.search.Findable
+import com.davils.kide.engine.core.presentation.settings.page.search.LocalSearchedPage
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.alert.Alert
@@ -43,14 +45,18 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 internal fun PluginsPage(controller: PluginsController) {
     val state by controller.state.collectAsState()
     val texts = EngineTexts.settings.plugins
-    SettingsForm(title = texts.title.text(), isFailed = false) {
+    SettingsForm(title = texts.title, isFailed = false) {
         if (state.isSafeMode) Notice(texts.safeMode)
         if (state.isUnsignedAllowed) Notice(texts.unsignedAllowed)
-        PluginDrop(controller = controller, isEnabled = !state.isBusy)
+        if (LocalSearchedPage.current.isWhole) PluginDrop(controller = controller, isEnabled = !state.isBusy)
         state.refusal?.let { refusal -> RefusalAlert(refusal) }
         if (state.plugins.isEmpty()) Text(texts.none.text())
         state.plugins.forEach { plugin ->
-            key(plugin.id) { PluginItem(plugin = plugin, controller = controller, isEnabled = !state.isBusy) }
+            key(plugin.id) {
+                Findable(Message.of(plugin.name)) {
+                    PluginItem(plugin = plugin, controller = controller, isEnabled = !state.isBusy)
+                }
+            }
         }
     }
     InstallDialog(offer = state.offer, controller = controller)

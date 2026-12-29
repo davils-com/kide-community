@@ -36,14 +36,14 @@ internal fun <T> PluginSettingsPage(controller: PluginSettingsController<T>) {
     val state by controller.state.collectAsState()
     val page = state.page
     SettingsForm(
-        title = page.title.text(),
+        title = page.title,
         isFailed = state.isFailed,
         image = { PluginImage(page.icon) },
     ) {
         page.fields.forEach { field ->
             SettingsField(
-                label = field.label.text(),
-                hint = field.hint?.text(),
+                label = field.label,
+                hint = field.hint,
                 isEnforced = field.name in page.enforced,
             ) {
                 Control(field = field, page = page, onChange = controller::change)

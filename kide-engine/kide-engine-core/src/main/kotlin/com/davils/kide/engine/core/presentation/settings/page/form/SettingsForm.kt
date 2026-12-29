@@ -29,7 +29,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kide.engine.core.presentation.settings.page.search.rememberArrival
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.alert.Alert
 import com.davils.kiro.ui.components.alert.AlertDescription
 import com.davils.kiro.ui.components.alert.AlertTitle
@@ -48,7 +50,7 @@ private val WIDEST: Dp = 560.dp
 
 @Composable
 internal fun SettingsForm(
-    title: String,
+    title: Message,
     isFailed: Boolean,
     modifier: Modifier = Modifier,
     image: @Composable () -> Unit = {},
@@ -68,10 +70,10 @@ internal fun SettingsForm(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 image()
-                Text(text = title, modifier = Modifier.semantics { heading() }, style = heading)
+                Text(text = title.text(), modifier = Modifier.semantics { heading() }, style = heading)
             }
             if (isFailed) FailureAlert()
-            FieldGroup { content() }
+            FieldGroup(modifier = rememberArrival(title)) { content() }
         }
     }
 }

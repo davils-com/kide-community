@@ -26,6 +26,7 @@ import com.davils.kide.engine.core.presentation.settings.controller.appearance.A
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
 import com.davils.kide.engine.core.presentation.settings.page.form.WholeNumberInput
+import com.davils.kide.engine.core.presentation.settings.page.search.Findable
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.ui.components.button.Button
@@ -41,11 +42,13 @@ internal fun AppearancePage(controller: AppearanceController) {
     val state by controller.state.collectAsState()
     val texts = EngineTexts.settings.appearance
     val display = state.display
-    SettingsForm(title = texts.title.text(), isFailed = state.isFailed) {
+    SettingsForm(title = texts.title, isFailed = state.isFailed) {
         FontSizeField(size = display.fontSize, onChange = controller::resize)
         InterfaceScaleField(scale = display.interfaceScale, onChange = controller::rescale)
-        SettingsField(label = texts.preview.label.text()) { Text(texts.preview.sample.text()) }
-        Button(onClick = controller::restore, variant = ButtonVariant.Outline) { Text(texts.reset.text()) }
+        SettingsField(label = texts.preview.label) { Text(texts.preview.sample.text()) }
+        Findable(texts.reset) {
+            Button(onClick = controller::restore, variant = ButtonVariant.Outline) { Text(texts.reset.text()) }
+        }
     }
 }
 
@@ -54,8 +57,8 @@ private fun FontSizeField(size: Setting<FontSize>, onChange: (FontSize) -> Unit)
     val texts = EngineTexts.settings.appearance.fontSize
     val range = FontSize.RANGE
     SettingsField(
-        label = texts.label.text(),
-        hint = texts.hint(smallest = range.first.toLong(), largest = range.last.toLong()).text(),
+        label = texts.label,
+        hint = texts.hint(smallest = range.first.toLong(), largest = range.last.toLong()),
         isEnforced = size.isEnforced,
     ) {
         WholeNumberInput(
@@ -72,7 +75,7 @@ private fun InterfaceScaleField(scale: Setting<InterfaceScale>, onChange: (Inter
     val texts = EngineTexts.settings.appearance.interfaceScale
     val choices = (InterfaceScale.CHOICES + scale.value).distinct()
     val options = choices.sortedBy(InterfaceScale::percent).map { choice -> choice to percentOf(choice) }
-    SettingsField(label = texts.label.text(), hint = texts.hint.text(), isEnforced = scale.isEnforced) {
+    SettingsField(label = texts.label, hint = texts.hint, isEnforced = scale.isEnforced) {
         Select(selected = scale.value, onSelectedChange = onChange, enabled = !scale.isEnforced) {
             options.forEach { [choice, label] -> option(value = choice, label = label) }
         }

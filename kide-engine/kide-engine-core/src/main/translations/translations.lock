@@ -78,6 +78,8 @@ engine de settings.plugins.status.waiting ba35f0c47d862763
 engine de settings.plugins.title d6ee4272fa928e5a
 engine de settings.plugins.unsigned 9daf8e05c68470c3
 engine de settings.plugins.unsignedAllowed 53f484549329e8fb
+engine de settings.search.nothing 57226488319f0ef1
+engine de settings.search.placeholder 255b076dd8285543
 engine de settings.title 74a883a037bc227f
 engine de settings.topic.display c26b3ed4ce70e202
 engine de settings.topic.plugins 9514b7ff4860ead7

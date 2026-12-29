@@ -18,7 +18,9 @@ package com.davils.kide.engine.core.presentation.settings.page.form
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.davils.kide.engine.core.presentation.settings.page.search.Findable
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.field.Field
 import com.davils.kiro.ui.components.field.FieldDescription
 import com.davils.kiro.ui.components.field.FieldLabel
@@ -26,17 +28,19 @@ import com.davils.kiro.ui.core.translation.text
 
 @Composable
 internal fun SettingsField(
-    label: String,
+    label: Message,
     modifier: Modifier = Modifier,
-    hint: String? = null,
+    hint: Message? = null,
     isEnforced: Boolean = false,
     control: @Composable () -> Unit,
 ) {
     val enforced = EngineTexts.settings.enforced
-    val description = enforced.text().takeIf { isEnforced } ?: hint
-    Field(modifier = modifier, isDisabled = isEnforced) {
-        FieldLabel(label)
-        control()
-        description?.let { text -> FieldDescription(text) }
+    val description = enforced.takeIf { isEnforced } ?: hint
+    Findable(label = label, modifier = modifier) {
+        Field(isDisabled = isEnforced) {
+            FieldLabel(label.text())
+            control()
+            description?.let { text -> FieldDescription(text.text()) }
+        }
     }
 }

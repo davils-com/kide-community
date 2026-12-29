@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import com.davils.kide.engine.core.domain.model.plugin.PluginCandidate
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginOffer
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginsController
-import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kide.sdk.core.Capabilities
 import com.davils.kiro.translation.core.message.Message
@@ -34,6 +33,9 @@ import com.davils.kiro.ui.components.alertdialog.AlertDialogDescription
 import com.davils.kiro.ui.components.alertdialog.AlertDialogFooter
 import com.davils.kiro.ui.components.alertdialog.AlertDialogHeader
 import com.davils.kiro.ui.components.alertdialog.AlertDialogTitle
+import com.davils.kiro.ui.components.field.Field
+import com.davils.kiro.ui.components.field.FieldDescription
+import com.davils.kiro.ui.components.field.FieldLabel
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.lucide.Info
@@ -65,14 +67,23 @@ private fun Candidate(candidate: PluginCandidate) {
         Alert(variant = AlertVariant.Warning, icon = Lucide.Info) { AlertDescription(warning.text()) }
     }
     candidate.publisher?.let { publisher ->
-        SettingsField(label = texts.publisher.text(), hint = texts.fingerprint(publisher.fingerprint).text()) {
+        Detail(label = texts.publisher, hint = texts.fingerprint(publisher.fingerprint)) {
             Text(publisher.name)
         }
     }
     if (candidate.capabilities.isNotEmpty()) {
-        SettingsField(label = texts.capabilities.text(), hint = texts.rights.text()) {
+        Detail(label = texts.capabilities, hint = texts.rights) {
             candidate.capabilities.forEach { capability -> Text(nameOf(capability)) }
         }
+    }
+}
+
+@Composable
+private fun Detail(label: Message, hint: Message, content: @Composable () -> Unit) {
+    Field {
+        FieldLabel(label.text())
+        content()
+        FieldDescription(hint.text())
     }
 }
 

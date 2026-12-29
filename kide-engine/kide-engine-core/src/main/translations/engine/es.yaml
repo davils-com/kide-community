@@ -30,6 +30,9 @@ settings:
   failure:
     title: No se pudo guardar el ajuste
     description: El valor anterior sigue vigente.
+  search:
+    placeholder: Buscar en los ajustes
+    nothing: No se encontró ningún ajuste
   topic:
     display: Interfaz
     plugins: Complementos

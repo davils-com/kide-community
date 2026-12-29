@@ -31,7 +31,8 @@ import io.kotest.matchers.shouldBe
 class SettingsAddonTest : FunSpec({
     context("the settings") {
         test("have one window of their own") {
-            val window = settingsWindow(start = appearanceDestination { error("nobody opens the page") })
+            val start = appearanceDestination { error("nobody opens the page") }
+            val window = settingsWindow(start = start) { error("nobody opens the window") }
             window.id shouldBe SETTINGS_WINDOW
             window.instances shouldBe WindowInstances.Single
         }

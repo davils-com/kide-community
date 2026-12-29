@@ -36,8 +36,8 @@ internal fun LanguagePage(controller: LanguageController) {
     val language = state.speech.language
     val system = texts.system.text()
     val options = state.speech.options.map { option -> option.tag to labelOf(option) }
-    SettingsForm(title = texts.title.text(), isFailed = state.isFailed) {
-        SettingsField(label = texts.label.text(), hint = texts.hint.text(), isEnforced = language.isEnforced) {
+    SettingsForm(title = texts.title, isFailed = state.isFailed) {
+        SettingsField(label = texts.label, hint = texts.hint, isEnforced = language.isEnforced) {
             Select(
                 selected = language.value ?: SYSTEM,
                 onSelectedChange = { tag -> controller.speak(tag.ifEmpty { null }) },

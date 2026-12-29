@@ -40,6 +40,11 @@ settings:
     title: The setting could not be saved
     # What the user sees below that title.
     description: The previous value stays in force.
+  search:
+    # In the empty field that searches the settings, and the name of its shortcut.
+    placeholder: Search settings
+    # Shown when no setting has a heading that matches.
+    nothing: No setting found
   topic:
     # The dropdown with the pages about how Kide looks and speaks.
     display: Interface

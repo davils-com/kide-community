@@ -30,6 +30,9 @@ settings:
   failure:
     title: De instelling kon niet worden opgeslagen
     description: De vorige waarde blijft van kracht.
+  search:
+    placeholder: Zoeken in instellingen
+    nothing: Geen instelling gevonden
   topic:
     display: Interface
     plugins: Plug-ins

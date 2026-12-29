@@ -30,6 +30,9 @@ settings:
   failure:
     title: Le réglage n’a pas pu être enregistré
     description: La valeur précédente reste en vigueur.
+  search:
+    placeholder: Rechercher un paramètre
+    nothing: Aucun paramètre trouvé
   topic:
     display: Interface
     plugins: Extensions

@@ -30,6 +30,9 @@ settings:
   failure:
     title: Ayar kaydedilemedi
     description: Önceki değer geçerli kalır.
+  search:
+    placeholder: Ayarlarda ara
+    nothing: Ayar bulunamadı
   topic:
     display: Arayüz
     plugins: Eklentiler

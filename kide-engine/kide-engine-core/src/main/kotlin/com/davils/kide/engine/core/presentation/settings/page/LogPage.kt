@@ -41,7 +41,7 @@ internal fun LogPage(controller: LogController) {
     val state by controller.state.collectAsState()
     val texts = EngineTexts.settings.log
     (val verbosity, val keeping, val isReadable) = state.protocol
-    SettingsForm(title = texts.title.text(), isFailed = state.isFailed) {
+    SettingsForm(title = texts.title, isFailed = state.isFailed) {
         if (!isReadable) Notice(texts.unreadable)
         VerbosityField(verbosity = verbosity, onChange = controller::record)
         if (keeping == null) Notice(texts.unsaved)
@@ -53,7 +53,7 @@ internal fun LogPage(controller: LogController) {
 private fun VerbosityField(verbosity: Setting<LogVerbosity>, onChange: (LogVerbosity) -> Unit) {
     val texts = EngineTexts.settings.log.level
     val options = LogVerbosity.entries.map { entry -> entry to nameOf(entry).text() }
-    SettingsField(label = texts.label.text(), hint = texts.hint.text(), isEnforced = verbosity.isEnforced) {
+    SettingsField(label = texts.label, hint = texts.hint, isEnforced = verbosity.isEnforced) {
         Select(selected = verbosity.value, onSelectedChange = onChange, enabled = !verbosity.isEnforced) {
             options.forEach { [entry, label] -> option(value = entry, label = label) }
         }
@@ -64,24 +64,24 @@ private fun VerbosityField(verbosity: Setting<LogVerbosity>, onChange: (LogVerbo
 private fun KeepingFields(keeping: LogKeeping, controller: LogController) {
     val texts = EngineTexts.settings.log
     LimitField(
-        label = texts.days.label.text(),
-        hint = texts.days.hint.text(),
+        label = texts.days.label,
+        hint = texts.days.hint,
         limit = keeping.days,
         range = LogKeeping.DAYS,
         onChange = controller::keepFor,
     )
     LimitField(
-        label = texts.size.label.text(),
-        hint = texts.size.hint.text(),
+        label = texts.size.label,
+        hint = texts.size.hint,
         limit = keeping.mebibytes,
         range = LogKeeping.MEBIBYTES,
         onChange = controller::keepAtMost,
     )
-    SettingsField(label = texts.location.text()) { CopyField(keeping.location) }
+    SettingsField(label = texts.location) { CopyField(keeping.location) }
 }
 
 @Composable
-private fun LimitField(label: String, hint: String, limit: Setting<Int?>, range: IntRange, onChange: (Int) -> Unit) {
+private fun LimitField(label: Message, hint: Message, limit: Setting<Int?>, range: IntRange, onChange: (Int) -> Unit) {
     val unlimited = EngineTexts.settings.log.unlimited
     SettingsField(label = label, hint = hint, isEnforced = limit.isEnforced) {
         WholeNumberInput(

@@ -18,34 +18,54 @@ package com.davils.kide.engine.core.app
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
 import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
 import com.davils.kide.engine.core.app.addon.settings.logControllerOf
 import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
+import com.davils.kide.engine.core.app.addon.settings.searchControllerOf
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
+import com.davils.kide.engine.core.data.mock.HeadingMock
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.mock.LogMock
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
+import com.davils.kide.engine.core.fixture.EnglishHeadings
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.presentation.main.Home
 import com.davils.kide.engine.core.presentation.main.MainWindow
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW_SIZE
 import com.davils.kide.engine.core.presentation.settings.appearanceDestination
+import com.davils.kide.engine.core.presentation.settings.controller.search.SettingsSearchController
 import com.davils.kide.engine.core.presentation.settings.languageDestination
 import com.davils.kide.engine.core.presentation.settings.logDestination
 import com.davils.kide.engine.core.presentation.settings.pluginsDestination
@@ -54,15 +74,26 @@ import com.davils.kide.engine.core.presentation.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.settings.settingsWindow
 import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
+import com.davils.kiro.application.addon.shortcut.Shortcuts
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHost
 import com.davils.kiro.application.testing.testNavigation
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeLessThan
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
 private const val LOG: String = "Log"
+private const val LEVEL: String = "Level"
+private const val INTERFACE: String = "Interface"
+private const val SEARCH: String = "Search settings"
+private const val SCALE: String = "Interface scale"
+private const val FONT: String = "Font size"
+private const val LANGUAGE: String = "Language of the application"
+
+private val field: SemanticsMatcher = hasSetTextAction() and hasContentDescription(SEARCH)
 
 private val appearance = appearanceDestination { appearanceControllerOf(AppearanceRepository(AppearanceMock())) }
 
@@ -77,12 +108,56 @@ private val log = logDestination {
     logControllerOf(LogRepository(LogMock(LogRecord(level = LogLevel.Info, file = null))))
 }
 
+private fun searchController(): SettingsSearchController =
+    searchControllerOf(HeadingRepository(HeadingMock(EnglishHeadings)))
+
+@OptIn(ExperimentalTestApi::class)
+private suspend fun showingSettings(modifier: Modifier = Modifier, test: ComposeUiTest.() -> Unit) {
+    scoped { scope ->
+        val kind = settingsWindow(start = appearance, create = ::searchController)
+        val navigation = testNavigation(scope = scope, host = { install(Shortcuts) }) {
+            windows(kind)
+            destinations(appearance, language, log, plugins)
+            menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
+        }
+        val window = navigation.awaitWindow(kind)
+        val addons = navigation.host.addons
+        val keymap = addons.find(Shortcuts).shouldNotBeNull()
+        runComposeUiTest {
+            setContent {
+                ApplicationThemeProvider(theme = Theme.dark()) {
+                    ShortcutHost(keymap) {
+                        WindowContent(
+                            router = navigation.router,
+                            window = window,
+                            shell = EngineShell,
+                            modifier = modifier,
+                        )
+                    }
+                }
+            }
+            waitForIdle()
+            test()
+        }
+        val _ = navigation.stop()
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.nodesOf(matcher: SemanticsMatcher): List<SemanticsNode> {
+    val found = onAllNodes(matcher)
+    return found.fetchSemanticsNodes()
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.countOf(text: String): Int = nodesOf(hasText(text)).size
+
 @OptIn(ExperimentalTestApi::class)
 class EngineShellTest : FunSpec({
     context("the shell of the engine") {
         test("leads through the pages of the settings in their window") {
             scoped { scope ->
-                val kind = settingsWindow(start = appearance)
+                val kind = settingsWindow(start = appearance, create = ::searchController)
                 val navigation = testNavigation(scope) {
                     windows(kind)
                     destinations(appearance, language, log, plugins)
@@ -95,34 +170,11 @@ class EngineShellTest : FunSpec({
                             WindowContent(router = navigation.router, window = window, shell = EngineShell)
                         }
                     }
-                    onNodeWithText("Font size").assertIsDisplayed()
+                    onNodeWithText(FONT).assertIsDisplayed()
                     onNode(hasText("Language") and hasClickAction()).performClick()
-                    waitUntil { onAllNodes(hasText("Language of the application")).fetchSemanticsNodes().size == 1 }
+                    waitUntil { onAllNodes(hasText(LANGUAGE)).fetchSemanticsNodes().size == 1 }
                     onNode(hasText(LOG) and hasClickAction()).performClick()
-                    waitUntil { onAllNodes(hasText("Level")).fetchSemanticsNodes().size == 1 }
-                }
-                val _ = navigation.stop()
-            }
-        }
-
-        test("puts pages that belong together into a dropdown and says where the user is") {
-            scoped { scope ->
-                val kind = settingsWindow(start = appearance)
-                val navigation = testNavigation(scope) {
-                    windows(kind)
-                    destinations(appearance, language, log, plugins)
-                    menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
-                }
-                val window = navigation.awaitWindow(kind)
-                runComposeUiTest {
-                    setContent {
-                        ApplicationThemeProvider(theme = Theme.dark()) {
-                            WindowContent(router = navigation.router, window = window, shell = EngineShell)
-                        }
-                    }
-                    onAllNodes(hasText("Interface")).fetchSemanticsNodes().size shouldBe 2
-                    onAllNodes(hasText("Plugins")).fetchSemanticsNodes().size shouldBe 0
-                    onNode(hasText("Installed plugins") and hasClickAction()).assertIsDisplayed()
+                    waitUntil { onAllNodes(hasText(LEVEL)).fetchSemanticsNodes().size == 1 }
                 }
                 val _ = navigation.stop()
             }
@@ -130,7 +182,7 @@ class EngineShellTest : FunSpec({
 
         test("leaves the space to the page where the window is narrow or everything is large") {
             scoped { scope ->
-                val kind = settingsWindow(start = appearance)
+                val kind = settingsWindow(start = appearance, create = ::searchController)
                 val navigation = testNavigation(scope) {
                     windows(kind)
                     destinations(appearance, language, log, plugins)
@@ -148,10 +200,65 @@ class EngineShellTest : FunSpec({
                             )
                         }
                     }
-                    val page = onNodeWithText("Font size").getUnclippedBoundsInRoot()
+                    val page = onNodeWithText(FONT).getUnclippedBoundsInRoot()
                     page.left shouldBeLessThan 120.dp
                 }
                 val _ = navigation.stop()
+            }
+        }
+
+        test("puts pages that belong together into a dropdown and says where the user is") {
+            showingSettings {
+                countOf(INTERFACE) shouldBe 2
+                countOf("Plugins") shouldBe 0
+                onNode(hasText("Installed plugins") and hasClickAction()).assertIsDisplayed()
+                onNode(hasText(LOG) and hasClickAction()).performClick()
+                waitUntil { countOf(LEVEL) == 1 }
+                countOf("Settings") shouldBe 1
+                countOf(INTERFACE) shouldBe 1
+            }
+        }
+
+        test("leaves only what matches while the user types, and shows everything again afterwards") {
+            showingSettings {
+                onNodeWithContentDescription(SEARCH).performTextInput("scale")
+                waitUntil { countOf(SCALE) == 2 }
+                countOf(FONT) shouldBe 0
+                onNode(isFocused()).performTextReplacement("level")
+                waitUntil { countOf(LEVEL) == 2 }
+                countOf("Days to keep") shouldBe 0
+                onNode(isFocused()).performKeyInput { pressKey(Key.Escape) }
+                waitUntil { countOf(INTERFACE) == 1 }
+                countOf(LEVEL) shouldBe 1
+            }
+        }
+
+        test("goes to the chosen setting with the keyboard") {
+            showingSettings {
+                onNode(isRoot()).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.F) } }
+                waitForIdle()
+                onNode(isFocused()).performTextInput("language of")
+                waitUntil { countOf(LANGUAGE) == 2 }
+                onNodeWithContentDescription(SEARCH).assertIsFocused()
+                onNode(isFocused()).performKeyInput { pressKey(Key.Enter) }
+                waitUntil { nodesOf(field and isFocused()).isEmpty() }
+                countOf(LANGUAGE) shouldBe 2
+                onNode(isFocused()).assertExists()
+            }
+        }
+
+        test("says when no setting is found") {
+            showingSettings {
+                onNodeWithContentDescription(SEARCH).performTextInput("xyz")
+                waitUntil { countOf("No setting found") == 1 }
+            }
+        }
+
+        test("opens the search from a narrow window") {
+            showingSettings(Modifier.width(450.dp)) {
+                nodesOf(field) shouldBe emptyList()
+                onNodeWithContentDescription(SEARCH).performClick()
+                waitUntil { nodesOf(field and isFocused()).size == 1 }
             }
         }
 

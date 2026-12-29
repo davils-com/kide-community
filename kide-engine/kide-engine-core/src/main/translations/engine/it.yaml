@@ -30,6 +30,9 @@ settings:
   failure:
     title: Impossibile salvare l’impostazione
     description: Resta valido il valore precedente.
+  search:
+    placeholder: Cerca nelle impostazioni
+    nothing: Nessuna impostazione trovata
   topic:
     display: Interfaccia
     plugins: Plugin

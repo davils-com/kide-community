@@ -21,10 +21,13 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.loader.LoaderEvent
 import com.davils.kide.engine.core.app.EngineShell
 import com.davils.kide.engine.core.fixture.PluginArchives
@@ -36,6 +39,8 @@ import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
+import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
@@ -56,6 +61,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 private val POLL: Duration = 100.milliseconds
+private val SETTINGS: AddonId = AddonId("com.davils.kide.settings")
 private const val SETTINGS_FILE: String = "com-davils-note.yaml"
 
 private val Application.router: Router
@@ -136,6 +142,29 @@ class PluginsAddonTest : FunSpec({
                         val text = written.orEmpty()
                         listOf("second", "isPinned: true", "Large").all { part -> part in text }
                     }
+                }
+            }
+        }
+
+        test("are found by the search and stand in the dropdown of the plugins") {
+            val archives = PluginArchives.create()
+            running(tempdir()) { application ->
+                application.installed(archives)
+                val addons = application.host.addons
+                val kind = addons.find(SETTINGS, WindowKind::class).shouldNotBeNull()
+                val opened = application.router.windows.open(kind)
+                val window = opened.shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                runComposeUiTest {
+                    setContent {
+                        ApplicationThemeProvider(theme = Theme.dark()) {
+                            WindowContent(router = application.router, window = window, shell = EngineShell)
+                        }
+                    }
+                    waitUntil { onAllNodes(hasText("Plugins")).fetchSemanticsNodes().size == 1 }
+                    onNodeWithContentDescription("Search settings").performTextInput("pinned")
+                    waitUntil { onAllNodes(hasText("Pinned")).fetchSemanticsNodes().size == 2 }
+                    onAllNodes(hasText("Lines")).fetchSemanticsNodes().size shouldBe 0
+                    onNodeWithText("It stays on top.").assertExists()
                 }
             }
         }

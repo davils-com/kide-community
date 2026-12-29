@@ -17,10 +17,12 @@
 package com.davils.kide.engine.core.app.addon.settings
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
+import com.davils.kide.engine.core.domain.usecase.WatchHeadings
 import com.davils.kide.engine.core.domain.usecase.appearance.ChooseFontSize
 import com.davils.kide.engine.core.domain.usecase.appearance.ChooseInterfaceScale
 import com.davils.kide.engine.core.domain.usecase.appearance.ResetDisplay
@@ -43,6 +45,10 @@ import com.davils.kide.engine.core.presentation.settings.controller.language.Lan
 import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginSettingsController
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginsController
+import com.davils.kide.engine.core.presentation.settings.controller.search.SettingsSearchController
+
+internal fun searchControllerOf(repository: HeadingRepository): SettingsSearchController =
+    SettingsSearchController(WatchHeadings(repository))
 
 internal fun appearanceControllerOf(repository: AppearanceRepository): AppearanceController = AppearanceController(
     watchDisplay = WatchDisplay(repository),
