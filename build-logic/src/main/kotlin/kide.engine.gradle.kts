@@ -17,18 +17,6 @@
 plugins {
     id("kide.jvm-module")
     id("kide.compose")
+    id("kide.serialization")
     id("kide.native-platform")
-}
-
-val catalog: VersionCatalog = the<VersionCatalogsExtension>().named("libs")
-val lifted: List<String> = listOf("konnect-ipc-core", "konnect-ipc-server", "konnect-ipc-client", "krypt-keyset")
-
-dependencies {
-    constraints {
-        lifted.forEach { alias ->
-            add("implementation", catalog.findLibrary(alias).get()) {
-                because("the version kiro names has published advisories or is behind the latest release")
-            }
-        }
-    }
 }

@@ -1,0 +1,104 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.sdk.core.plugin
+
+import com.davils.kaddon.core.addon.AddonLookup
+import com.davils.kaddon.manifest.AddonManifest
+import com.davils.katalog.core.FileSystem
+import com.davils.katalog.core.path.Path
+import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.konfetti.core.EventBus
+import com.davils.kore.kheck.Logger
+import io.ktor.client.HttpClient
+import kotlinx.coroutines.CoroutineScope
+
+/**
+ * What Kide hands to a running plugin. Everything here is ready to use and shared with the engine, so a plugin never
+ * creates a client, a scope or a logger of its own.
+ *
+ * Thread-safe. It works until the plugin is unloaded.
+ *
+ * @since 1.0.0
+ */
+public interface PluginScope {
+    /**
+     * The manifest of the plugin.
+     *
+     * @since 1.0.0
+     */
+    public val manifest: AddonManifest
+
+    /**
+     * The scope the plugin works in. It is cancelled when the plugin is unloaded, and with it every call it made.
+     *
+     * @since 1.0.0
+     */
+    public val scope: CoroutineScope
+
+    /**
+     * The HTTP client. It shares the engine of Kide, with its connections and its proxy; `http.config { }` derives a
+     * client with other settings on the same engine. Kide closes it when the plugin is unloaded.
+     *
+     * @throws IllegalStateException if the manifest does not name the capability `kide.http`.
+     * @since 1.0.0
+     */
+    public val http: HttpClient
+
+    /**
+     * The files of Kide.
+     *
+     * @throws IllegalStateException if the manifest does not name the capability `kide.files`.
+     * @since 1.0.0
+     */
+    public val files: FileSystem
+
+    /**
+     * The directory for the data of the plugin in [files], `data://plugins/<id>`. It outlives an update of the plugin
+     * and exists once the plugin wrote to it.
+     *
+     * @since 1.0.0
+     */
+    public val data: Path
+
+    /**
+     * The log of the plugin.
+     *
+     * @since 1.0.0
+     */
+    public val log: Logger
+
+    /**
+     * The events of Kide and of every plugin.
+     *
+     * @since 1.0.0
+     */
+    public val events: EventBus
+
+    /**
+     * The windows of Kide.
+     *
+     * @since 1.0.0
+     */
+    public val windows: WindowRouter
+
+    /**
+     * The plugins and addons that are installed now.
+     *
+     * @since 1.0.0
+     */
+    public val plugins: AddonLookup
+}

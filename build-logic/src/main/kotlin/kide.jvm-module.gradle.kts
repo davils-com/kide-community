@@ -18,6 +18,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm")
     id("kide.base")
     id("kide.dependency-locking")
+    id("kide.lifted-versions")
     id("kide.git-hooks")
     id("kide.trivy")
     id("kide.assurance")

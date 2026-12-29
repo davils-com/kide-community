@@ -1,0 +1,278 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.sdk.core.plugin
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.addon.AddonSetup
+import com.davils.kaddon.core.addon.Dependency
+import com.davils.kaddon.core.addon.Unconfigured
+import com.davils.kaddon.manifest.AddonManifest
+import com.davils.kide.sdk.core.Menus
+import com.davils.kide.sdk.core.plugin.internal.PluginContext
+import com.davils.kide.sdk.core.plugin.internal.PluginResources
+import com.davils.kide.sdk.core.plugin.internal.PluginState
+import com.davils.kide.sdk.core.settings.SettingsPage
+import com.davils.kide.sdk.core.settings.SettingsPageBuilder
+import com.davils.kide.sdk.core.settings.SettingsPages
+import com.davils.kide.sdk.core.settings.SettingsRoute
+import com.davils.kiro.application.addon.config.Config
+import com.davils.kiro.application.addon.config.Configurations
+import com.davils.kiro.application.addon.config.configurationOf
+import com.davils.kiro.application.addon.filesystem.FileSystem
+import com.davils.kiro.application.addon.navigation.Destinations
+import com.davils.kiro.application.addon.navigation.MenuEntries
+import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.menu.IconKey
+import com.davils.kiro.application.addon.navigation.menu.MenuBuilder
+import com.davils.kiro.application.addon.navigation.menu.MenuKey
+import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.route.DestinationBuilder
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.shortcut.ShortcutHandlings
+import com.davils.kiro.application.addon.shortcut.Shortcuts
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.shortcutHandling
+import com.davils.kiro.application.core.controller.NoController
+import com.davils.kiro.translation.core.message.Message
+import com.davils.konfig.core.ConfigDefinition
+import com.davils.konfig.core.configuration
+import com.davils.kore.core.annotation.DavilsDsl
+import kotlinx.serialization.descriptors.elementNames
+import kotlin.reflect.KClass
+import com.davils.kiro.application.addon.navigation.menu.menu as menuOf
+
+/**
+ * Describes a [Plugin]: its state and what it adds to Kide. Everything it adds disappears when it is unloaded.
+ *
+ * It is used on one thread, while Kide loads the plugin.
+ *
+ * @param S the state of the plugin.
+ * @property manifest the manifest of the plugin.
+ * @since 1.0.0
+ */
+@DavilsDsl
+public class PluginBuilder<S : Any> internal constructor(
+    private val setup: AddonSetup<Unconfigured, Any>,
+    public val manifest: AddonManifest,
+    private val loader: ClassLoader,
+) {
+    private val state: PluginState<S> = PluginState()
+    private var hasSettings: Boolean = false
+    private var start: (suspend PluginScope.() -> S)? = null
+    private var stop: suspend (state: S) -> Unit = {}
+
+    /**
+     * Creates the state of the plugin, once each time it is loaded. A failure leaves the plugin unloaded and Kide
+     * running.
+     *
+     * @param block creates the state.
+     * @throws IllegalArgumentException if the plugin already declared its start.
+     * @since 1.0.0
+     */
+    public fun start(block: suspend PluginScope.() -> S) {
+        require(start == null) { "A plugin starts once" }
+        start = block
+    }
+
+    /**
+     * Closes what the state holds, before the scope of the plugin is cancelled.
+     *
+     * @param block gets the state.
+     * @since 1.0.0
+     */
+    public fun stop(block: suspend (state: S) -> Unit) {
+        stop = block
+    }
+
+    /**
+     * Declares the settings of the plugin. Kide keeps them in the file `<id>.yaml` of its configuration, with `-` for
+     * every `.` of the id of the plugin, and shows a page for them in the settings.
+     *
+     * @param T the class of the settings, immutable and serializable.
+     * @param defaults the settings the user did not change.
+     * @param title the title of the page.
+     * @param icon the icon of the page in the menu, that of a plugin unless another one is given.
+     * @param block describes the fields of the page.
+     * @return the settings, for [start].
+     * @throws IllegalArgumentException if the plugin already declared its settings, or a field breaks a rule.
+     * @since 1.0.0
+     */
+    public inline fun <reified T> settings(
+        defaults: T,
+        title: Message,
+        icon: IconKey = IconKey("puzzle"),
+        noinline block: SettingsPageBuilder<T>.() -> Unit,
+    ): PluginSettings<T> = settings(
+        definition = configuration<T>(id = manifest.id.value.replace(oldChar = '.', newChar = '-')),
+        defaults = defaults,
+        title = title,
+        icon = icon,
+        block = block,
+    )
+
+    /**
+     * Declares the settings of the plugin with a definition of its own, for migrations and rules between values.
+     *
+     * @param T the class of the settings, immutable and serializable.
+     * @param definition the definition of the settings.
+     * @param defaults the settings the user did not change.
+     * @param title the title of the page.
+     * @param icon the icon of the page in the menu, that of a plugin unless another one is given.
+     * @param block describes the fields of the page.
+     * @return the settings, for [start].
+     * @throws IllegalArgumentException if the plugin already declared its settings, or a field breaks a rule.
+     * @since 1.0.0
+     */
+    public fun <T> settings(
+        definition: ConfigDefinition<T>,
+        defaults: T,
+        title: Message,
+        icon: IconKey = IconKey("puzzle"),
+        block: SettingsPageBuilder<T>.() -> Unit,
+    ): PluginSettings<T> {
+        require(!hasSettings) { "A plugin declares its settings once" }
+        hasSettings = true
+        val names = definition.serializer.descriptor.elementNames
+        val builder = SettingsPageBuilder<T>(names.toSet())
+        builder.block()
+        val page = SettingsPage(plugin = manifest.id, definition = definition, title = title, fields = builder.build())
+        val configs = setup.requires(Config)
+        setup.extend(Configurations, configurationOf(definition = definition, defaults = defaults))
+        setup.extend(SettingsPages, page)
+        val route = SettingsRoute(manifest.id)
+        menu(Menus.Settings) { item(route = route, label = title, icon = icon) }
+        return PluginSettings(definition = definition, configs = configs)
+    }
+
+    /**
+     * Adds a page.
+     *
+     * @param R the class of [route]; every page has a class of its own.
+     * @param route the route that opens the page, an `object`.
+     * @param id the id of the page within the plugin, a name in lower case such as `history`.
+     * @param title the title of the page.
+     * @param content draws the page from the state of the plugin.
+     * @return the destination of the page, for [menu].
+     * @throws com.davils.kore.core.validation.report.ValidationException if [id] breaks a rule.
+     * @since 1.0.0
+     */
+    public inline fun <reified R : Route> page(
+        route: R,
+        id: String,
+        title: Message,
+        noinline content: @Composable (state: S) -> Unit,
+    ): Destination<R, NoController> {
+        val page = destination(
+            id = "${manifest.id}.$id",
+            path = "plugins/${manifest.id}/$id",
+            block = describedPage(route = route, title = title, content = content),
+        )
+        page(page)
+        return page
+    }
+
+    /**
+     * Adds a page with parameters or a controller, as Kiro describes it.
+     *
+     * @param destination the page; its id starts with the id of the plugin.
+     * @throws IllegalArgumentException if the id of [destination] belongs to somebody else.
+     * @since 1.0.0
+     */
+    public fun page(destination: Destination<*, *>) {
+        require(destination.id.startsWith("${manifest.id}.")) { "The id of a page starts with the id of its plugin" }
+        setup.extend(Destinations, destination)
+    }
+
+    /**
+     * Adds entries to a menu of Kide.
+     *
+     * @param key the menu, one of [com.davils.kide.sdk.core.Menus].
+     * @param block describes the entries.
+     * @since 1.0.0
+     */
+    public fun menu(key: MenuKey, block: MenuBuilder.() -> Unit) {
+        setup.extend(MenuEntries, menuOf(key, block))
+    }
+
+    /**
+     * Handles a shortcut, which the user can rebind like every shortcut of Kide.
+     *
+     * @param action the action with its default keys; its id starts with the id of the plugin.
+     * @param onTrigger gets the state of the plugin.
+     * @throws IllegalArgumentException if the id of [action] belongs to somebody else.
+     * @since 1.0.0
+     */
+    public fun shortcut(action: ShortcutAction, onTrigger: suspend (state: S) -> Unit) {
+        require(action.id.startsWith("${manifest.id}.")) { "The id of a shortcut starts with the id of its plugin" }
+        val _ = setup.requires(Shortcuts)
+        val handling = shortcutHandling(action) {
+            state.current.value?.let { found -> onTrigger(found) }
+        }
+        setup.extend(ShortcutHandlings, handling)
+    }
+
+    /**
+     * Requires another plugin, which the manifest names under `dependencies`.
+     *
+     * @param D the class of the state of the other plugin, from a package it names under `exports`.
+     * @param id the id of the other plugin.
+     * @param type the class of its state.
+     * @return the state of the other plugin, once this one starts.
+     * @since 1.0.0
+     */
+    public fun <D : Any> requires(id: String, type: KClass<D>): Dependency<D> =
+        setup.requires(id = AddonId(id), type = type)
+
+    @PublishedApi
+    internal fun <R : Route> describedPage(
+        route: R,
+        title: Message,
+        content: @Composable (state: S) -> Unit,
+    ): DestinationBuilder<R, NoController>.() -> Unit = {
+        decode { route }
+        title { _ -> title }
+        content { _ -> this@PluginBuilder.Content(content) }
+    }
+
+    @Composable
+    private fun Content(content: @Composable (state: S) -> Unit) {
+        val current by state.current.collectAsState()
+        PluginResources(loader) { current?.let { found -> content(found) } }
+    }
+
+    internal fun complete() {
+        val create = checkNotNull(start) { "The plugin ${manifest.id} declares no start" }
+        val router = setup.requires(Navigation)
+        val files = setup.requires(FileSystem)
+        val close = stop
+        manifest.capabilities.forEach(setup::uses)
+        setup.start {
+            val context = PluginContext(
+                addon = this,
+                manifest = manifest,
+                windows = router.get().windows,
+                shared = files,
+            )
+            state.open(context) { context.create() }
+        }
+        setup.stop { _ -> state.close(close) }
+    }
+}

@@ -28,6 +28,10 @@ kreate {
         coverage {
             enabled = true
 
+            instrumentation {
+                excludedClasses.add("*.fixture.plugin.*")
+            }
+
             filters {
                 excludes {
                     classes.add("$modulePackage.resources.*")

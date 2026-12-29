@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
+package com.davils.kide.sdk.core.settings
+
+import com.davils.kaddon.core.extension.ExtensionPoint
+import com.davils.kaddon.core.extension.extensionPoint
+
 /**
- * The plugin SDK of Kide.
+ * The settings of the plugins. The engine declares the point and draws a page for each of them, at
+ * [SettingsRoute]; a plugin contributes with `settings` in its description.
  *
  * @since 1.0.0
  */
-@SuppressWarnings({"module", "requires-automatic", "requires-transitive-automatic"})
-module com.davils.kide.sdk.core {
-    requires transitive kotlin.stdlib;
-    requires transitive com.davils.kaddon.core;
-    requires transitive com.davils.kore.core;
-
-    exports com.davils.kide.sdk.core;
-}
+public val SettingsPages: ExtensionPoint<SettingsPage<*>> =
+    extensionPoint(name = "kide.settings.pages") { key { page -> page.plugin.value } }

@@ -15,7 +15,7 @@
  */
 
 plugins {
-    id("kide.sdk-library")
+    id("kide.sdk-ui-library")
 }
 
 kreate {
@@ -28,4 +28,20 @@ kreate {
 dependencies {
     api(libs.kaddon.core)
     api(libs.kore.core)
+    api(libs.kiro.application.core)
+    api(libs.kiro.application.addon.config)
+    api(libs.kiro.application.addon.filesystem)
+    api(libs.kiro.application.addon.navigation)
+    api(libs.kiro.application.addon.shortcut)
+    api(libs.kiro.translation.core)
+    api(libs.compose.ui)
+    api(libs.compose.foundation)
+    api(libs.ktor.client.core)
+    implementation(libs.compose.resources)
+    api(project(":kide-sdk:kide-sdk-manifest"))
+}
+
+configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.create(libs.kiro.application.testing.get()))
+    dependencies.add(project.dependencies.create(libs.ktor.client.mock.get()))
 }

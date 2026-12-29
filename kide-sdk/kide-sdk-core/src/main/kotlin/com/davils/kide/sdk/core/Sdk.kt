@@ -27,9 +27,8 @@ import com.davils.kore.core.version.SemanticVersion
  */
 public object Sdk {
     /**
-     * The version of the SDK. A packaged plugin names the versions it runs with as `api` in the manifest of its Kaddon
-     * archive, such as `^1.0`. It is the version of the release a build belongs to, so a snapshot of `1.0.0` offers
-     * `1.0.0`.
+     * The version of the SDK. A plugin names the versions it runs with as `sdk` in its `META-INF/kide/plugin.yaml`,
+     * such as `^1.0`. It is the version of the release a build belongs to, so a snapshot of `1.0.0` offers `1.0.0`.
      *
      * @since 1.0.0
      */

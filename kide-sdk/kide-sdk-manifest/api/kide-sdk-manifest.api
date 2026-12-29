@@ -1,0 +1,65 @@
+public final class com/davils/kide/sdk/manifest/PluginManifests {
+	public static final field INSTANCE Lcom/davils/kide/sdk/manifest/PluginManifests;
+	public static final field PATH Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/manifest/SdkPackages {
+	public static final field INSTANCE Lcom/davils/kide/sdk/manifest/SdkPackages;
+	public final fun getALL ()Ljava/util/Set;
+}
+
+public final class com/davils/kide/sdk/manifest/YamlManifestCodec : com/davils/kaddon/manifest/codec/ManifestCodec {
+	public fun <init> ()V
+	public fun decode (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kore/core/outcome/Outcome;
+	public fun encode (Lcom/davils/kaddon/manifest/AddonManifest;)Lkotlinx/io/bytestring/ByteString;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/manifest/icon/IconFailure {
+}
+
+public final class com/davils/kide/sdk/manifest/icon/IconFailure$Malformed : com/davils/kide/sdk/manifest/icon/IconFailure {
+	public static final field INSTANCE Lcom/davils/kide/sdk/manifest/icon/IconFailure$Malformed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/manifest/icon/IconFailure$TooComplex : com/davils/kide/sdk/manifest/icon/IconFailure {
+	public static final field INSTANCE Lcom/davils/kide/sdk/manifest/icon/IconFailure$TooComplex;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/manifest/icon/IconFailure$TooLarge : com/davils/kide/sdk/manifest/icon/IconFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSize ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/manifest/icon/IconFailure$Unsupported : com/davils/kide/sdk/manifest/icon/IconFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/manifest/icon/PluginIcon {
+	public static final field Companion Lcom/davils/kide/sdk/manifest/icon/PluginIcon$Companion;
+	public synthetic fun <init> (Lkotlinx/io/bytestring/ByteString;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/manifest/icon/PluginIcon$Companion {
+	public final fun read (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kide/sdk/manifest/icon/PluginIcons {
+	public static final field INSTANCE Lcom/davils/kide/sdk/manifest/icon/PluginIcons;
+	public static final field MAX_BYTES I
+	public static final field MAX_DEPTH I
+	public static final field MAX_ELEMENTS I
+	public static final field PATH Ljava/lang/String;
+}
+

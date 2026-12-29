@@ -1,5 +1,160 @@
+public final class com/davils/kide/sdk/core/Capabilities {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/Capabilities;
+	public final fun getFILES-5sOztPs ()Ljava/lang/String;
+	public final fun getHTTP-5sOztPs ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/Menus {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/Menus;
+	public final fun getMain ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
+	public final fun getSettings ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
+}
+
 public final class com/davils/kide/sdk/core/Sdk {
+	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Sdk;
 	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+}
+
+public final class com/davils/kide/sdk/core/Services {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/Services;
+	public final fun getHTTP ()Lcom/davils/kaddon/core/service/HostService;
+}
+
+public class com/davils/kide/sdk/core/plugin/Plugin : com/davils/kaddon/core/addon/AddonEntry {
+	public static final field $stable I
+	protected fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public final fun addon ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
+	public static final field $stable I
+	public final fun describedPage (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lkotlin/jvm/functions/Function1;
+	public final fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
+	public final fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)V
+	public final fun page (Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
+	public final synthetic fun page (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
+	public final fun requires (Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kaddon/core/addon/Dependency;
+	public final fun settings (Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
+	public final synthetic fun settings (Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
+	public static synthetic fun settings$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
+	public static synthetic fun settings$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
+	public final fun shortcut (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lkotlin/jvm/functions/Function2;)V
+	public final fun start (Lkotlin/jvm/functions/Function2;)V
+	public final fun stop (Lkotlin/jvm/functions/Function2;)V
+}
+
+public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope {
+	public abstract fun getData ()Lcom/davils/katalog/core/path/Path;
+	public abstract fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public abstract fun getFiles ()Lcom/davils/katalog/core/FileSystem;
+	public abstract fun getHttp ()Lio/ktor/client/HttpClient;
+	public abstract fun getLog ()Lcom/davils/kore/kheck/Logger;
+	public abstract fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
+	public abstract fun getPlugins ()Lcom/davils/kaddon/core/addon/AddonLookup;
+	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public abstract fun getWindows ()Lcom/davils/kiro/application/addon/navigation/window/WindowRouter;
+}
+
+public final class com/davils/kide/sdk/core/plugin/PluginSettings {
+	public static final field $stable I
+	public final fun get (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getDefinition ()Lcom/davils/konfig/core/ConfigDefinition;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/settings/SettingsField {
+	public abstract fun getHint ()Lcom/davils/kiro/translation/core/message/Message;
+	public abstract fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public abstract fun getName ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsField$Choice : com/davils/kide/sdk/core/settings/SettingsField {
+	public static final field $stable I
+	public fun getHint ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getName ()Ljava/lang/String;
+	public final fun getOptions ()Ljava/util/List;
+	public final fun getRead ()Lkotlin/jvm/functions/Function1;
+	public final fun getWrite ()Lkotlin/jvm/functions/Function2;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsField$Number : com/davils/kide/sdk/core/settings/SettingsField {
+	public static final field $stable I
+	public fun getHint ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lkotlin/ranges/IntRange;
+	public final fun getRead ()Lkotlin/jvm/functions/Function1;
+	public final fun getWrite ()Lkotlin/jvm/functions/Function2;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsField$Text : com/davils/kide/sdk/core/settings/SettingsField {
+	public static final field $stable I
+	public fun getHint ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getName ()Ljava/lang/String;
+	public final fun getRead ()Lkotlin/jvm/functions/Function1;
+	public final fun getWrite ()Lkotlin/jvm/functions/Function2;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsField$Toggle : com/davils/kide/sdk/core/settings/SettingsField {
+	public static final field $stable I
+	public fun getHint ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun getName ()Ljava/lang/String;
+	public final fun getRead ()Lkotlin/jvm/functions/Function1;
+	public final fun getWrite ()Lkotlin/jvm/functions/Function2;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsOption {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsPage {
+	public static final field $stable I
+	public final fun getDefinition ()Lcom/davils/konfig/core/ConfigDefinition;
+	public final fun getFields ()Ljava/util/List;
+	public final fun getPlugin-nnLEHfM ()Ljava/lang/String;
+	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsPageBuilder {
+	public static final field $stable I
+	public final fun choice (Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun choice$default (Lcom/davils/kide/sdk/core/settings/SettingsPageBuilder;Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Ljava/util/List;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun number (Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/ranges/IntRange;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun number$default (Lcom/davils/kide/sdk/core/settings/SettingsPageBuilder;Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/ranges/IntRange;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun text (Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun text$default (Lcom/davils/kide/sdk/core/settings/SettingsPageBuilder;Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun toggle (Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun toggle$default (Lcom/davils/kide/sdk/core/settings/SettingsPageBuilder;Lkotlin/reflect/KProperty1;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsPagesKt {
+	public static final fun getSettingsPages ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsRoute : com/davils/kiro/application/addon/navigation/route/Route {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlugin-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

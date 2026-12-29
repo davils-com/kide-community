@@ -1,0 +1,67 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.sdk.core.plugin.internal
+
+import com.davils.kaddon.core.addon.AddonContext
+import com.davils.kaddon.core.addon.AddonLookup
+import com.davils.kaddon.core.addon.Dependency
+import com.davils.kaddon.core.service.Capability
+import com.davils.kaddon.manifest.AddonManifest
+import com.davils.katalog.core.FileSystem
+import com.davils.katalog.core.path.Path
+import com.davils.kide.sdk.core.Capabilities
+import com.davils.kide.sdk.core.Services
+import com.davils.kide.sdk.core.plugin.PluginScope
+import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.konfetti.core.EventBus
+import com.davils.kore.kheck.Logger
+import io.ktor.client.HttpClient
+import kotlinx.coroutines.CoroutineScope
+
+internal class PluginContext(
+    private val addon: AddonContext,
+    override val manifest: AddonManifest,
+    override val windows: WindowRouter,
+    private val shared: Dependency<FileSystem>,
+) : PluginScope {
+    private val client: HttpClient? = addon.services.find(Services.HTTP)?.config { }
+
+    override val scope: CoroutineScope get() = addon.scope
+
+    override val http: HttpClient get() = checkNotNull(client) { missing(Capabilities.HTTP) }
+
+    override val files: FileSystem
+        get() {
+            check(Capabilities.FILES in manifest.capabilities) { missing(Capabilities.FILES) }
+            return shared.get()
+        }
+
+    override val data: Path = Path.parse("data://plugins/${manifest.id}")
+
+    override val log: Logger get() = addon.logger
+
+    override val events: EventBus get() = addon.events
+
+    override val plugins: AddonLookup get() = addon.addons
+
+    fun close() {
+        client?.close()
+    }
+
+    private fun missing(capability: Capability): String =
+        "The plugin ${manifest.id} does not have the capability $capability; its plugin.yaml must name it"
+}

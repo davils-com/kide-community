@@ -5,10 +5,13 @@ kreate = "5.12.1"
 
 # davils
 kore = "3.4.1"
-kaddon = "1.1.0"
+kaddon = "1.2.0"
+kaml = "1.2.1"
+ktor = "3.6.3"
 kiro = "1.0.0"
 konnect = "2.2.0"
 krypt = "2.1.0"
+annotations = "23.0.0"
 knot = "4.0.0"
 
 # compose
@@ -36,6 +39,18 @@ kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
 
 # kaddon: the addon system every plugin is built on, which the SDK hands on
 kaddon-core = { module = "com.davils:kaddon-core", version.ref = "kaddon" }
+kaddon-loader = { module = "com.davils:kaddon-loader", version.ref = "kaddon" }
+kaddon-manifest = { module = "com.davils:kaddon-manifest", version.ref = "kaddon" }
+kaddon-testing = { module = "com.davils:kaddon-testing", version.ref = "kaddon" }
+
+# kaml: the YAML of the manifest of a plugin
+kaml-core = { module = "com.davils:kaml-core", version.ref = "kaml" }
+kaml-serialization = { module = "com.davils:kaml-serialization", version.ref = "kaml" }
+
+# ktor: the one HTTP client of Kide, which the SDK hands to every plugin
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-java = { module = "io.ktor:ktor-client-java", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 # kiro: the application framework of the engine, its addons and the components of its windows
 kiro-application-core = { module = "com.davils:kiro-application-core", version.ref = "kiro" }
@@ -52,11 +67,21 @@ kiro-translation-core = { module = "com.davils:kiro-translation-core", version.r
 kiro-ui-motion = { module = "com.davils:kiro-ui-motion", version.ref = "kiro" }
 kiro-ui-window = { module = "com.davils:kiro-ui-window", version.ref = "kiro" }
 
-# konnect and krypt: lifted by constraints of kide.engine to the releases that fix the advisories of what kiro names
+# konnect and krypt: lifted by constraints of kide.lifted-versions to the releases that fix the advisories of what kiro
+# and kaddon name, always all of krypt together
 konnect-ipc-core = { module = "com.davils:konnect-ipc-core", version.ref = "konnect" }
 konnect-ipc-server = { module = "com.davils:konnect-ipc-server", version.ref = "konnect" }
 konnect-ipc-client = { module = "com.davils:konnect-ipc-client", version.ref = "konnect" }
+krypt-asn1 = { module = "com.davils:krypt-asn1", version.ref = "krypt" }
+krypt-cms = { module = "com.davils:krypt-cms", version.ref = "krypt" }
+krypt-core = { module = "com.davils:krypt-core", version.ref = "krypt" }
+krypt-jose = { module = "com.davils:krypt-jose", version.ref = "krypt" }
 krypt-keyset = { module = "com.davils:krypt-keyset", version.ref = "krypt" }
+krypt-primitive = { module = "com.davils:krypt-primitive", version.ref = "krypt" }
+krypt-x509 = { module = "com.davils:krypt-x509", version.ref = "krypt" }
+
+# annotations: no code that runs; one version for every module
+annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
 
 # knot: a process that only records, for the tests of the engine
 knot-testing = { module = "com.davils:knot-testing", version.ref = "knot" }
@@ -82,6 +107,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 
 # actual plugins, but needed as dependencies in build-logic
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlin-serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
 compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose" }
 kiro-application-gradle = { module = "com.davils:kiro-application-gradle", version.ref = "kiro" }
@@ -91,6 +117,7 @@ kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.pl
 # the classpath of build-logic: the plugins it applies
 build-logic = [
     "kotlin-gradle-plugin",
+    "kotlin-serialization-gradle-plugin",
     "compose-compiler-gradle-plugin",
     "compose-gradle-plugin",
     "kreate-gradle-plugin",
