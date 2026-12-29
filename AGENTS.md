@@ -54,7 +54,7 @@ domain/
   usecase/                  one action of the user or one value to watch per class
 infrastructure/             technical helpers that know nothing of the features of Kide
 presentation/
-  <window>/                 one package per window, named after it, such as splash and main
+  <window>/                 one package per window, named after it, such as start, project and settings
     <Window>Window.kt       the window: its kind, its size, its icon
     <Window>WindowController.kt   the controller of the window itself, if the window has state or actions
     <Name>Route.kt          the route and the destination of a page
@@ -269,6 +269,55 @@ window of the settings changes them when the user applies the changes, and so do
 - **The font size is in points and the scale in percent.** Kiro keeps both as factors; 14 points are the factor 1. Only
   the mappers convert.
 
+## Onboarding
+
+- **The first start asks for the theme and the language**, in the start window, before anything else can be opened
+  there. `redirectWhen` of Kiro holds every other page back until it is done. Whoever closes the window begins again at
+  the next start.
+- **A choice applies at once.** This is the one place where a setting has no draft: the user is meant to see it. Every
+  page of the settings keeps [its rule](#settings).
+- **An administrator can skip it** with `isCompleted: true` in `onboarding.yaml`, and enforced values are locked.
+- A step is a value of `OnboardingStep` with a page part in `page/onboarding`. Ask only for what everybody has to
+  decide.
+- **One scene for all steps.** `OnboardingStage` stands behind every step and only its figure changes, so that the
+  symbols of the phoenix really fly on into the sun, the moon and the globe. A new step adds a figure to
+  `OnboardingFigures` and never a scene of its own. The figures are computed; no picture of somebody else comes in.
+- **A language is not a country.** The globe turns to a region and writes in the script of the language, without a flag
+  or a border. A language missing from `LanguageRegions` leaves the globe spinning.
+- **Motion never holds anybody up.** Every button works at once and every flight can be interrupted. The end is saved
+  with the click on the last button and the phoenix leaves after it, so closing the window meanwhile loses nothing.
+- **Less motion shows the result.** Where the system asks for it there is no flight, no typing and no circle. Text keeps
+  its contrast: below 900 dp the scene turns pale behind it.
+
+## Projects
+
+A project is a directory. Kide keeps what belongs to it in `.kide/` within it, and nothing else of its own.
+
+- **Everything in `.kide/` can be checked in, always.** YAML in UTF-8 with LF, keys in a fixed order and only what
+  differs from the default. Never write an absolute path, a time, a secret, a name of the user or anything only this
+  computer knows into it. That is why Kide creates no `.gitignore`. What does not fit goes to `state://` or `config://`.
+- **Opening changes no file.** Whoever opens a directory and closes it again finds it as it was. `.kide/project.yaml`
+  appears with a new project or with the first change to it.
+- **The directory of a project is not watched**, as nothing in Kide needs it yet. Whoever turns it on checks first that
+  the watcher survives Git, which creates and deletes directories in it faster than they can be registered.
+- **Kide runs no Git** and nothing else out of a project when it opens one. The files of a project come from strangers:
+  their size is limited, a name with control characters is refused, and a broken or newer file is reported and left
+  alone.
+- **A new project is created whole or not at all.** `ProjectWriter` fills a directory beside the target and renames it
+  at the end. A directory with content is never written into.
+- **The list of the last projects belongs to the user**, in `state://projects.yaml`, as it holds paths. Paths and names
+  of projects never go into the log; `ProjectLog` knows only the key.
+- **A plugin sees projects through `projects` of the SDK** and brings its own kind with `projectTemplate`: it describes
+  files, Kide writes them.
+
+## Windows
+
+- **The start window holds the onboarding and the projects.** It closes when a project opens, and "Close project" brings
+  it back when no other project is open.
+- **Every project has a window of its own.** A project that is open already comes to the front. Its pages are
+  `Menus.Main`, so a page of a plugin is seen only within a project. `currentProject()` names the one of its window.
+- **`EngineWindows` alone opens and closes both kinds**, one change at a time. No window knows another one.
+
 ## Plugins
 
 Kide is the engine that draws. Every feature of the product is a plugin: an addon of Kaddon in an archive, loaded,
@@ -321,19 +370,20 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 **A window without a place of its own opens in the middle of the screen.** Kiro does that for every window, also for one
 of a plugin. Never give a window a fixed position, only its size.
 
-**A child window opens in the middle of the window it was opened from, always.** Every window but the main one is a child,
-also the settings and a window of a plugin. Kiro lets every kind of window choose, Kide does not: a child has
-`origin = WindowOrigin.Parent` and `memory = WindowMemory.Forget`. Never save, restore or set the position of a child, and
-never add a setting for it.
+**A child window opens in the middle of the window it was opened from, always.** Every window but the start window and
+those of the projects is a child, also the settings and a window of a plugin. Kiro lets every kind of window choose,
+Kide does not: a child has `origin = WindowOrigin.Parent` and `memory = WindowMemory.Forget`. Never save, restore or set
+the position of a child, and never add a setting for it.
 
-**Kide never runs without its main window.** The main window has `closing = WindowClosing.All`: every open window is
-asked first, and they close together or not at all, so the main window stays visible while another one asks. Then
-`MainWindowAddon.kt` stops the program, also when a window of a plugin would keep it running.
+**Kide never runs without a main window.** The start window and those of the projects are the main windows. They have
+`closing = WindowClosing.Children`: the windows opened from one are asked first, and they close together or not at all,
+so it stays visible while another one asks. With the last main window `MainWindowAddon.kt` stops the program, also when
+the settings or a window of a plugin would keep it running.
 
 ## Tray
 
 - **The tray is a way to Kide, never a place to hide in.** `DesktopAddon.kt` describes it and `engineMenu` its entries.
-  It keeps nothing running: Kide ends with its main window. Quitting asks every window first, like closing it.
+  It keeps nothing running: Kide ends with its last main window. Quitting asks every window first, like closing it.
 - **A plugin adds its entries with `tray` of the SDK.** They stand between those of Kide. From two entries on a plugin
   gets a submenu with its name, so that no plugin floods the menu.
 

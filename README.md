@@ -107,6 +107,15 @@ gets that same object until the plugin is unloaded. In `start` everything Kide o
 `log`, `events`, `windows`, `plugins` and `scope`, which ends with the plugin. `files` needs `kide.files` among the
 `capabilities` of the manifest. What a library of the plugin logs through SLF4J goes into the log of Kide.
 
+A plugin with `kide.projects` among its capabilities sees the open projects in `projects`, and with `kide.files` it
+reaches their files through `files`. A page asks for the project of its window with `currentProject()`.
+`projectTemplate` adds a kind of project to the page "New project"; the plugin describes the files, and Kide writes all
+of them or none:
+
+```kotlin
+projectTemplate(id = "notes", title = Message.of("Notes")) { _ -> text(path = "README.md", text = "# $name\n") }
+```
+
 A test runs the plugin as Kide does, with its files in a directory of its own:
 
 ```kotlin
@@ -147,11 +156,24 @@ policy:
 `userTrust` says whether a user may accept a publisher that is not named here, and `unsigned` whether
 `--allow-unsigned-plugins` has an effect.
 
+## Projects
+
+The first start asks for the theme and the language. Then the start window lists the last projects, finds them by name
+or place, opens a directory and creates a new project. Every project opens in a window of its own; the menu with its
+name in the title bar leads back to the list or closes the project.
+
+A project is a directory. Kide keeps what belongs to it in `.kide/project.yaml`, a file made to be checked in: it holds
+no path of your computer, no time and no secret. An existing directory opens as it is, without a new file. The list of
+the last projects stays with you, in `~/.local/state/kide` on Linux, and removing an entry never touches the directory.
+
+An administrator skips the questions of the first start with `isCompleted: true` in `onboarding.yaml`.
+
 ## Tray
 
 While Kide runs, its icon stands in the tray. A click on it brings the window to the front, and its menu opens Kide or
-the settings, holds what the plugins add and quits Kide. Kide still ends when its main window closes. On Linux the
-desktop decides whether there is a tray: KDE Plasma, Xfce and Cinnamon have one, GNOME needs the extension AppIndicator.
+the settings, holds what the plugins add and quits Kide. Kide still ends when its last project or the start window
+closes. On Linux the desktop decides whether there is a tray: KDE Plasma, Xfce and Cinnamon have one, GNOME needs the
+extension AppIndicator.
 
 ## Settings
 
@@ -167,6 +189,7 @@ visible; Enter goes to the setting and Escape shows everything again.
 | File | Holds |
 |---|---|
 | `appearance.yaml` | `mode`, which is `system`, `light` or `dark`, `textScale`, where 1.0 is 14 points, and `interfaceScale`, where 1.0 is 100 % |
+| `onboarding.yaml` | `isCompleted`, whether the first start is done |
 | `language.yaml` | The language and the region |
 | `logging.yaml` | The level of the log, its files, how long they are kept and what is masked |
 | `shortcuts.yaml` | The shortcuts |

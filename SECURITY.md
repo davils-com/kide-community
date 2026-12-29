@@ -36,6 +36,9 @@ its own and has no HTTP client, and the SDK offers none. Its attack surface is i
   trusts its code.
 - **Capabilities are information, not a boundary.** `kide.files` decides what the SDK hands to a plugin, and Kide
   shows it before the installation. It does not stop code that goes around the SDK.
+- **A project may come from a stranger.** Kide runs nothing out of it when it opens one, limits the size of what it
+  reads and refuses names with control characters, which could pretend to be another name. It creates files only in a
+  new project, below its directory. A plugin with `kide.projects` reads and writes in every open project.
 - **Only signed plugins run.** At the installation and at every start Kide checks the limits of the archive, its
   manifest, its signature over every file, its publisher, the blocks of the policy, the digest of what was installed and
   the version of the SDK. A plugin somebody changed on the disk does not start.

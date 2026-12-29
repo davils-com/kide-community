@@ -23,7 +23,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`testPlugin` in `kide-sdk-testing`**, which runs a plugin in a test as Kide does.
 - **The example `examples/ping`**, a complete plugin with a page, settings, a shortcut and tests.
 - **The engine in `kide-engine-core` and `kide-engine-desktop`**, a desktop program that shows a splash screen and then
-  an empty window. It ends in order when its main window closes, whatever else is open, or the process is asked to end.
+  the start window. It ends in order when its last project or the start window closes, whatever else is open, or the
+  process is asked to end.
+- **A first start with three steps**: a welcome, light or dark colors and the language. A choice applies at once. An
+  administrator can skip it with `onboarding.yaml`.
+- **A setup that carries the phoenix on.** It glides over from the splash screen, turns into the sun, the moon or a globe
+  with every choice and flies off at the end. A new theme opens in a circle from the click, the globe turns to the
+  region of the language, and where the system asks for less motion everything stands there at once.
+- **Projects.** The start window lists the last ones with their place and their age, finds and opens them and creates
+  new ones, completely or not at all. Each opens in a window of its own. What Kide keeps in a project,
+  `.kide/project.yaml`, can be checked in; opening a directory changes nothing in it.
+- **Projects for plugins.** `projects` and `currentProject()` of the SDK name the open ones, `projectTemplate` adds a
+  kind of project and `kide.projects` asks for the access. `testPlugin` opens and creates projects.
 - **Layers the build enforces.** Every class of the engine has the type of its layer from Kiro, the controllers start
   and stop with their page, and `ArchitectureTest` breaks the build when a layer knows too much.
 - **Windows in the middle of the screen.** Every window opens there, also one of a plugin, unless it has a place of its
