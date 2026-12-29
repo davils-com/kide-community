@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.presentation.splash.page.phoenix
 
+import com.davils.kide.engine.core.presentation.phoenix.Silhouette
 import com.davils.kiro.ui.motion.art.Art
 import com.davils.kiro.ui.motion.art.ArtContext
 import com.davils.kiro.ui.motion.art.ArtRenderer

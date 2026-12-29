@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.presentation.splash.page.phoenix
+package com.davils.kide.engine.core.presentation.phoenix
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size

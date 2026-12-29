@@ -25,7 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import com.davils.kide.engine.core.presentation.phoenix.NIGHT
+import com.davils.kide.engine.core.presentation.phoenix.silhouetteOf
 import com.davils.kide.engine.core.resources.Res
 import com.davils.kide.engine.core.resources.phoenix
 import com.davils.kiro.ui.core.Theme
@@ -35,8 +36,6 @@ import com.davils.kiro.ui.motion.scene.scene
 import org.jetbrains.compose.resources.painterResource
 
 private const val ASSEMBLY_MILLIS: Int = 2_900
-
-private val NIGHT: Color = Color(color = 0xFF0A0612)
 
 @Composable
 internal fun PhoenixBackdrop(progress: Float, modifier: Modifier = Modifier) {

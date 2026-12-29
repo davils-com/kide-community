@@ -21,6 +21,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
+import com.davils.kide.engine.core.presentation.phoenix.EMBER
+import com.davils.kide.engine.core.presentation.phoenix.FLAME
+import com.davils.kide.engine.core.presentation.phoenix.LIGHT
+import com.davils.kide.engine.core.presentation.phoenix.ORCHID
+import com.davils.kide.engine.core.presentation.phoenix.Silhouette
+import com.davils.kide.engine.core.presentation.phoenix.VIOLET
 import com.davils.kiro.ui.motion.art.ArtFrame
 import com.davils.kiro.ui.motion.art.ArtRenderer
 import com.davils.kiro.ui.motion.noise.pickOf
@@ -60,12 +66,6 @@ private const val SPARK_RISE: Float = 1.1f
 private val SWAY_PERIOD: Duration = 7.seconds
 private val WAVE_PERIOD: Duration = 2.6.seconds
 private val SPARK_PERIOD: Duration = 6.seconds
-
-private val EMBER: Color = Color(color = 0xFFFFB067)
-private val FLAME: Color = Color(color = 0xFFFF4D9D)
-private val VIOLET: Color = Color(color = 0xFF8217FF)
-private val ORCHID: Color = Color(color = 0xFFD07BFF)
-private val LIGHT: Color = Color(color = 0xFFF6EDFF)
 
 internal class PhoenixRenderer(private val silhouette: Silhouette, private val glyphs: Glyphs) : ArtRenderer {
     override fun DrawScope.drawFrame(frame: ArtFrame) {
