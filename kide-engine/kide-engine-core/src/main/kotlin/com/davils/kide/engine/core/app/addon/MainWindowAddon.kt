@@ -23,7 +23,6 @@ import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kide.engine.core.presentation.main.MainWindow
 import com.davils.kiro.application.addon.navigation.Navigation
-import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import kotlinx.coroutines.Deferred
@@ -39,21 +38,15 @@ internal fun mainWindowAddon(host: Deferred<Host>): Addon<UnconfiguredBuilder, U
             val running = host.await()
             val windows = router.get().windows
             scope.launch {
-                windows.closeWithMain()
+                windows.awaitMainClosed()
                 running.scope.launch { val _ = running.stop() }
             }
         }
     }
 
-private suspend fun WindowRouter.closeWithMain() {
-    do {
-        val _ = windows.first(::hasMain)
-        val _ = windows.first { open -> !hasMain(open) }
-        val isClosed = closeAll() == WindowCloseResult.Closed
-        if (!isClosed) {
-            val _ = open(MainWindow)
-        }
-    } while (!isClosed)
+private suspend fun WindowRouter.awaitMainClosed() {
+    val _ = windows.first(::hasMain)
+    val _ = windows.first { open -> !hasMain(open) }
 }
 
 private fun hasMain(open: List<WindowHandle>): Boolean = open.any { window -> window.kind.id == MainWindow.id }

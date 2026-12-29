@@ -57,13 +57,12 @@ class MainWindowAddonTest : FunSpec({
             }
         }
 
-        test("comes back when another window has to stay open") {
+        test("stays when another window has to stay open") {
             running(tempdir()) { application ->
                 val decision = MutableStateFlow(LeaveDecision.Stay)
                 val windows = application.openDraft(decision)
                 windows.close(MainWindow.id)
-                val _ = withTimeout(PATIENCE) { windows.windows.first { open -> open.size == 2 } }
-                windows.names() shouldBe listOf(DRAFT, MainWindow.id)
+                windows.names() shouldBe listOf(MainWindow.id, DRAFT)
                 application.host.state.value shouldBe HostState.Running
                 decision.value = LeaveDecision.Leave
                 windows.close(MainWindow.id)

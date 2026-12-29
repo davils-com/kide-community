@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kide.engine.core.resources.Res
 import com.davils.kide.engine.core.resources.phoenix
+import com.davils.kiro.application.addon.navigation.window.WindowClosing
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kiro.application.core.controller.NoController
@@ -32,7 +33,10 @@ import org.jetbrains.compose.resources.painterResource
 
 internal val MAIN_WINDOW_SIZE: DpSize = DpSize(width = 1280.dp, height = 860.dp)
 
-internal val MainWindow: WindowKind<NoController> = windowKind(id = "main") { start(Home, HomeRoute) }
+internal val MainWindow: WindowKind<NoController> = windowKind(id = "main") {
+    closing = WindowClosing.All
+    start(Home, HomeRoute)
+}
 
 @Composable
 internal fun mainWindowOptions(): WindowOptions = WindowOptions(icon = painterResource(Res.drawable.phoenix))
