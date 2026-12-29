@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.BasicText
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kide.sdk.core.settings.SettingsOption
+import com.davils.kide.sdk.core.settings.topic.SettingsTopic
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.action.shortcutAction
@@ -34,8 +35,8 @@ private val Trigger: ShortcutAction = shortcutAction(id = "com.davils.probe.trig
     binding(shortcut("P", KeyModifier.Alt))
 }
 
-internal class ProbePlugin : Plugin<Probe>({
-    val settings = settings(defaults = ProbeSettings(), title = Message.of("Probe")) {
+internal class ProbePlugin(topic: SettingsTopic? = null) : Plugin<Probe>({
+    val settings = settings(defaults = ProbeSettings(), title = Message.of("Probe"), topic = topic) {
         text(ProbeSettings::address, label = Message.of("Address")) { value -> copy(address = value) }
         number(ProbeSettings::timeout, label = Message.of("Timeout"), range = 1..60) { value -> copy(timeout = value) }
         toggle(ProbeSettings::isLoud, label = Message.of("Loud")) { value -> copy(isLoud = value) }

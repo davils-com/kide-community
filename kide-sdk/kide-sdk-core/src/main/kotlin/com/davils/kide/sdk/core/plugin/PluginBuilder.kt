@@ -32,6 +32,8 @@ import com.davils.kide.sdk.core.settings.SettingsPage
 import com.davils.kide.sdk.core.settings.SettingsPageBuilder
 import com.davils.kide.sdk.core.settings.SettingsPages
 import com.davils.kide.sdk.core.settings.SettingsRoute
+import com.davils.kide.sdk.core.settings.topic.SettingsTopic
+import com.davils.kide.sdk.core.settings.topic.topics
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.Configurations
 import com.davils.kiro.application.addon.config.configurationOf
@@ -104,12 +106,14 @@ public class PluginBuilder<S : Any> internal constructor(
 
     /**
      * Declares the settings of the plugin. Kide keeps them in the file `<id>.yaml` of its configuration, with `-` for
-     * every `.` of the id of the plugin, and shows a page for them in the settings.
+     * every `.` of the id of the plugin, and shows a page for them in the settings,
+     * under the topic of the plugins.
      *
      * @param T the class of the settings, immutable and serializable.
      * @param defaults the settings the user did not change.
      * @param title the title of the page.
      * @param icon the icon of the page in the menu, that of a plugin unless another one is given.
+     * @param topic what the page belongs to below the plugins, a dropdown it shares with other plugins, or `null`.
      * @param block describes the fields of the page.
      * @return the settings, for [start].
      * @throws IllegalArgumentException if the plugin already declared its settings, or a field breaks a rule.
@@ -119,12 +123,14 @@ public class PluginBuilder<S : Any> internal constructor(
         defaults: T,
         title: Message,
         icon: IconKey = IconKey("puzzle"),
+        topic: SettingsTopic? = null,
         noinline block: SettingsPageBuilder<T>.() -> Unit,
     ): PluginSettings<T> = settings(
         definition = configuration<T>(id = manifest.id.value.replace(oldChar = '.', newChar = '-')),
         defaults = defaults,
         title = title,
         icon = icon,
+        topic = topic,
         block = block,
     )
 
@@ -136,6 +142,7 @@ public class PluginBuilder<S : Any> internal constructor(
      * @param defaults the settings the user did not change.
      * @param title the title of the page.
      * @param icon the icon of the page in the menu, that of a plugin unless another one is given.
+     * @param topic what the page belongs to below the plugins, a dropdown it shares with other plugins, or `null`.
      * @param block describes the fields of the page.
      * @return the settings, for [start].
      * @throws IllegalArgumentException if the plugin already declared its settings, or a field breaks a rule.
@@ -146,6 +153,7 @@ public class PluginBuilder<S : Any> internal constructor(
         defaults: T,
         title: Message,
         icon: IconKey = IconKey("puzzle"),
+        topic: SettingsTopic? = null,
         block: SettingsPageBuilder<T>.() -> Unit,
     ): PluginSettings<T> {
         require(!hasSettings) { "A plugin declares its settings once" }
@@ -158,7 +166,8 @@ public class PluginBuilder<S : Any> internal constructor(
         setup.extend(Configurations, configurationOf(definition = definition, defaults = defaults))
         setup.extend(SettingsPages, page)
         val route = SettingsRoute(manifest.id)
-        menu(Menus.Settings) { item(route = route, label = title, icon = icon) }
+        val topics = listOfNotNull(SettingsTopic.Plugins, topic)
+        menu(Menus.Settings) { topics(topics) { item(route = route, label = title, icon = icon) } }
         return PluginSettings(definition = definition, configs = configs)
     }
 
