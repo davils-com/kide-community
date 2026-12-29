@@ -24,6 +24,10 @@ step:
   language: Taal wordt gekozen
   window: Venster wordt geopend
 
+tray:
+  open: Kide openen
+  quit: Kide afsluiten
+
 settings:
   title: Instellingen
   enforced: Ingesteld door uw beheerder

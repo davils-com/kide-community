@@ -55,5 +55,5 @@ internal fun HostBuilder.engineAddons(
     install(plugins)
     install(settings)
     install(mainWindowAddon(host))
-    desktop()
+    desktop(settings)
 }

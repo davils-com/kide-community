@@ -24,6 +24,10 @@ step:
   language: Choix de la langue
   window: Ouverture de la fenêtre
 
+tray:
+  open: Ouvrir Kide
+  quit: Quitter Kide
+
 settings:
   title: Réglages
   enforced: Défini par votre administrateur

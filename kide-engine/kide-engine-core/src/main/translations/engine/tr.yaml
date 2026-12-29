@@ -24,6 +24,10 @@ step:
   language: Dil seçiliyor
   window: Pencere açılıyor
 
+tray:
+  open: Kide’yi aç
+  quit: Kide’den çık
+
 settings:
   title: Ayarlar
   enforced: Yöneticiniz tarafından belirlendi

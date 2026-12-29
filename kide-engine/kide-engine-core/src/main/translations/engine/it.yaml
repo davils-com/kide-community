@@ -24,6 +24,10 @@ step:
   language: Scelta della lingua
   window: Apertura della finestra
 
+tray:
+  open: Apri Kide
+  quit: Esci da Kide
+
 settings:
   title: Impostazioni
   enforced: Impostato dall’amministratore

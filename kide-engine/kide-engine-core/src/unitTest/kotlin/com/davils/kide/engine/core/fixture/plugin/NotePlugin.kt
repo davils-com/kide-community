@@ -44,4 +44,5 @@ internal class NotePlugin : Plugin<Note>({
 
     val page = page(NoteRoute, id = "note", title = Message.of("Note")) { note -> BasicText(note.text) }
     menu(Menus.Main) { item(page) }
+    tray { note -> item(label = note.text, onClick = {}) }
 })

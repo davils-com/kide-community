@@ -59,7 +59,7 @@ internal fun HostBuilder.navigation(settings: SettingsAddon) {
     }
 }
 
-private suspend fun DesktopSession.show(settings: SettingsAddon) {
+internal suspend fun DesktopSession.show(settings: SettingsAddon) {
     val addons = application.host.addons
     val window = addons.find(settings) ?: return
     val _ = router.windows.open(window)

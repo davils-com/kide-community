@@ -30,6 +30,12 @@ step:
   # Shown while the main window opens.
   window: Opening the window
 
+tray:
+  # The entry in the menu of the tray that brings the window to the front.
+  open: Open Kide
+  # The entry in the menu of the tray that ends the application.
+  quit: Quit Kide
+
 settings:
   # The title of the window with the settings and the label of the button that opens it.
   title: Settings

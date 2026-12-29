@@ -17,11 +17,15 @@
 package com.davils.kide.engine.core.app.addon
 
 import com.davils.kaddon.core.HostBuilder
+import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.presentation.splash.controller.SplashController
 import com.davils.kide.engine.core.presentation.splash.page.SplashPage
 import com.davils.kide.engine.core.presentation.splash.splashWindowIcon
 import com.davils.kide.engine.core.presentation.splash.splashWindowStyle
+import com.davils.kide.engine.core.presentation.tray.engineMenu
+import com.davils.kide.engine.core.resources.Res
+import com.davils.kide.engine.core.resources.phoenix
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.desktop.Desktop
@@ -30,13 +34,22 @@ import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.translation.Translation
+import com.davils.kiro.ui.window.tray.TrayIcon
+import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private val MINIMUM_DURATION: Duration = 4.seconds
 
-internal fun HostBuilder.desktop() {
-    install(Desktop) { splash { engineSplash() } }
+internal fun HostBuilder.desktop(settings: SettingsAddon) {
+    install(Desktop) {
+        splash { engineSplash() }
+        tray {
+            tooltip = Product.NAME
+            icon { TrayIcon(light = painterResource(Res.drawable.phoenix)) }
+            menu { engineMenu(onSettings = { session.launch { show(settings) } }) }
+        }
+    }
 }
 
 private fun SplashBuilder.engineSplash() {

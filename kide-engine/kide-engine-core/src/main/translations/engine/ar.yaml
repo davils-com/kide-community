@@ -24,6 +24,10 @@ step:
   language: جارٍ اختيار اللغة
   window: جارٍ فتح النافذة
 
+tray:
+  open: فتح Kide
+  quit: إنهاء Kide
+
 settings:
   title: الإعدادات
   enforced: حدّده المسؤول
