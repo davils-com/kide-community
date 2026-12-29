@@ -22,6 +22,7 @@ import com.davils.kide.engine.core.fixture.draft.openDraft
 import com.davils.kide.engine.core.fixture.running
 import com.davils.kide.engine.core.presentation.main.MainWindow
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.core.Application
 import io.kotest.core.spec.style.FunSpec
@@ -76,6 +77,18 @@ class MainWindowAddonTest : FunSpec({
                 windows.close(DRAFT)
                 windows.names() shouldBe listOf(MainWindow.id)
                 application.host.state.value shouldBe HostState.Running
+            }
+        }
+
+        test("is the parent of a window opened from it, whose place is never recorded") {
+            running(tempdir()) { application ->
+                val windows = application.openDraft(MutableStateFlow(LeaveDecision.Leave))
+                val [main, draft] = windows.windows.value
+                main.parent shouldBe null
+                draft.parent shouldBe main.id
+                val place = WindowGeometry(x = 1, y = 2, width = 300, height = 200)
+                windows.reportGeometry(window = draft, geometry = place) shouldBe false
+                draft.geometry.value shouldBe null
             }
         }
     }

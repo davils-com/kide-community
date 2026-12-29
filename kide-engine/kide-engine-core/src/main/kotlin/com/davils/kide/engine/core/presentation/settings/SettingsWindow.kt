@@ -23,6 +23,8 @@ import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowMemory
+import com.davils.kiro.application.addon.navigation.window.WindowOrigin
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.window.ChromeWindowState
@@ -34,6 +36,8 @@ internal val SETTINGS_WINDOW_SIZE: DpSize = DpSize(width = 900.dp, height = 640.
 
 internal fun settingsWindow(start: Destination<*, *>): WindowKind<NoController> = windowKind(id = SETTINGS_WINDOW) {
     instances = WindowInstances.Single
+    origin = WindowOrigin.Parent
+    memory = WindowMemory.Forget
     start(start)
 }
 
