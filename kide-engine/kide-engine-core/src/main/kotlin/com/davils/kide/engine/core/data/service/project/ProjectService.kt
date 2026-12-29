@@ -1,0 +1,180 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.engine.core.data.service.project
+
+import com.davils.katalog.core.FileSystem
+import com.davils.katalog.core.file.FileResult
+import com.davils.katalog.core.path.Scheme
+import com.davils.katalog.directories.HostPath
+import com.davils.katalog.local.local
+import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
+import com.davils.kide.engine.core.data.dto.project.ProjectFault
+import com.davils.kide.engine.core.data.dto.project.ProjectPlanRecord
+import com.davils.kide.engine.core.data.dto.project.ProjectRecord
+import com.davils.kide.engine.core.data.dto.project.TemplateRecord
+import com.davils.kide.engine.core.data.source.project.ProjectSource
+import com.davils.kide.engine.core.infrastructure.existingDirectoryOf
+import com.davils.kide.engine.core.infrastructure.stableKey
+import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.project.template.ProjectFile
+import com.davils.kide.sdk.core.project.template.ProjectTemplate
+import com.davils.kiro.application.core.data.Service
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.asLiveValue
+import com.davils.kiro.application.core.domain.map
+import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.nio.file.Path
+import com.davils.katalog.core.path.Path as StoragePath
+
+private fun recordOf(template: ProjectTemplate): TemplateRecord = TemplateRecord(
+    id = template.id,
+    title = template.title,
+    description = template.description,
+    icon = template.icon,
+)
+
+private suspend fun contentOf(offered: List<ProjectTemplate>, template: String?, name: String): List<ProjectFile>? {
+    if (template == null) return emptyList()
+    val found = offered.find { known -> known.id == template }
+    val described = attempted { found?.filesOf(name) }
+    return described.getOrNull()
+}
+
+internal class ProjectService(
+    private val files: FileSystem,
+    private val project: ProjectFiles,
+    private val offered: LiveValue<List<ProjectTemplate>>,
+    private val log: ProjectLog,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : ProjectSource,
+    Projects,
+    Service {
+    private val writer: ProjectWriter = ProjectWriter(files = files, project = project, dispatcher = dispatcher)
+    private val turn: Mutex = Mutex()
+    private val kept: MutableStateFlow<List<ProjectRecord>> = MutableStateFlow(emptyList())
+    private val shared: MutableStateFlow<List<Project>> = MutableStateFlow(emptyList())
+    private val worked: MutableStateFlow<Project?> = MutableStateFlow(null)
+
+    override val records: LiveValue<List<ProjectRecord>> = kept.asLiveValue()
+
+    override val templates: LiveValue<List<TemplateRecord>> = offered.map { templates -> templates.map(::recordOf) }
+
+    override val open: StateFlow<List<Project>> = shared.asStateFlow()
+
+    override val focused: StateFlow<Project?> = worked.asStateFlow()
+
+    override suspend fun plan(project: NewProjectRecord): ProjectPlanRecord = withContext(dispatcher) {
+        ProjectPlanRecord(path = placeOf(project)?.toString(), fault = faultOf(project))
+    }
+
+    override suspend fun create(project: NewProjectRecord): Outcome<ProjectRecord, ProjectFault> {
+        val created = turn.withLock { written(project) }
+        log.created(created.failureOrNull())
+        return when (created) {
+            is Outcome.Failure -> created
+            is Outcome.Success -> open(created.value)
+        }
+    }
+
+    override suspend fun open(path: String): Outcome<ProjectRecord, ProjectFault> {
+        val place = withContext(dispatcher) { existingDirectoryOf(path) }
+        val opened = turn.withLock { place?.let { found -> mounted(found) } ?: Outcome.Failure(ProjectFault.Missing) }
+        log.opened(key = place?.stableKey(), fault = opened.failureOrNull())
+        return opened
+    }
+
+    override suspend fun close(key: String) {
+        turn.withLock {
+            val closing = kept.value.find { record -> record.key == key } ?: return
+            kept.update { known -> known - closing }
+            shared.update { known -> known.filterNot { project -> project.root == closing.root } }
+            worked.update { project -> project?.takeUnless { found -> found.root == closing.root } }
+            val _ = files.unmount(closing.root.scheme)
+            log.closed(key)
+        }
+    }
+
+    fun focus(key: String?) {
+        val record = kept.value.find { found -> found.key == key } ?: return
+        worked.value = shared.value.find { project -> project.root == record.root }
+    }
+
+    private suspend fun written(project: NewProjectRecord): Outcome<String, ProjectFault> {
+        val plan = plan(project)
+        val path = plan.path ?: return Outcome.Failure(plan.fault ?: ProjectFault.Failed)
+        val fault = plan.fault ?: write(project = project, target = Path.of(path))
+        return fault?.let { found -> Outcome.Failure(found) } ?: Outcome.Success(path)
+    }
+
+    private suspend fun write(project: NewProjectRecord, target: Path): ProjectFault? {
+        val name = project.name.trim()
+        val content = contentOf(offered = offered.current(), template = project.template, name = name)
+            ?: return ProjectFault.TemplateFailed
+        val isWritten = writer.write(target = target, name = name, content = content)
+        return ProjectFault.Failed.takeUnless { isWritten }
+    }
+
+    private suspend fun mounted(place: Path): Outcome<ProjectRecord, ProjectFault> {
+        val key = place.stableKey()
+        val known = kept.value.find { record -> record.key == key }
+        return known?.let { record -> Outcome.Success(record) } ?: mount(place = place, key = key)
+    }
+
+    private suspend fun mount(place: Path, key: String): Outcome<ProjectRecord, ProjectFault> {
+        val scheme = Scheme.of("project-$key")
+        val mounted = files.mount(scheme) {
+            isWatched = false
+            local { root = HostPath.parse("$place") }
+        }
+        if (mounted !is FileResult.Success) return Outcome.Failure(ProjectFault.Failed)
+        val root = StoragePath.root(scheme)
+        val opened = named(place = place, key = key, root = root)
+        opened.getOrNull()?.let(::show) ?: files.unmount(scheme)
+        return opened
+    }
+
+    private suspend fun named(place: Path, key: String, root: StoragePath): Outcome<ProjectRecord, ProjectFault> =
+        when (val read = project.read(root = root, key = key)) {
+            is Outcome.Failure -> {
+                read
+            }
+
+            is Outcome.Success -> {
+                val folder = place.fileName ?: place
+                val name = read.value.name ?: "$folder"
+                Outcome.Success(ProjectRecord(key = key, name = name, path = "$place", root = root))
+            }
+        }
+
+    private fun show(record: ProjectRecord) {
+        shared.update { known -> known + Project(name = record.name, root = record.root) }
+        kept.update { known -> known + record }
+    }
+}
