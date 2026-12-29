@@ -37,6 +37,9 @@ import com.davils.kide.sdk.core.settings.topic.topics
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.Configurations
 import com.davils.kiro.application.addon.config.configurationOf
+import com.davils.kiro.application.addon.desktop.TrayEntries
+import com.davils.kiro.application.addon.desktop.tray.TrayEntry
+import com.davils.kiro.application.addon.desktop.tray.TrayMenuScope
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
@@ -78,6 +81,7 @@ public class PluginBuilder<S : Any> internal constructor(
 ) {
     private val state: PluginState<S> = PluginState()
     private var hasSettings: Boolean = false
+    private var hasTray: Boolean = false
     private var start: (suspend PluginScope.() -> S)? = null
     private var stop: suspend (state: S) -> Unit = {}
 
@@ -219,6 +223,24 @@ public class PluginBuilder<S : Any> internal constructor(
      */
     public fun menu(key: MenuKey, block: MenuBuilder.() -> Unit) {
         setup.extend(MenuEntries, menuOf(key, block))
+    }
+
+    /**
+     * Adds entries to the menu of the tray, between those of Kide. A single entry stands in the menu itself; two or
+     * more share a submenu with the name of the plugin.
+     *
+     * The entries show while the plugin runs. They are described again when a Compose state they read changes, such as
+     * one of [androidx.compose.runtime.mutableStateOf] in the state of the plugin. What an entry throws is contained.
+     *
+     * @param block declares the entries and gets the state of the plugin.
+     * @throws IllegalArgumentException if the plugin already declared its entries of the tray.
+     * @since 1.0.0
+     */
+    public fun tray(block: TrayMenuScope.(state: S) -> Unit) {
+        require(!hasTray) { "A plugin declares its entries of the tray once" }
+        hasTray = true
+        val entry = TrayEntry { state.visible?.let { found -> group(manifest.name) { block(found) } } }
+        setup.extend(TrayEntries, entry)
     }
 
     /**

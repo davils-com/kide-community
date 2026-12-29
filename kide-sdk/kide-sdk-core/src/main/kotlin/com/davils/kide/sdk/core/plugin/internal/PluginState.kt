@@ -16,6 +16,9 @@
 
 package com.davils.kide.sdk.core.plugin.internal
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,15 +27,20 @@ import kotlinx.coroutines.flow.getAndUpdate
 internal class PluginState<S : Any> {
     private val states: MutableStateFlow<S?> = MutableStateFlow(null)
 
+    var visible: S? by mutableStateOf(null)
+        private set
+
     val current: StateFlow<S?> = states.asStateFlow()
 
     suspend fun open(create: suspend () -> S): S {
         val created = create()
         states.value = created
+        visible = created
         return created
     }
 
     suspend fun close(stop: suspend (state: S) -> Unit) {
+        visible = null
         states.getAndUpdate { null }?.let { state -> stop(state) }
     }
 }

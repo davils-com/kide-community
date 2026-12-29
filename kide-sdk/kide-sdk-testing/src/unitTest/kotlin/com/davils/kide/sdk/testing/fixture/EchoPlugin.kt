@@ -19,7 +19,7 @@ package com.davils.kide.sdk.testing.fixture
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kiro.translation.core.message.Message
 
-internal class EchoPlugin(isBroken: Boolean = false) : Plugin<Echo>({
+internal class EchoPlugin(isBroken: Boolean = false, isTalkative: Boolean = false) : Plugin<Echo>({
     val settings = settings(defaults = EchoSettings(), title = Message.of("Echo")) {
         text(EchoSettings::word, label = Message.of("Word")) { value -> copy(word = value) }
     }
@@ -28,4 +28,13 @@ internal class EchoPlugin(isBroken: Boolean = false) : Plugin<Echo>({
         Echo(files = files, note = data.resolve("word.txt"), config = settings.get())
     }
     val _ = page(EchoRoute, id = "echo", title = Message.of("Echo")) { _ -> }
+    tray { echo ->
+        item(label = "Speak", onClick = echo::speak)
+        if (isTalkative) {
+            item(label = "Spoken ${echo.spoken} times", onClick = {}, enabled = false)
+            item(label = "Speak later", onClick = { session.launch { echo.speak() } })
+            show("Show")
+            quit("Quit")
+        }
+    }
 })

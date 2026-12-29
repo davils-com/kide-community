@@ -23,6 +23,17 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+private const val ECHO: String = "Echo"
+private const val SHOW: String = "Show"
+private const val SPEAK: String = "Speak"
+private val PATIENCE: Duration = 5.seconds
+private val PAUSE: Duration = 10.milliseconds
 
 class TestPluginTest : FunSpec({
     context("a plugin in a test") {
@@ -38,6 +49,40 @@ class TestPluginTest : FunSpec({
             testPlugin(EchoPlugin(), settings = "word: hello\n") {
                 state.word shouldBe "hello"
                 state.keep() shouldBe "hello"
+            }
+        }
+
+        test("offers its entry of the tray") {
+            testPlugin(EchoPlugin()) {
+                tray.labels shouldBe listOf(SPEAK)
+                tray.choose(SPEAK) shouldBe true
+                state.spoken shouldBe 1
+                unload() shouldBe true
+                tray.labels shouldBe emptyList()
+            }
+        }
+
+        test("shares a submenu with its name between several entries of the tray") {
+            testPlugin(EchoPlugin(isTalkative = true)) {
+                tray.labels.take(2) shouldBe listOf("Echo/Speak", "Echo/Spoken 0 times")
+                tray.choose(ECHO, SPEAK) shouldBe true
+                tray.labels[1] shouldBe "Echo/Spoken 1 times"
+            }
+        }
+
+        test("reaches the windows from its entries of the tray") {
+            testPlugin(EchoPlugin(isTalkative = true)) {
+                val window = navigation.awaitWindows(count = 1).single()
+                tray.choose(ECHO, "Speak later") shouldBe true
+                withTimeout(PATIENCE) {
+                    while (state.spoken == 0) delay(PAUSE)
+                }
+                tray.choose(ECHO, SHOW) shouldBe true
+                navigation.windows shouldBe listOf(window)
+                tray.choose(ECHO, "Quit") shouldBe true
+                navigation.awaitWindows(count = 0) shouldBe emptyList()
+                tray.choose(ECHO, SHOW) shouldBe true
+                navigation.awaitWindows(count = 1).single().kind shouldBe window.kind
             }
         }
 

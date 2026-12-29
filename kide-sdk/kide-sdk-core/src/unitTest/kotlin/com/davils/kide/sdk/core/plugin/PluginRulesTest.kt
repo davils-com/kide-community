@@ -60,6 +60,10 @@ private val BROKEN: List<PluginBuilder<Unit>.() -> Unit> = listOf(
     },
     {
         start {}
+        repeat(2) { tray {} }
+    },
+    {
+        start {}
         requires(id = "com.davils.absent", type = Probe::class)
     },
 )

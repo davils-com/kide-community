@@ -30,6 +30,7 @@ dependencies {
     api(libs.kore.core)
     api(libs.kiro.application.core)
     api(libs.kiro.application.addon.config)
+    api(libs.kiro.application.addon.desktop)
     api(libs.kiro.application.addon.filesystem)
     api(libs.kiro.application.addon.navigation)
     api(libs.kiro.application.addon.shortcut)

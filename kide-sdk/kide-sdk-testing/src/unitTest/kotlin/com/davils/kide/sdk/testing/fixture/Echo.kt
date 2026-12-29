@@ -16,6 +16,9 @@
 
 package com.davils.kide.sdk.testing.fixture
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.path.Path
@@ -25,11 +28,18 @@ import com.davils.konfig.store.Config
 import kotlinx.io.bytestring.encodeToByteString
 
 internal class Echo(private val files: FileSystem, private val note: Path, private val config: Config<EchoSettings>) {
+    var spoken: Int by mutableIntStateOf(0)
+        private set
+
     val word: String
         get() {
             val settings = config.value.value
             return settings.word
         }
+
+    fun speak() {
+        spoken += 1
+    }
 
     suspend fun keep(): String? {
         val _ = files.write(note, word.encodeToByteString())

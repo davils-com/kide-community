@@ -38,6 +38,7 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public final fun shortcut (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lkotlin/jvm/functions/Function2;)V
 	public final fun start (Lkotlin/jvm/functions/Function2;)V
 	public final fun stop (Lkotlin/jvm/functions/Function2;)V
+	public final fun tray (Lkotlin/jvm/functions/Function2;)V
 }
 
 public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope {

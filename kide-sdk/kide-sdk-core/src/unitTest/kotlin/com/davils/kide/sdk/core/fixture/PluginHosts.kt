@@ -64,6 +64,7 @@ private suspend fun navigationOf(scope: CoroutineScope, root: File): TestNavigat
         install(Shortcuts)
         install(Config)
         install(CollectedPages)
+        install(CollectedTray)
     },
 ) {
     windows(HomeWindow)

@@ -17,6 +17,7 @@
 package com.davils.kide.sdk.testing
 
 import com.davils.kide.sdk.testing.internal.PluginHost
+import com.davils.kiro.application.addon.desktop.testing.TestTray
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.testing.TestNavigation
 
@@ -39,6 +40,13 @@ public class PluginTest<S : Any> internal constructor(private val host: PluginHo
      * @since 1.0.0
      */
     public val navigation: TestNavigation get() = host.navigation
+
+    /**
+     * The entries the plugin adds to the menu of the tray, to read and to choose.
+     *
+     * @since 1.0.0
+     */
+    public val tray: TestTray get() = host.tray
 
     /**
      * Opens the page of [route] in the main window.

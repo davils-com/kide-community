@@ -25,6 +25,7 @@ import com.davils.katalog.core.write
 import com.davils.katalog.directories.HostPath
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kiro.application.addon.config.Config
+import com.davils.kiro.application.addon.desktop.testing.TestTray
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
 import com.davils.kiro.application.addon.navigation.route.Route
@@ -38,7 +39,24 @@ import kotlinx.io.bytestring.encodeToByteString
 import java.nio.file.Path
 import com.davils.katalog.core.path.Path as StoragePath
 
-internal class PluginHost private constructor(val navigation: TestNavigation, private val id: AddonId) {
+internal class PluginHost private constructor(
+    val navigation: TestNavigation,
+    private val id: AddonId,
+    private val scope: CoroutineScope,
+) {
+    val tray: TestTray
+        get() {
+            val extensions = part(CollectedTray)
+            val session = TestSession(navigation = navigation, scope = scope)
+            val entries = extensions.values.value.map { extension -> extension.value }
+            return TestTray(session = session, entries = entries)
+        }
+
+    private fun <T : Any> part(addon: Addon<*, *, T>): T {
+        val found = navigation.host.addons.find(addon)
+        return checkNotNull(found) { "The host runs without ${addon.id}" }
+    }
+
     suspend fun open(route: Route): Boolean {
         val window = navigation.awaitWindow(MainWindow)
         return window.pages.navigate(route).isSuccess
@@ -54,7 +72,7 @@ internal class PluginHost private constructor(val navigation: TestNavigation, pr
     }
 
     private suspend fun configure(settings: String) {
-        val files = checkNotNull(navigation.host.addons.find(FileSystem)) { "The host has no files" }
+        val files = part(FileSystem)
         val name = id.value.replace(oldChar = '.', newChar = '-')
         val written = files.write(StoragePath.parse("config://$name.yaml"), settings.encodeToByteString())
         check(written is FileResult.Success) { "The settings of the plugin cannot be written" }
@@ -75,7 +93,8 @@ internal class PluginHost private constructor(val navigation: TestNavigation, pr
             settings: String?,
         ): Pair<PluginHost, S> {
             val addon = plugin.addon()
-            val host = PluginHost(navigation = navigationOf(scope = scope, root = root), id = addon.id)
+            val navigation = navigationOf(scope = scope, root = root)
+            val host = PluginHost(navigation = navigation, id = addon.id, scope = scope)
             settings?.let { text -> host.configure(text) }
             return host to host.load(addon)
         }
@@ -87,6 +106,7 @@ internal class PluginHost private constructor(val navigation: TestNavigation, pr
                 install(Shortcuts)
                 install(Config)
                 install(CollectedSettings)
+                install(CollectedTray)
             },
         ) {
             windows(MainWindow)
