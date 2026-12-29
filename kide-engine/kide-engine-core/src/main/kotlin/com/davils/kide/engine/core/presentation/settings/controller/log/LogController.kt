@@ -16,35 +16,39 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.log
 
-import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.domain.model.log.LogKeeping
 import com.davils.kide.engine.core.domain.model.log.LogVerbosity
-import com.davils.kiro.application.core.controller.Controller
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import com.davils.kide.engine.core.domain.usecase.log.ChooseVerbosity
+import com.davils.kide.engine.core.domain.usecase.log.LimitLogAge
+import com.davils.kide.engine.core.domain.usecase.log.LimitLogSize
+import com.davils.kide.engine.core.domain.usecase.log.WatchProtocol
+import com.davils.kiro.application.core.controller.StatefulController
+import com.davils.kiro.application.core.domain.invoke
 
-internal class LogController(private val repository: LogRepository, private val scope: CoroutineScope) :
-    Controller<LogState>(initial = LogState(repository.current())) {
-    init {
-        val _ = scope.launch {
-            repository.changes.collect { protocol -> update { state -> state.copy(protocol = protocol) } }
-        }
+internal class LogController(
+    private val watchProtocol: WatchProtocol,
+    private val chooseVerbosity: ChooseVerbosity,
+    private val limitAge: LimitLogAge,
+    private val limitSize: LimitLogSize,
+) : StatefulController<LogState>(initial = LogState(watchProtocol().current())) {
+    override suspend fun onStart() {
+        observe(watchProtocol().changes) { state, protocol -> state.copy(protocol = protocol) }
     }
 
     fun record(verbosity: LogVerbosity) {
-        save { repository.choose(verbosity) }
+        save { chooseVerbosity(verbosity) }
     }
 
     fun keepFor(days: Int) {
-        if (days in LogKeeping.DAYS) save { repository.keepFor(days) }
+        if (days in LogKeeping.DAYS) save { limitAge(days) }
     }
 
     fun keepAtMost(mebibytes: Int) {
-        if (mebibytes in LogKeeping.MEBIBYTES) save { repository.keepAtMost(mebibytes) }
+        if (mebibytes in LogKeeping.MEBIBYTES) save { limitSize(mebibytes) }
     }
 
     private fun save(change: suspend () -> Boolean) {
-        val _ = scope.launch {
+        launch {
             val isSaved = change()
             update { state -> state.copy(isFailed = !isSaved) }
         }

@@ -16,4 +16,6 @@
 
 package com.davils.kide.engine.core.domain.model
 
-internal data class Setting<out T>(val value: T, val isEnforced: Boolean = false)
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal data class Setting<out T>(val value: T, val isEnforced: Boolean = false) : DomainModel

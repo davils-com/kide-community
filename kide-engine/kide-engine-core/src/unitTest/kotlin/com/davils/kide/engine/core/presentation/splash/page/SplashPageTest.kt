@@ -16,8 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.splash.page
 
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -25,7 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.fixture.TestSplashContext
-import com.davils.kide.engine.core.fixture.scoped
+import com.davils.kide.engine.core.fixture.started
 import com.davils.kide.engine.core.presentation.splash.controller.SplashController
 import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
@@ -56,15 +54,14 @@ private val splash: Splash = Splash(
 class SplashPageTest : FunSpec({
     context("the page of the splash screen") {
         test("shows the phoenix, the name, the edition, the vendor, the copyright and the running step") {
-            runComposeUiTest {
-                setContent {
-                    val scope = rememberCoroutineScope()
-                    val controller = remember { SplashController(TestSplashContext(scope = scope, splash = splash)) }
-                    ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) }
-                }
-                onNodeWithContentDescription(Product.NAME).assertIsDisplayed()
-                listOf(Product.NAME, "Community", Product.VENDOR, COPYRIGHT, STEP).forEach { text ->
-                    onNodeWithText(text).assertIsDisplayed()
+            val controller = SplashController(TestSplashContext(splash = splash))
+            started(controller) {
+                runComposeUiTest {
+                    setContent { ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) } }
+                    onNodeWithContentDescription(Product.NAME).assertIsDisplayed()
+                    listOf(Product.NAME, "Community", Product.VENDOR, COPYRIGHT, STEP).forEach { text ->
+                        onNodeWithText(text).assertIsDisplayed()
+                    }
                 }
             }
         }
@@ -72,8 +69,8 @@ class SplashPageTest : FunSpec({
         test("speaks the language of the application") {
             val turkish = EngineLanguages.find(LanguageTag.of("tr")).shouldNotBeNull()
             val theme = Theme.dark().copy(formats = Formats(language = turkish, isDraftAllowed = true))
-            scoped { scope ->
-                val controller = SplashController(TestSplashContext(scope = scope, splash = splash))
+            val controller = SplashController(TestSplashContext(splash = splash))
+            started(controller) {
                 runComposeUiTest {
                     setContent { ApplicationThemeProvider(theme = theme) { SplashPage(controller) } }
                     onNodeWithText("Telif hakkı © 2026 Davils").assertIsDisplayed()
@@ -82,9 +79,9 @@ class SplashPageTest : FunSpec({
         }
 
         test("follows the state of its controller") {
-            scoped { scope ->
-                val context = TestSplashContext(scope = scope, splash = splash)
-                val controller = SplashController(context)
+            val context = TestSplashContext(splash = splash)
+            val controller = SplashController(context)
+            started(controller) {
                 runComposeUiTest {
                     setContent { ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) } }
                     onNodeWithText(STEP).assertIsDisplayed()

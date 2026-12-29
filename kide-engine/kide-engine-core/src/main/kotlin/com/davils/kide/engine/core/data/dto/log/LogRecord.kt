@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.dto.log
 
+import com.davils.kiro.application.core.data.DataTransferObject
 import com.davils.kore.kheck.LogLevel
 
 internal data class LogRecord(
@@ -23,4 +24,4 @@ internal data class LogRecord(
     val file: LogFileRecord?,
     val isLevelEnforced: Boolean = false,
     val isDegraded: Boolean = false,
-)
+) : DataTransferObject

@@ -16,8 +16,9 @@
 
 package com.davils.kide.engine.core.presentation.splash.controller
 
+import com.davils.kiro.application.core.controller.ControllerState
 import com.davils.kiro.ui.window.splash.Splash
 
-internal data class SplashState(val splash: Splash) {
+internal data class SplashState(val splash: Splash) : ControllerState {
     val progress: Float get() = splash.fraction ?: 1f
 }

@@ -22,7 +22,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.davils.kide.engine.core.data.mock.PluginMock
+import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
+import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.fixture.plugin.NoteRoute
 import com.davils.kide.engine.core.fixture.scoped
@@ -39,7 +40,7 @@ import io.kotest.core.spec.style.FunSpec
 private val note = destination<NoteRoute, PluginsController>(id = "note", path = "note") {
     decode { NoteRoute }
     title { _ -> "Note" }
-    controller { context -> PluginsController(repository = PluginRepository(PluginMock()), scope = context.scope) }
+    controller { _ -> pluginsControllerOf(PluginRepository(PluginMock())) }
     content { _ -> BasicText("the page of the note") }
 }
 

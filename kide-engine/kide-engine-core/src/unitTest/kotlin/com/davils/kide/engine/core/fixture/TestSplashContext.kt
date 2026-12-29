@@ -19,13 +19,8 @@ package com.davils.kide.engine.core.fixture
 import com.davils.kiro.application.addon.desktop.splash.SplashContext
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
 import com.davils.kiro.ui.window.splash.Splash
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 
-internal class TestSplashContext(
-    override val scope: CoroutineScope,
-    splash: Splash,
-    onClose: () -> Unit = {},
-) : SplashContext {
+internal class TestSplashContext(splash: Splash, onClose: () -> Unit = {}) : SplashContext {
     override val start: MutableStateFlow<SplashStart> = MutableStateFlow(SplashStart(splash, onClose))
 }

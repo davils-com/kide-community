@@ -16,7 +16,9 @@
 
 package com.davils.kide.engine.core.data.dto.plugin
 
-internal enum class FaultKind {
+import com.davils.kiro.application.core.data.DataTransferObject
+
+internal enum class FaultKind : DataTransferObject {
     Unreadable,
     TooLarge,
     NoPlugin,

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.app.addon
+package com.davils.kide.engine.core.app.addon.settings
 
 import com.davils.kide.engine.core.fixture.running
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW

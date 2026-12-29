@@ -16,22 +16,21 @@
 
 package com.davils.kide.engine.core.data.repository
 
-import com.davils.kide.engine.core.data.mapper.levelOf
-import com.davils.kide.engine.core.data.mapper.protocolOf
+import com.davils.kide.engine.core.data.mapper.LogMapper
 import com.davils.kide.engine.core.data.source.LogSource
 import com.davils.kide.engine.core.domain.model.log.LogVerbosity
 import com.davils.kide.engine.core.domain.model.log.Protocol
+import com.davils.kiro.application.core.data.Repository
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.map
 import com.davils.kore.core.size.mebibytes
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.days
 
-internal class LogRepository(private val source: LogSource) {
-    val changes: Flow<Protocol> = source.records.map(::protocolOf)
+internal class LogRepository(source: LogSource, private val mapper: LogMapper = LogMapper()) :
+    Repository<LogSource>(source) {
+    val protocol: LiveValue<Protocol> = source.records.map(mapper::toDomain)
 
-    fun current(): Protocol = protocolOf(source.current())
-
-    suspend fun choose(verbosity: LogVerbosity): Boolean = source.writeLevel(levelOf(verbosity))
+    suspend fun choose(verbosity: LogVerbosity): Boolean = source.writeLevel(mapper.levelOf(verbosity))
 
     suspend fun keepFor(days: Int): Boolean = source.writeMaxAge(days.days)
 

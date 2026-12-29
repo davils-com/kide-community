@@ -17,52 +17,61 @@
 package com.davils.kide.engine.core.data.repository.plugin
 
 import com.davils.kaddon.archive.ArchiveLimits
-import com.davils.kide.engine.core.data.mapper.candidateOf
-import com.davils.kide.engine.core.data.mapper.pluginOf
-import com.davils.kide.engine.core.data.mapper.refusalOf
-import com.davils.kide.engine.core.data.source.PluginSource
-import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
+import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
+import com.davils.kide.engine.core.data.mapper.plugin.CandidateMapper
+import com.davils.kide.engine.core.data.mapper.plugin.PluginMapper
+import com.davils.kide.engine.core.data.mapper.plugin.RefusalMapper
+import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.domain.model.plugin.PluginCandidate
+import com.davils.kide.engine.core.domain.model.plugin.PluginOverview
 import com.davils.kide.engine.core.domain.model.plugin.Refusal
 import com.davils.kide.sdk.manifest.icon.PluginIcon
+import com.davils.kiro.application.core.data.Repository
+import com.davils.kiro.application.core.data.toDomainList
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.map
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.core.size.bytes
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.io.bytestring.ByteString
 
-internal class PluginRepository(private val source: PluginSource) {
-    val plugins: Flow<List<InstalledPlugin>> = source.records.map { records -> records.map(::pluginOf) }
+private val LARGEST: DataSize = ArchiveLimits.DEFAULT.archiveBytes.bytes
 
-    val largest: DataSize = ArchiveLimits.DEFAULT.archiveBytes.bytes
+internal class PluginRepository(
+    source: PluginSource,
+    private val plugin: PluginMapper = PluginMapper(),
+    private val candidate: CandidateMapper = CandidateMapper(),
+    private val refusal: RefusalMapper = RefusalMapper(),
+) : Repository<PluginSource>(source) {
+    val overview: LiveValue<PluginOverview> = source.records.map(::overviewOf)
 
-    val isSafeMode: Boolean get() = source.isSafeMode
-
-    val isUnsignedAllowed: Boolean get() = source.isUnsignedAllowed
-
-    fun current(): List<InstalledPlugin> = source.records.value.map(::pluginOf)
-
-    fun icons(): Map<String, PluginIcon?> = current().associate { plugin -> plugin.id to plugin.icon }
+    fun icons(): Map<String, PluginIcon?> = overview.current().plugins.associate { plugin -> plugin.id to plugin.icon }
 
     suspend fun inspect(archive: ByteString): Outcome<PluginCandidate, Refusal> =
         when (val inspected = source.inspect(archive)) {
-            is Outcome.Success -> Outcome.Success(candidateOf(inspected.value))
-            is Outcome.Failure -> Outcome.Failure(refusalOf(inspected.failure))
+            is Outcome.Success -> Outcome.Success(candidate.toDomain(inspected.value))
+            is Outcome.Failure -> Outcome.Failure(refusal.toDomain(inspected.failure))
         }
 
     suspend fun install(archive: ByteString, isTrusting: Boolean): Refusal? {
         val fault = source.install(archive = archive, isTrusting = isTrusting)
-        return fault?.let(::refusalOf)
+        return fault?.let(refusal::toDomain)
     }
 
     suspend fun enable(id: String, isEnabled: Boolean): Refusal? {
         val fault = source.enable(id = id, isEnabled = isEnabled)
-        return fault?.let(::refusalOf)
+        return fault?.let(refusal::toDomain)
     }
 
     suspend fun uninstall(id: String, isErasing: Boolean): Refusal? {
         val fault = source.uninstall(id = id, isErasing = isErasing)
-        return fault?.let(::refusalOf)
+        return fault?.let(refusal::toDomain)
     }
+
+    private fun overviewOf(records: List<PluginRecord>): PluginOverview = PluginOverview(
+        plugins = plugin.toDomainList(records),
+        largest = LARGEST,
+        isSafeMode = source.isSafeMode,
+        isUnsignedAllowed = source.isUnsignedAllowed,
+    )
 }

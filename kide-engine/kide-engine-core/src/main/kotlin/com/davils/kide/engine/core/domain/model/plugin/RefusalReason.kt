@@ -16,7 +16,9 @@
 
 package com.davils.kide.engine.core.domain.model.plugin
 
-internal enum class RefusalReason {
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal enum class RefusalReason : DomainModel {
     Unreadable,
     TooLarge,
     NoPlugin,

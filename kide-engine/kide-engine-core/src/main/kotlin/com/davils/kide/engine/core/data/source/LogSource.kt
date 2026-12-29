@@ -17,15 +17,14 @@
 package com.davils.kide.engine.core.data.source
 
 import com.davils.kide.engine.core.data.dto.log.LogRecord
+import com.davils.kiro.application.core.data.DataSource
+import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.kheck.LogLevel
-import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 
-internal interface LogSource {
-    val records: Flow<LogRecord>
-
-    fun current(): LogRecord
+internal interface LogSource : DataSource {
+    val records: LiveValue<LogRecord>
 
     suspend fun writeLevel(level: LogLevel): Boolean
 

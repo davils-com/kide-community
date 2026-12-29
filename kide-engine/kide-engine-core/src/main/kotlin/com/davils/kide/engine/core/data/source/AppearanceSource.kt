@@ -17,12 +17,11 @@
 package com.davils.kide.engine.core.data.source
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
-import kotlinx.coroutines.flow.Flow
+import com.davils.kiro.application.core.data.DataSource
+import com.davils.kiro.application.core.domain.LiveValue
 
-internal interface AppearanceSource {
-    val records: Flow<AppearanceRecord>
-
-    fun current(): AppearanceRecord
+internal interface AppearanceSource : DataSource {
+    val records: LiveValue<AppearanceRecord>
 
     suspend fun writeTextScale(scale: Float): Boolean
 

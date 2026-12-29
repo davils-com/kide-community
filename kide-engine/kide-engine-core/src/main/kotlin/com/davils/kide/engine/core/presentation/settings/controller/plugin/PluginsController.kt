@@ -16,31 +16,34 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.plugin
 
-import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
 import com.davils.kide.engine.core.domain.model.plugin.Refusal
 import com.davils.kide.engine.core.domain.model.plugin.RefusalReason
-import com.davils.kiro.application.core.controller.Controller
+import com.davils.kide.engine.core.domain.usecase.plugin.EnablePlugin
+import com.davils.kide.engine.core.domain.usecase.plugin.EnablePluginInput
+import com.davils.kide.engine.core.domain.usecase.plugin.InspectPlugin
+import com.davils.kide.engine.core.domain.usecase.plugin.InstallPlugin
+import com.davils.kide.engine.core.domain.usecase.plugin.InstallPluginInput
+import com.davils.kide.engine.core.domain.usecase.plugin.UninstallPlugin
+import com.davils.kide.engine.core.domain.usecase.plugin.UninstallPluginInput
+import com.davils.kide.engine.core.domain.usecase.plugin.WatchPlugins
+import com.davils.kiro.application.core.controller.StatefulController
+import com.davils.kiro.application.core.domain.invoke
 import com.davils.kiro.ui.transfer.TransferRefusal
 import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.extension
 import com.davils.kore.core.outcome.Outcome
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.io.bytestring.ByteString
 
-internal class PluginsController(private val repository: PluginRepository, private val scope: CoroutineScope) :
-    Controller<PluginsState>(
-        initial = PluginsState(
-            plugins = repository.current(),
-            isSafeMode = repository.isSafeMode,
-            isUnsignedAllowed = repository.isUnsignedAllowed,
-        ),
-    ) {
-    init {
-        val _ = scope.launch {
-            repository.plugins.collect { plugins -> update { state -> state.copy(plugins = plugins) } }
-        }
+internal class PluginsController(
+    private val watchPlugins: WatchPlugins,
+    private val inspectPlugin: InspectPlugin,
+    private val installPlugin: InstallPlugin,
+    private val enablePlugin: EnablePlugin,
+    private val uninstallPlugin: UninstallPlugin,
+) : StatefulController<PluginsState>(initial = PluginsState(watchPlugins().current())) {
+    override suspend fun onStart() {
+        observe(watchPlugins().changes) { state, overview -> state.copy(overview = overview) }
     }
 
     fun offer(files: List<TransferFile>): Boolean {
@@ -52,12 +55,13 @@ internal class PluginsController(private val repository: PluginRepository, priva
 
     fun install() {
         val offer = state.value.offer ?: return
+        val input = InstallPluginInput(archive = offer.archive, isTrusting = !offer.candidate.isTrusted)
         update { state -> state.copy(offer = null) }
-        work { refuse(repository.install(archive = offer.archive, isTrusting = !offer.candidate.isTrusted)) }
+        work { refuse(installPlugin(input)) }
     }
 
     fun enable(plugin: InstalledPlugin, isEnabled: Boolean) {
-        work { refuse(repository.enable(id = plugin.id, isEnabled = isEnabled)) }
+        work { refuse(enablePlugin(EnablePluginInput(id = plugin.id, isEnabled = isEnabled))) }
     }
 
     fun leave(plugin: InstalledPlugin) {
@@ -67,7 +71,7 @@ internal class PluginsController(private val repository: PluginRepository, priva
     fun uninstall(isErasing: Boolean) {
         val plugin = state.value.leaving ?: return
         update { state -> state.copy(leaving = null) }
-        work { refuse(repository.uninstall(id = plugin.id, isErasing = isErasing)) }
+        work { refuse(uninstallPlugin(UninstallPluginInput(id = plugin.id, isErasing = isErasing))) }
     }
 
     fun dismiss() {
@@ -75,14 +79,14 @@ internal class PluginsController(private val repository: PluginRepository, priva
     }
 
     private suspend fun read(file: TransferFile) {
-        when (val read = file.readBytes(repository.largest)) {
+        when (val read = file.readBytes(state.value.overview.largest)) {
             is Outcome.Success -> inspect(ByteString(read.value))
             is Outcome.Failure -> refuse(Refusal(reasonOf(read.failure)))
         }
     }
 
     private suspend fun inspect(archive: ByteString) {
-        when (val inspected = repository.inspect(archive)) {
+        when (val inspected = inspectPlugin(archive)) {
             is Outcome.Success -> update { state -> state.copy(offer = PluginOffer(inspected.value, archive)) }
             is Outcome.Failure -> refuse(inspected.failure)
         }
@@ -99,7 +103,7 @@ internal class PluginsController(private val repository: PluginRepository, priva
 
     private fun work(action: suspend () -> Unit) {
         update { state -> state.copy(isBusy = true, refusal = null) }
-        val _ = scope.launch {
+        launch {
             try {
                 action()
             } finally {

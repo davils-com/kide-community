@@ -21,12 +21,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kide.engine.core.app.addon.settings.logControllerOf
 import com.davils.kide.engine.core.data.dto.log.LogFileRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.LogMock
 import com.davils.kide.engine.core.data.repository.LogRepository
-import com.davils.kide.engine.core.fixture.scoped
-import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
+import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kore.kheck.LogLevel
@@ -42,24 +42,24 @@ private val record: LogRecord = LogRecord(
 class LogPageTest : FunSpec({
     context("the page of the log") {
         test("changes the level and shows where the log is") {
-            scoped { scope ->
-                val source = LogMock(record)
-                val controller = LogController(repository = LogRepository(source), scope = scope)
+            val source = LogMock(record)
+            val controller = logControllerOf(LogRepository(source))
+            started(controller) {
                 runComposeUiTest {
                     setContent { ApplicationThemeProvider(theme = Theme.dark()) { LogPage(controller) } }
                     onNodeWithText("/logs/kide.log").assertIsDisplayed()
                     onNodeWithText("No limit").assertIsDisplayed()
                     onNodeWithText("Information").performClick()
                     onNodeWithText("Debugging").performClick()
-                    waitUntil { source.current().level == LogLevel.Debug }
+                    waitUntil { source.records.current().level == LogLevel.Debug }
                 }
             }
         }
 
         test("says that nothing is saved without a file, and that its settings are unreadable") {
-            scoped { scope ->
-                val source = LogMock(LogRecord(level = LogLevel.Info, file = null, isDegraded = true))
-                val controller = LogController(repository = LogRepository(source), scope = scope)
+            val source = LogMock(LogRecord(level = LogLevel.Info, file = null, isDegraded = true))
+            val controller = logControllerOf(LogRepository(source))
+            started(controller) {
                 runComposeUiTest {
                     setContent { ApplicationThemeProvider(theme = Theme.dark()) { LogPage(controller) } }
                     onNodeWithText("The log is not written to a file.", substring = true).assertIsDisplayed()

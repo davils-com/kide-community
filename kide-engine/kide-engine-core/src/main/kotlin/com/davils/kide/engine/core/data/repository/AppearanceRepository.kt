@@ -16,22 +16,22 @@
 
 package com.davils.kide.engine.core.data.repository
 
-import com.davils.kide.engine.core.data.mapper.displayOf
-import com.davils.kide.engine.core.data.mapper.factorOf
-import com.davils.kide.engine.core.data.mapper.textScaleOf
+import com.davils.kide.engine.core.data.mapper.AppearanceMapper
 import com.davils.kide.engine.core.data.source.AppearanceSource
 import com.davils.kide.engine.core.domain.model.appearance.Display
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import com.davils.kiro.application.core.data.Repository
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.map
 
-internal class AppearanceRepository(private val source: AppearanceSource) {
-    val changes: Flow<Display> = source.records.map(::displayOf)
+internal class AppearanceRepository(
+    source: AppearanceSource,
+    private val mapper: AppearanceMapper = AppearanceMapper(),
+) : Repository<AppearanceSource>(source) {
+    val display: LiveValue<Display> = source.records.map(mapper::toDomain)
 
-    fun current(): Display = displayOf(source.current())
+    suspend fun choose(size: FontSize): Boolean = source.writeTextScale(mapper.textScaleOf(size))
 
-    suspend fun choose(size: FontSize): Boolean = source.writeTextScale(textScaleOf(size))
-
-    suspend fun choose(scale: InterfaceScale): Boolean = source.writeInterfaceScale(factorOf(scale))
+    suspend fun choose(scale: InterfaceScale): Boolean = source.writeInterfaceScale(mapper.factorOf(scale))
 }

@@ -16,8 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.settings
 
-import com.davils.kide.engine.core.data.repository.AppearanceRepository
-import com.davils.kide.engine.core.domain.usecase.ResetDisplay
 import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
 import com.davils.kide.engine.core.presentation.settings.page.AppearancePage
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -30,14 +28,11 @@ internal object AppearanceRoute : Route {
 }
 
 internal fun appearanceDestination(
-    repository: () -> AppearanceRepository,
+    create: () -> AppearanceController,
 ): Destination<AppearanceRoute, AppearanceController> =
     destination(id = "settings.appearance", path = "settings/appearance") {
         decode { AppearanceRoute }
         title { _ -> EngineTexts.settings.appearance.title }
-        controller { context ->
-            val found = repository()
-            AppearanceController(repository = found, resetDisplay = ResetDisplay(found), scope = context.scope)
-        }
+        controller { _ -> create() }
         content { controller -> AppearancePage(controller) }
     }

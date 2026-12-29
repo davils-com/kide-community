@@ -14,17 +14,12 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.domain.usecase
+package com.davils.kide.engine.core.domain.usecase.appearance
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
-import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
+import com.davils.kiro.application.core.domain.UseCase
 
-internal class ResetDisplay(private val repository: AppearanceRepository) {
-    suspend operator fun invoke(): Boolean {
-        (val fontSize, val interfaceScale) = repository.current()
-        val isSizeReset = fontSize.isEnforced || repository.choose(FontSize.Default)
-        val isScaleReset = interfaceScale.isEnforced || repository.choose(InterfaceScale.Default)
-        return isSizeReset && isScaleReset
-    }
+internal class ChooseInterfaceScale(private val repository: AppearanceRepository) : UseCase<InterfaceScale, Boolean> {
+    override suspend fun invoke(input: InterfaceScale): Boolean = repository.choose(input)
 }

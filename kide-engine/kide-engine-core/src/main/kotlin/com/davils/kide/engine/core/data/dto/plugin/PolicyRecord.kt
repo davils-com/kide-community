@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.dto.plugin
 
+import com.davils.kiro.application.core.data.DataTransferObject
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -28,4 +29,4 @@ internal data class PolicyRecord(
     val isUserTrustAllowed: Boolean = true,
     @SerialName("unsigned")
     val isUnsignedAllowed: Boolean = true,
-)
+) : DataTransferObject

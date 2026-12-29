@@ -16,39 +16,39 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.appearance
 
-import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
-import com.davils.kide.engine.core.domain.usecase.ResetDisplay
-import com.davils.kiro.application.core.controller.Controller
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import com.davils.kide.engine.core.domain.usecase.appearance.ChooseFontSize
+import com.davils.kide.engine.core.domain.usecase.appearance.ChooseInterfaceScale
+import com.davils.kide.engine.core.domain.usecase.appearance.ResetDisplay
+import com.davils.kide.engine.core.domain.usecase.appearance.WatchDisplay
+import com.davils.kiro.application.core.controller.StatefulController
+import com.davils.kiro.application.core.domain.invoke
 
 internal class AppearanceController(
-    private val repository: AppearanceRepository,
+    private val watchDisplay: WatchDisplay,
+    private val chooseFontSize: ChooseFontSize,
+    private val chooseInterfaceScale: ChooseInterfaceScale,
     private val resetDisplay: ResetDisplay,
-    private val scope: CoroutineScope,
-) : Controller<AppearanceState>(initial = AppearanceState(repository.current())) {
-    init {
-        val _ = scope.launch {
-            repository.changes.collect { display -> update { state -> state.copy(display = display) } }
-        }
+) : StatefulController<AppearanceState>(initial = AppearanceState(watchDisplay().current())) {
+    override suspend fun onStart() {
+        observe(watchDisplay().changes) { state, display -> state.copy(display = display) }
     }
 
     fun resize(size: FontSize) {
-        if (size.isAllowed) save { repository.choose(size) }
+        if (size.isAllowed) save { chooseFontSize(size) }
     }
 
     fun rescale(scale: InterfaceScale) {
-        save { repository.choose(scale) }
+        save { chooseInterfaceScale(scale) }
     }
 
-    fun reset() {
+    fun restore() {
         save { resetDisplay() }
     }
 
     private fun save(change: suspend () -> Boolean) {
-        val _ = scope.launch {
+        launch {
             val isSaved = change()
             update { state -> state.copy(isFailed = !isSaved) }
         }

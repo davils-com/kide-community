@@ -16,4 +16,6 @@
 
 package com.davils.kide.engine.core.domain.model.language
 
-internal data class LanguageOption(val tag: String, val name: String, val isDraft: Boolean)
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal data class LanguageOption(val tag: String, val name: String, val isDraft: Boolean) : DomainModel

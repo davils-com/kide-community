@@ -20,10 +20,13 @@ import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.domain.model.Setting
 import com.davils.kide.engine.core.domain.model.language.LanguageOption
 import com.davils.kide.engine.core.domain.model.language.Speech
+import com.davils.kiro.application.core.data.ToDomainMapper
 
-internal fun speechOf(record: LanguageRecord): Speech = Speech(
-    language = Setting(value = record.chosen, isEnforced = record.isEnforced),
-    options = record.languages.map { language ->
-        LanguageOption(tag = "${language.tag}", name = language.nativeName, isDraft = language.isDraft)
-    },
-)
+internal class LanguageMapper : ToDomainMapper<LanguageRecord, Speech> {
+    override fun toDomain(dto: LanguageRecord): Speech = Speech(
+        language = Setting(value = dto.chosen, isEnforced = dto.isEnforced),
+        options = dto.languages.map { language ->
+            LanguageOption(tag = "${language.tag}", name = language.nativeName, isDraft = language.isDraft)
+        },
+    )
+}

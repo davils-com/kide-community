@@ -21,22 +21,25 @@ import com.davils.kide.engine.core.domain.model.Setting
 import com.davils.kide.engine.core.domain.model.appearance.Display
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
+import com.davils.kiro.application.core.data.ToDomainMapper
 import kotlin.math.roundToInt
 
 private const val PERCENT: Float = 100f
 
-internal fun displayOf(record: AppearanceRecord): Display = Display(
-    fontSize = Setting(value = fontSizeOf(record.textScale), isEnforced = record.isTextScaleEnforced),
-    interfaceScale = Setting(
-        value = interfaceScaleOf(record.interfaceScale),
-        isEnforced = record.isInterfaceScaleEnforced,
-    ),
-)
+internal class AppearanceMapper : ToDomainMapper<AppearanceRecord, Display> {
+    override fun toDomain(dto: AppearanceRecord): Display = Display(
+        fontSize = Setting(value = fontSizeOf(dto.textScale), isEnforced = dto.isTextScaleEnforced),
+        interfaceScale = Setting(
+            value = interfaceScaleOf(dto.interfaceScale),
+            isEnforced = dto.isInterfaceScaleEnforced,
+        ),
+    )
 
-internal fun textScaleOf(size: FontSize): Float = size.points.toFloat() / FontSize.Default.points
+    fun textScaleOf(size: FontSize): Float = size.points.toFloat() / FontSize.Default.points
 
-internal fun fontSizeOf(textScale: Float): FontSize = FontSize((textScale * FontSize.Default.points).roundToInt())
+    fun factorOf(scale: InterfaceScale): Float = scale.percent / PERCENT
 
-internal fun factorOf(scale: InterfaceScale): Float = scale.percent / PERCENT
+    private fun fontSizeOf(textScale: Float): FontSize = FontSize((textScale * FontSize.Default.points).roundToInt())
 
-internal fun interfaceScaleOf(factor: Float): InterfaceScale = InterfaceScale((factor * PERCENT).roundToInt())
+    private fun interfaceScaleOf(factor: Float): InterfaceScale = InterfaceScale((factor * PERCENT).roundToInt())
+}

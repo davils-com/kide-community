@@ -16,4 +16,6 @@
 
 package com.davils.kide.engine.core.data.dto.plugin
 
-internal data class PluginFault(val kind: FaultKind, val plugins: List<String> = emptyList())
+import com.davils.kiro.application.core.data.DataTransferObject
+
+internal data class PluginFault(val kind: FaultKind, val plugins: List<String> = emptyList()) : DataTransferObject

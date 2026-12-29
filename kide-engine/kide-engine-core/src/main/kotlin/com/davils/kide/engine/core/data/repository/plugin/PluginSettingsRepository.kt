@@ -16,35 +16,18 @@
 
 package com.davils.kide.engine.core.data.repository.plugin
 
-import com.davils.kaml.document.pointer.JsonPointer
-import com.davils.kide.engine.core.infrastructure.isSaved
-import com.davils.kide.sdk.core.settings.SettingsField
-import com.davils.kide.sdk.core.settings.SettingsPage
-import com.davils.kide.sdk.manifest.icon.PluginIcon
-import com.davils.kiro.translation.core.message.Message
-import com.davils.konfig.store.Config
-import kotlinx.coroutines.flow.Flow
+import com.davils.kide.engine.core.data.mapper.plugin.PluginSettingsMapper
+import com.davils.kide.engine.core.data.source.plugin.PluginSettingsSource
+import com.davils.kide.engine.core.domain.model.plugin.PluginSettings
+import com.davils.kiro.application.core.data.Repository
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.map
 
 internal class PluginSettingsRepository<T>(
-    private val page: SettingsPage<T>,
-    private val config: Config<T>,
-    val icon: PluginIcon?,
-) {
-    val title: Message get() = page.title
+    source: PluginSettingsSource<T>,
+    mapper: PluginSettingsMapper<T> = PluginSettingsMapper(),
+) : Repository<PluginSettingsSource<T>>(source) {
+    val settings: LiveValue<PluginSettings<T>> = source.records.map(mapper::toDomain)
 
-    val fields: List<SettingsField<T>> get() = page.fields
-
-    val changes: Flow<T> get() = config.value
-
-    fun current(): T = config.value.value
-
-    fun enforced(): Set<String> {
-        val names = page.fields.map { field -> field.name }
-        return names.filterTo(mutableSetOf()) { name -> config.isEnforced(JsonPointer.of(name)) }
-    }
-
-    suspend fun change(transform: (T) -> T): Boolean {
-        val result = config.update(transform = transform)
-        return result.isSaved
-    }
+    suspend fun change(transform: (T) -> T): Boolean = source.write(transform)
 }

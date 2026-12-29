@@ -19,8 +19,8 @@ package com.davils.kide.engine.core.presentation.settings.page
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.davils.kide.engine.core.domain.model.plugin.PluginSettings
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginSettingsController
-import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginSettingsState
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
 import com.davils.kide.engine.core.presentation.settings.page.form.WholeNumberInput
@@ -34,27 +34,28 @@ import com.davils.kide.sdk.core.settings.SettingsField as PluginField
 @Composable
 internal fun <T> PluginSettingsPage(controller: PluginSettingsController<T>) {
     val state by controller.state.collectAsState()
+    val page = state.page
     SettingsForm(
-        title = controller.title.text(),
+        title = page.title.text(),
         isFailed = state.isFailed,
-        image = { PluginImage(controller.icon) },
+        image = { PluginImage(page.icon) },
     ) {
-        controller.fields.forEach { field ->
+        page.fields.forEach { field ->
             SettingsField(
                 label = field.label.text(),
                 hint = field.hint?.text(),
-                isEnforced = field.name in state.enforced,
+                isEnforced = field.name in page.enforced,
             ) {
-                Control(field = field, state = state, onChange = controller::change)
+                Control(field = field, page = page, onChange = controller::change)
             }
         }
     }
 }
 
 @Composable
-private fun <T> Control(field: PluginField<T>, state: PluginSettingsState<T>, onChange: ((settings: T) -> T) -> Unit) {
-    val settings = state.settings
-    val isEnabled = field.name !in state.enforced
+private fun <T> Control(field: PluginField<T>, page: PluginSettings<T>, onChange: ((settings: T) -> T) -> Unit) {
+    val settings = page.values
+    val isEnabled = field.name !in page.enforced
     when (field) {
         is PluginField.Text -> {
             Input(

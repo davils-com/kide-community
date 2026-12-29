@@ -27,12 +27,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
+import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
+import com.davils.kide.engine.core.app.addon.settings.logControllerOf
+import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.mock.LogMock
-import com.davils.kide.engine.core.data.mock.PluginMock
+import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
@@ -60,15 +64,18 @@ import io.kotest.matchers.shouldBe
 
 private const val LOG: String = "Log"
 
-private val appearance = appearanceDestination { AppearanceRepository(AppearanceMock()) }
+private val appearance = appearanceDestination { appearanceControllerOf(AppearanceRepository(AppearanceMock())) }
 
 private val language = languageDestination {
-    LanguageRepository(LanguageMock(LanguageRecord(chosen = null, languages = EngineLanguages.all)))
+    val record = LanguageRecord(chosen = null, languages = EngineLanguages.all)
+    languageControllerOf(LanguageRepository(LanguageMock(record)))
 }
 
-private val plugins = pluginsDestination { PluginRepository(PluginMock()) }
+private val plugins = pluginsDestination { pluginsControllerOf(PluginRepository(PluginMock())) }
 
-private val log = logDestination { LogRepository(LogMock(LogRecord(level = LogLevel.Info, file = null))) }
+private val log = logDestination {
+    logControllerOf(LogRepository(LogMock(LogRecord(level = LogLevel.Info, file = null))))
+}
 
 @OptIn(ExperimentalTestApi::class)
 class EngineShellTest : FunSpec({

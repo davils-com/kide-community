@@ -16,7 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.settings
 
-import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginsController
 import com.davils.kide.engine.core.presentation.settings.page.PluginsPage
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -28,10 +27,10 @@ internal object PluginsRoute : Route {
     override fun toString(): String = "PluginsRoute"
 }
 
-internal fun pluginsDestination(repository: () -> PluginRepository): Destination<PluginsRoute, PluginsController> =
+internal fun pluginsDestination(create: () -> PluginsController): Destination<PluginsRoute, PluginsController> =
     destination(id = "settings.plugins", path = "settings/plugins") {
         decode { PluginsRoute }
         title { _ -> EngineTexts.settings.plugins.title }
-        controller { context -> PluginsController(repository = repository(), scope = context.scope) }
+        controller { _ -> create() }
         content { controller -> PluginsPage(controller) }
     }

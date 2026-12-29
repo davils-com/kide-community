@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.dto.log
 
+import com.davils.kiro.application.core.data.DataTransferObject
 import com.davils.kore.core.size.DataSize
 import kotlin.time.Duration
 
@@ -25,4 +26,4 @@ internal data class LogFileRecord(
     val maxTotalSize: DataSize?,
     val isMaxAgeEnforced: Boolean = false,
     val isMaxTotalSizeEnforced: Boolean = false,
-)
+) : DataTransferObject

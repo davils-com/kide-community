@@ -14,17 +14,18 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.data.source
+package com.davils.kide.engine.core.data.source.plugin
 
 import com.davils.kide.engine.core.data.dto.plugin.CandidateRecord
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
+import com.davils.kiro.application.core.data.DataSource
+import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kore.core.outcome.Outcome
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.io.bytestring.ByteString
 
-internal interface PluginSource {
-    val records: StateFlow<List<PluginRecord>>
+internal interface PluginSource : DataSource {
+    val records: LiveValue<List<PluginRecord>>
     val isSafeMode: Boolean
     val isUnsignedAllowed: Boolean
 

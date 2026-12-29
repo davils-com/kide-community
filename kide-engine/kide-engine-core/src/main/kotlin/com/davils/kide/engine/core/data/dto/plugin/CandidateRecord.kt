@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.data.dto.plugin
 
 import com.davils.kide.sdk.manifest.icon.PluginIcon
+import com.davils.kiro.application.core.data.DataTransferObject
 
 internal data class CandidateRecord(
     val id: String,
@@ -29,4 +30,4 @@ internal data class CandidateRecord(
     val installedVersion: String? = null,
     val isTrusted: Boolean = false,
     val isOtherPublisher: Boolean = false,
-)
+) : DataTransferObject

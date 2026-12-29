@@ -17,5 +17,6 @@
 package com.davils.kide.engine.core.presentation.settings.controller.log
 
 import com.davils.kide.engine.core.domain.model.log.Protocol
+import com.davils.kiro.application.core.controller.ControllerState
 
-internal data class LogState(val protocol: Protocol, val isFailed: Boolean = false)
+internal data class LogState(val protocol: Protocol, val isFailed: Boolean = false) : ControllerState

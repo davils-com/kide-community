@@ -16,7 +16,9 @@
 
 package com.davils.kide.engine.core.domain.model.log
 
-internal enum class LogVerbosity {
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal enum class LogVerbosity : DomainModel {
     Off,
     Error,
     Warning,

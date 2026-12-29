@@ -16,16 +16,16 @@
 
 package com.davils.kide.engine.core.data.repository
 
-import com.davils.kide.engine.core.data.mapper.speechOf
+import com.davils.kide.engine.core.data.mapper.LanguageMapper
 import com.davils.kide.engine.core.data.source.LanguageSource
 import com.davils.kide.engine.core.domain.model.language.Speech
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import com.davils.kiro.application.core.data.Repository
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.map
 
-internal class LanguageRepository(private val source: LanguageSource) {
-    val changes: Flow<Speech> = source.records.map(::speechOf)
-
-    fun current(): Speech = speechOf(source.current())
+internal class LanguageRepository(source: LanguageSource, mapper: LanguageMapper = LanguageMapper()) :
+    Repository<LanguageSource>(source) {
+    val speech: LiveValue<Speech> = source.records.map(mapper::toDomain)
 
     suspend fun choose(tag: String?): Boolean = source.write(tag)
 }

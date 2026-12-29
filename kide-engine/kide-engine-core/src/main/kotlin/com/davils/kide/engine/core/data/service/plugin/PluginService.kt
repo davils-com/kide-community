@@ -23,14 +23,16 @@ import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.InstalledRecord
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
-import com.davils.kide.engine.core.data.source.PluginSource
+import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.infrastructure.archive.PublisherVerifier
 import com.davils.kide.engine.core.infrastructure.archive.Signature
+import com.davils.kiro.application.core.data.Service
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.asLiveValue
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -43,7 +45,8 @@ internal class PluginService(
     private val register: PluginRegister,
     private val log: PluginLog,
     override val isSafeMode: Boolean = false,
-) : PluginSource {
+) : PluginSource,
+    Service {
     private val changing: Mutex = Mutex()
     private val list: PluginList = PluginList()
     private val runner: PluginRunner = PluginRunner(
@@ -59,7 +62,7 @@ internal class PluginService(
         register = register,
     )
 
-    override val records: StateFlow<List<PluginRecord>> = list.records
+    override val records: LiveValue<List<PluginRecord>> = list.records.asLiveValue()
 
     override val isUnsignedAllowed: Boolean get() = register.isUnsignedAllowed
 

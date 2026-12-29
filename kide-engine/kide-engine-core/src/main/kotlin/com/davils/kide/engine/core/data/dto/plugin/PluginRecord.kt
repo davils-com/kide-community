@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.data.dto.plugin
 
 import com.davils.kide.sdk.manifest.icon.PluginIcon
+import com.davils.kiro.application.core.data.DataTransferObject
 
 internal data class PluginRecord(
     val id: String,
@@ -28,4 +29,4 @@ internal data class PluginRecord(
     val isRunning: Boolean = false,
     val isRetained: Boolean = false,
     val fault: PluginFault? = null,
-)
+) : DataTransferObject

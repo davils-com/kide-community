@@ -19,6 +19,7 @@ package com.davils.kide.engine.core.app.addon
 import androidx.compose.runtime.Composable
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kide.engine.core.app.EngineShell
+import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.presentation.main.Home
 import com.davils.kide.engine.core.presentation.main.MainWindow

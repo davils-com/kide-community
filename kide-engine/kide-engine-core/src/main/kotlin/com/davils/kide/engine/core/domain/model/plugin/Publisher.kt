@@ -16,4 +16,6 @@
 
 package com.davils.kide.engine.core.domain.model.plugin
 
-internal data class Publisher(val name: String, val fingerprint: String)
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal data class Publisher(val name: String, val fingerprint: String) : DomainModel

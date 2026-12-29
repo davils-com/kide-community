@@ -23,6 +23,9 @@ import com.davils.kide.engine.core.data.dto.log.LogFileRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.source.LogSource
 import com.davils.kide.engine.core.infrastructure.isSaved
+import com.davils.kiro.application.core.data.Service
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.liveValueOf
 import com.davils.konfig.store.Config
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.kheck.LogLevel
@@ -52,12 +55,21 @@ private val checks: Flow<Unit> = flow {
 internal class LogService(
     private val config: Config<LoggingSettings>,
     private val locate: (path: String) -> String,
-) : LogSource {
-    private val read: Flow<LogRecord> = combine(config.value, checks) { _, _ -> current() }
+) : LogSource,
+    Service {
+    private val checked: Flow<LogRecord> = combine(config.value, checks) { _, _ -> read() }
 
-    override val records: Flow<LogRecord> = read.distinctUntilChanged()
+    override val records: LiveValue<LogRecord> =
+        liveValueOf(changes = checked.distinctUntilChanged(), current = ::read)
 
-    override fun current(): LogRecord {
+    override suspend fun writeLevel(level: LogLevel): Boolean = write { settings -> settings.withLevel(level) }
+
+    override suspend fun writeMaxAge(age: Duration): Boolean = write { settings -> settings.withMaxAge(age) }
+
+    override suspend fun writeMaxTotalSize(size: DataSize): Boolean =
+        write { settings -> settings.withMaxTotalSize(size) }
+
+    private fun read(): LogRecord {
         val settings = config.value.value
         return LogRecord(
             level = settings.level ?: LogLevel.Info,
@@ -66,13 +78,6 @@ internal class LogService(
             isDegraded = config.isDegraded,
         )
     }
-
-    override suspend fun writeLevel(level: LogLevel): Boolean = write { settings -> settings.withLevel(level) }
-
-    override suspend fun writeMaxAge(age: Duration): Boolean = write { settings -> settings.withMaxAge(age) }
-
-    override suspend fun writeMaxTotalSize(size: DataSize): Boolean =
-        write { settings -> settings.withMaxTotalSize(size) }
 
     private suspend fun write(change: (LoggingSettings) -> LoggingSettings): Boolean {
         val result = config.update(transform = change)

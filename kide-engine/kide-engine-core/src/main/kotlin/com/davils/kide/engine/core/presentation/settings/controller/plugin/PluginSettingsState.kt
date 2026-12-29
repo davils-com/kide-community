@@ -16,9 +16,13 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.plugin
 
+import com.davils.kide.engine.core.domain.model.plugin.PluginSettings
+import com.davils.kiro.application.core.controller.ControllerState
+
 internal data class PluginSettingsState<T>(
-    val settings: T,
-    val enforced: Set<String>,
+    val page: PluginSettings<T>,
     val pending: Int = 0,
     val isFailed: Boolean = false,
-)
+) : ControllerState {
+    val isSettled: Boolean get() = pending == 0 && !isFailed
+}

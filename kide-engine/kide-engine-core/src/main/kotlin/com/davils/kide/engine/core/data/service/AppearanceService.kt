@@ -21,14 +21,16 @@ import com.davils.kide.engine.core.data.source.AppearanceSource
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
-import kotlinx.coroutines.flow.Flow
+import com.davils.kiro.application.core.data.Service
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.liveValueOf
 import kotlinx.coroutines.flow.combine
 
-internal class AppearanceService(private val state: AppearanceState) : AppearanceSource {
-    override val records: Flow<AppearanceRecord> = combine(state.value, state.enforcement, ::recordOf)
-
-    override fun current(): AppearanceRecord =
-        recordOf(appearance = state.value.value, enforcement = state.enforcement.value)
+internal class AppearanceService(private val state: AppearanceState) : AppearanceSource, Service {
+    override val records: LiveValue<AppearanceRecord> =
+        liveValueOf(changes = combine(state.value, state.enforcement, ::recordOf)) {
+            recordOf(appearance = state.value.value, enforcement = state.enforcement.value)
+        }
 
     override suspend fun writeTextScale(scale: Float): Boolean =
         state.change { appearance -> appearance.copy(textScale = scale) }

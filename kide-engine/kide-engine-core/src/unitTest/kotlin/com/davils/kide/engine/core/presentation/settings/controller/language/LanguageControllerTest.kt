@@ -16,10 +16,11 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.language
 
+import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.repository.LanguageRepository
-import com.davils.kide.engine.core.fixture.scoped
+import com.davils.kide.engine.core.fixture.started
 import com.davils.kide.engine.core.texts.EngineLanguages
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -30,18 +31,18 @@ private val record: LanguageRecord = LanguageRecord(chosen = null, languages = E
 class LanguageControllerTest : FunSpec({
     context("the controller of the language") {
         test("chooses a language") {
-            scoped { scope ->
-                val repository = LanguageRepository(LanguageMock(record))
-                val controller = LanguageController(repository = repository, scope = scope)
+            val repository = LanguageRepository(LanguageMock(record))
+            val controller = languageControllerOf(repository)
+            started(controller) {
                 controller.speak("fr")
                 val _ = controller.state.first { state -> state.speech.language.value == "fr" }
             }
         }
 
         test("tells that a change was not saved and keeps the value") {
-            scoped { scope ->
-                val source = LanguageMock(record = record, isWritable = false)
-                val controller = LanguageController(repository = LanguageRepository(source), scope = scope)
+            val source = LanguageMock(record = record, isWritable = false)
+            val controller = languageControllerOf(LanguageRepository(source))
+            started(controller) {
                 controller.speak("fr")
                 val failed = controller.state.first { state -> state.isFailed }
                 failed.speech.language.value shouldBe null

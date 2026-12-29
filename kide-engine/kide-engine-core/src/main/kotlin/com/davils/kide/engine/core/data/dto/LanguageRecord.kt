@@ -16,10 +16,11 @@
 
 package com.davils.kide.engine.core.data.dto
 
+import com.davils.kiro.application.core.data.DataTransferObject
 import com.davils.kiro.translation.core.locale.Language
 
 internal data class LanguageRecord(
     val chosen: String?,
     val languages: List<Language>,
     val isEnforced: Boolean = false,
-)
+) : DataTransferObject

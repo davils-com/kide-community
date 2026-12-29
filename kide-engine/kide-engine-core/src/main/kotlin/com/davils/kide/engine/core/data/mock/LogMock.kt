@@ -19,16 +19,19 @@ package com.davils.kide.engine.core.data.mock
 import com.davils.kide.engine.core.data.dto.log.LogFileRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.source.LogSource
+import com.davils.kiro.application.core.data.Mock
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.asLiveValue
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.kheck.LogLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
 
-internal class LogMock(record: LogRecord, private val isWritable: Boolean = true) : LogSource {
-    override val records: MutableStateFlow<LogRecord> = MutableStateFlow(record)
+internal class LogMock(record: LogRecord, private val isWritable: Boolean = true) : LogSource, Mock {
+    private val kept: MutableStateFlow<LogRecord> = MutableStateFlow(record)
 
-    override fun current(): LogRecord = records.value
+    override val records: LiveValue<LogRecord> = kept.asLiveValue()
 
     override suspend fun writeLevel(level: LogLevel): Boolean = write { record -> record.copy(level = level) }
 
@@ -41,7 +44,7 @@ internal class LogMock(record: LogRecord, private val isWritable: Boolean = true
         write { record -> record.copy(file = record.file?.let(change)) }
 
     private fun write(change: (LogRecord) -> LogRecord): Boolean {
-        if (isWritable) records.update(change)
+        if (isWritable) kept.update(change)
         return isWritable
     }
 }

@@ -16,7 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.settings
 
-import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
 import com.davils.kide.engine.core.presentation.settings.page.LogPage
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -28,10 +27,10 @@ internal object LogRoute : Route {
     override fun toString(): String = "LogRoute"
 }
 
-internal fun logDestination(repository: () -> LogRepository): Destination<LogRoute, LogController> =
+internal fun logDestination(create: () -> LogController): Destination<LogRoute, LogController> =
     destination(id = "settings.log", path = "settings/log") {
         decode { LogRoute }
         title { _ -> EngineTexts.settings.log.title }
-        controller { context -> LogController(repository = repository(), scope = context.scope) }
+        controller { _ -> create() }
         content { controller -> LogPage(controller) }
     }

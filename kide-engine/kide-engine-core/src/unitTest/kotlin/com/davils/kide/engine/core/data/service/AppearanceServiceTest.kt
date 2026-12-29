@@ -42,7 +42,7 @@ class AppearanceServiceTest : FunSpec({
     context("the look of the engine") {
         test("starts with the defaults") {
             running(tempdir()) { application ->
-                val display = application.look().current()
+                val display = application.look().display.current()
                 display.fontSize.value shouldBe FontSize.Default
                 display.interfaceScale.value shouldBe InterfaceScale.Default
             }
@@ -56,7 +56,7 @@ class AppearanceServiceTest : FunSpec({
                 look.choose(InterfaceScale(percent = 125)) shouldBe true
             }
             running(root) { application ->
-                val changes = application.look().changes
+                val changes = application.look().display.changes
                 val display = changes.first { found -> found.fontSize.value == FontSize(points = 18) }
                 display.interfaceScale.value shouldBe InterfaceScale(percent = 125)
             }
@@ -74,10 +74,12 @@ class AppearanceServiceTest : FunSpec({
             val shared = tempdir().enforcing(name = "appearance.yaml", text = "textScale: 2.0")
             running(root = tempdir(), shared = shared) { application ->
                 val look = application.look()
-                look.current().fontSize.isEnforced shouldBe true
-                look.current().interfaceScale.isEnforced shouldBe false
+                val display = look.display.current()
+                display.fontSize.isEnforced shouldBe true
+                display.interfaceScale.isEnforced shouldBe false
                 look.choose(FontSize(points = 10)) shouldBe false
-                look.current().fontSize.value shouldBe FontSize(points = 28)
+                look.display.current() shouldBe display
+                display.fontSize.value shouldBe FontSize(points = 28)
             }
         }
     }

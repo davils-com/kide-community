@@ -17,5 +17,6 @@
 package com.davils.kide.engine.core.domain.model.language
 
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kiro.application.core.domain.DomainModel
 
-internal data class Speech(val language: Setting<String?>, val options: List<LanguageOption>)
+internal data class Speech(val language: Setting<String?>, val options: List<LanguageOption>) : DomainModel

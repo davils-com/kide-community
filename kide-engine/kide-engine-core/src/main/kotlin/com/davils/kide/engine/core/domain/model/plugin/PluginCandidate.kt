@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.domain.model.plugin
 
 import com.davils.kide.sdk.manifest.icon.PluginIcon
+import com.davils.kiro.application.core.domain.DomainModel
 
 internal data class PluginCandidate(
     val id: String,
@@ -29,4 +30,4 @@ internal data class PluginCandidate(
     val installedVersion: String? = null,
     val isTrusted: Boolean = false,
     val isOtherPublisher: Boolean = false,
-)
+) : DomainModel

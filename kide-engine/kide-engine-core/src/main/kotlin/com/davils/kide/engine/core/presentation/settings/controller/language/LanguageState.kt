@@ -17,5 +17,6 @@
 package com.davils.kide.engine.core.presentation.settings.controller.language
 
 import com.davils.kide.engine.core.domain.model.language.Speech
+import com.davils.kiro.application.core.controller.ControllerState
 
-internal data class LanguageState(val speech: Speech, val isFailed: Boolean = false)
+internal data class LanguageState(val speech: Speech, val isFailed: Boolean = false) : ControllerState

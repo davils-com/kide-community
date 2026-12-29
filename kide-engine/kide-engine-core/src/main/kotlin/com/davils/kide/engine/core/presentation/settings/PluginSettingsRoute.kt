@@ -17,7 +17,6 @@
 package com.davils.kide.engine.core.presentation.settings
 
 import com.davils.kaddon.core.addon.AddonId
-import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginSettingsController
 import com.davils.kide.engine.core.presentation.settings.page.PluginSettingsPage
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -25,24 +24,17 @@ import com.davils.kide.sdk.core.settings.SettingsRoute
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
-import kotlinx.coroutines.CoroutineScope
+import com.davils.kiro.translation.core.message.Message
 
 internal fun pluginSettingsDestination(
-    repository: (AddonId) -> PluginSettingsRepository<*>?,
+    titleOf: (AddonId) -> Message?,
+    create: (AddonId) -> PluginSettingsController<*>,
 ): Destination<SettingsRoute, PluginSettingsController<*>> =
     destination(id = "settings.plugin", path = "settings/plugins/{plugin}") {
         val plugin = parameter(name = "plugin", type = ParameterTypes.Text)
         encode { route -> this[plugin] = route.plugin.value }
         decode { SettingsRoute(AddonId(this[plugin])) }
-        title { route -> repository(route.plugin)?.title ?: EngineTexts.settings.plugins.title }
-        controller { context ->
-            val found = checkNotNull(repository(context.route.plugin)) { "The plugin has no settings" }
-            controllerOf(found, context.scope)
-        }
+        title { route -> titleOf(route.plugin) ?: EngineTexts.settings.plugins.title }
+        controller { context -> create(context.route.plugin) }
         content { controller -> PluginSettingsPage(controller) }
     }
-
-private fun <T> controllerOf(
-    repository: PluginSettingsRepository<T>,
-    scope: CoroutineScope,
-): PluginSettingsController<T> = PluginSettingsController(repository = repository, scope = scope)

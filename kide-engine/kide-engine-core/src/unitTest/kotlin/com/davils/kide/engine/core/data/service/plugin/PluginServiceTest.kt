@@ -28,6 +28,7 @@ import com.davils.kide.engine.core.fixture.await
 import com.davils.kide.engine.core.fixture.configFile
 import com.davils.kide.engine.core.fixture.enforcing
 import com.davils.kide.engine.core.fixture.fileOrNull
+import com.davils.kide.engine.core.fixture.installed
 import com.davils.kide.engine.core.fixture.plugin.FailingPlugin
 import com.davils.kide.engine.core.fixture.plugins
 import com.davils.kide.engine.core.fixture.policyOf
@@ -60,7 +61,7 @@ private suspend fun PluginRepository.refusalOf(archive: ByteString): RefusalReas
     return installed?.reason
 }
 
-private fun PluginRepository.only(): InstalledPlugin = current().single()
+private fun PluginRepository.only(): InstalledPlugin = installed.single()
 
 private fun File.archives(): Int = walkTopDown().count { file -> file.extension == "jar" }
 
@@ -79,7 +80,7 @@ class PluginServiceTest : FunSpec({
                 offer.capabilities shouldBe listOf("kide.files", "kide.http")
                 val refusal = plugins.install(archive = archives.signed(), isTrusting = false)
                 refusal?.reason shouldBe RefusalReason.Untrusted
-                plugins.current() shouldBe emptyList()
+                plugins.installed shouldBe emptyList()
                 plugins.trusting(archives.signed()) shouldBe null
                 plugins.only().status shouldBe PluginStatus.Running
             }
@@ -175,7 +176,7 @@ class PluginServiceTest : FunSpec({
                 val plugins = application.plugins
                 plugins.trusting(archives.signed()) shouldBe null
                 plugins.uninstall(id = PluginArchives.NOTE, isErasing = false) shouldBe null
-                plugins.current() shouldBe emptyList()
+                plugins.installed shouldBe emptyList()
                 root.archives() shouldBe 0
                 root.fileOrNull(DATA).shouldNotBeNull()
                 plugins.refusalOf(archives.expired()) shouldBe RefusalReason.Expired
@@ -206,7 +207,7 @@ class PluginServiceTest : FunSpec({
                 plugins.refusalOf(archives.unsigned()) shouldBe RefusalReason.Unsigned
                 plugins.refusalOf(archives.altered()) shouldBe RefusalReason.Altered
                 plugins.refusalOf("no archive".encodeToByteString()) shouldBe RefusalReason.NoPlugin
-                plugins.current() shouldBe emptyList()
+                plugins.installed shouldBe emptyList()
             }
         }
 
@@ -223,7 +224,7 @@ class PluginServiceTest : FunSpec({
                 missing shouldBe Refusal(RefusalReason.MissingPlugin, plugins = listOf("com.davils.git"))
                 val failing = archives.unsigned(entry = FailingPlugin::class)
                 plugins.trusting(archives.signed(failing))?.reason shouldBe RefusalReason.Failed
-                plugins.current() shouldBe emptyList()
+                plugins.installed shouldBe emptyList()
                 root.archives() shouldBe 0
                 plugins.offered(archives.signed()).isTrusted shouldBe false
             }
@@ -274,7 +275,7 @@ class PluginServiceTest : FunSpec({
             val options = PluginOptions(isUnsignedAllowed = true)
             running(root = tempdir(), shared = shared, options = options) { application ->
                 val plugins = application.plugins
-                plugins.isUnsignedAllowed shouldBe false
+                plugins.overview.current().isUnsignedAllowed shouldBe false
                 plugins.refusalOf(archives.signed()) shouldBe RefusalReason.Blocked
                 plugins.refusalOf(archives.unsigned(id = "com.davils.other")) shouldBe RefusalReason.Unsigned
             }
@@ -310,7 +311,7 @@ class PluginServiceTest : FunSpec({
             running(root) { application -> application.plugins.trusting(archives.signed()) shouldBe null }
             running(root, options = PluginOptions(isSafeMode = true)) { application ->
                 val plugins = application.plugins
-                plugins.isSafeMode shouldBe true
+                plugins.overview.current().isSafeMode shouldBe true
                 plugins.await { found -> found.isNotEmpty() }.single().status shouldBe PluginStatus.Waiting
             }
         }

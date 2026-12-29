@@ -17,7 +17,7 @@
 package com.davils.kide.engine.core.presentation.splash.controller
 
 import com.davils.kide.engine.core.fixture.TestSplashContext
-import com.davils.kide.engine.core.fixture.scoped
+import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
 import com.davils.kiro.ui.window.splash.Splash
 import io.kotest.core.spec.style.FunSpec
@@ -32,9 +32,9 @@ private const val HALF: Float = 0.5f
 class SplashControllerTest : FunSpec({
     context("the controller of the splash screen") {
         test("follows the start of the application") {
-            scoped { scope ->
-                val context = TestSplashContext(scope = scope, splash = Splash(name = NAME, progress = 0f))
-                val controller = SplashController(context)
+            val context = TestSplashContext(splash = Splash(name = NAME, progress = 0f))
+            val controller = SplashController(context)
+            started(controller) {
                 controller.state.value.progress shouldBe 0f
                 val later = Splash(name = NAME, progress = HALF)
                 context.start.value = SplashStart(later)
@@ -47,13 +47,11 @@ class SplashControllerTest : FunSpec({
         }
 
         test("closes the application") {
-            scoped { scope ->
-                val closed = AtomicInteger()
-                val splash = Splash(name = NAME)
-                val context = TestSplashContext(scope = scope, splash = splash, onClose = { closed.incrementAndGet() })
-                SplashController(context).close()
-                closed.get() shouldBe 1
-            }
+            val closed = AtomicInteger()
+            val splash = Splash(name = NAME)
+            val context = TestSplashContext(splash = splash, onClose = { closed.incrementAndGet() })
+            SplashController(context).close()
+            closed.get() shouldBe 1
         }
     }
 })

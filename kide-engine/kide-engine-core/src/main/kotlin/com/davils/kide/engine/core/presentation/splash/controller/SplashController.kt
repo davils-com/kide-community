@@ -17,15 +17,12 @@
 package com.davils.kide.engine.core.presentation.splash.controller
 
 import com.davils.kiro.application.addon.desktop.splash.SplashContext
-import com.davils.kiro.application.core.controller.Controller
-import kotlinx.coroutines.launch
+import com.davils.kiro.application.core.controller.StatefulController
 
 internal class SplashController(private val context: SplashContext) :
-    Controller<SplashState>(initial = SplashState(context.start.value.splash)) {
-    init {
-        val _ = context.scope.launch {
-            context.start.collect { start -> update { _ -> SplashState(start.splash) } }
-        }
+    StatefulController<SplashState>(initial = SplashState(context.start.value.splash)) {
+    override suspend fun onStart() {
+        observe(context.start) { _, start -> SplashState(start.splash) }
     }
 
     fun close() {

@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.dto.plugin
 
+import com.davils.kiro.application.core.data.DataTransferObject
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -26,4 +27,4 @@ internal data class InstalledRecord(
     val publisher: String? = null,
     @SerialName("enabled")
     val isEnabled: Boolean = true,
-)
+) : DataTransferObject

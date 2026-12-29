@@ -16,7 +16,9 @@
 
 package com.davils.kide.engine.core.domain.model.product
 
-internal object Product {
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal object Product : DomainModel {
     const val ID: String = "kide"
 
     const val NAME: String = "Kide"

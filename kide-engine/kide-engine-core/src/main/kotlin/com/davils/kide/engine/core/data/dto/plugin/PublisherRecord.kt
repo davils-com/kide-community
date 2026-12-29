@@ -16,4 +16,6 @@
 
 package com.davils.kide.engine.core.data.dto.plugin
 
-internal data class PublisherRecord(val name: String, val fingerprint: String)
+import com.davils.kiro.application.core.data.DataTransferObject
+
+internal data class PublisherRecord(val name: String, val fingerprint: String) : DataTransferObject

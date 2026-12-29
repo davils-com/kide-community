@@ -16,12 +16,14 @@
 
 package com.davils.kide.engine.core.domain.model.appearance
 
+import com.davils.kiro.application.core.domain.DomainModel
+
 private const val SMALLEST: Int = 8
 private const val LARGEST: Int = 32
 private const val NORMAL: Int = 14
 
 @JvmInline
-internal value class FontSize(val points: Int) {
+internal value class FontSize(val points: Int) : DomainModel {
     val isAllowed: Boolean get() = points in RANGE
 
     companion object {

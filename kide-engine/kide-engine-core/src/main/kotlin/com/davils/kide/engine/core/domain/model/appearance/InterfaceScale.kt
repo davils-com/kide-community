@@ -16,10 +16,12 @@
 
 package com.davils.kide.engine.core.domain.model.appearance
 
+import com.davils.kiro.application.core.domain.DomainModel
+
 private const val NORMAL: Int = 100
 
 @JvmInline
-internal value class InterfaceScale(val percent: Int) {
+internal value class InterfaceScale(val percent: Int) : DomainModel {
     companion object {
         val CHOICES: List<InterfaceScale> = listOf(75, 80, 90, NORMAL, 110, 125, 150, 175, 200).map(::InterfaceScale)
 

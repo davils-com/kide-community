@@ -16,4 +16,6 @@
 
 package com.davils.kide.engine.core.domain.model.plugin
 
-internal data class Refusal(val reason: RefusalReason, val plugins: List<String> = emptyList())
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal data class Refusal(val reason: RefusalReason, val plugins: List<String> = emptyList()) : DomainModel

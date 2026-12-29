@@ -34,15 +34,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
-import com.davils.kide.engine.core.data.mock.PluginMock
+import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.fixture.Dragged
 import com.davils.kide.engine.core.fixture.PingCandidate
 import com.davils.kide.engine.core.fixture.PingRecord
-import com.davils.kide.engine.core.fixture.scoped
-import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginsController
+import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.transfer.content.transferFile
@@ -53,7 +53,6 @@ import com.davils.kore.core.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.CoroutineScope
 import java.io.File
 
 private const val DROP: String = "Drop a plugin from this computer here, or click to choose a file."
@@ -68,11 +67,20 @@ private fun archiveIn(root: File, name: String = "ping.jar"): File {
 }
 
 @OptIn(ExperimentalTestApi::class)
-private fun ComposeUiTest.show(source: PluginMock, scope: CoroutineScope, picker: FilePicker = FilePickerMock()) {
-    val controller = PluginsController(repository = PluginRepository(source), scope = scope)
-    setContent {
-        CompositionLocalProvider(LocalFilePicker provides picker) {
-            ApplicationThemeProvider(theme = Theme.dark()) { PluginsPage(controller) }
+private suspend fun showing(
+    source: PluginMock,
+    picker: FilePicker = FilePickerMock(),
+    test: suspend ComposeUiTest.() -> Unit,
+) {
+    val controller = pluginsControllerOf(PluginRepository(source))
+    started(controller) {
+        runComposeUiTest {
+            setContent {
+                CompositionLocalProvider(LocalFilePicker provides picker) {
+                    ApplicationThemeProvider(theme = Theme.dark()) { PluginsPage(controller) }
+                }
+            }
+            test()
         }
     }
 }
@@ -107,29 +115,23 @@ private fun ComposeUiTest.awaitText(text: String) {
 class PluginsPageTest : FunSpec({
     context("the page of the plugins") {
         test("shows what is installed, with the icon the plugin brings") {
-            scoped { scope ->
-                runComposeUiTest {
-                    show(PluginMock(plugins = listOf(PingRecord)), scope)
-                    onNodeWithText("Ping").assertIsDisplayed()
-                    onNodeWithText("Version 1.0.0, ACME").assertIsDisplayed()
-                    val image = onRoot().captureToImage()
-                    val pixels = image.toPixelMap()
-                    val isDrawn = (0 until pixels.width).any { x ->
-                        (0 until pixels.height).any { y -> pixels[x, y] == Color.Red }
-                    }
-                    isDrawn shouldBe true
+            showing(PluginMock(plugins = listOf(PingRecord))) {
+                onNodeWithText("Ping").assertIsDisplayed()
+                onNodeWithText("Version 1.0.0, ACME").assertIsDisplayed()
+                val image = onRoot().captureToImage()
+                val pixels = image.toPixelMap()
+                val isDrawn = (0 until pixels.width).any { x ->
+                    (0 until pixels.height).any { y -> pixels[x, y] == Color.Red }
                 }
+                isDrawn shouldBe true
             }
         }
 
         test("says when nothing is installed, and warns of the switches of the start") {
-            scoped { scope ->
-                runComposeUiTest {
-                    show(PluginMock(isSafeMode = true, isUnsignedAllowed = true), scope)
-                    onNodeWithText(NONE).assertIsDisplayed()
-                    onNodeWithText("Kide was started in safe mode.", substring = true).assertIsDisplayed()
-                    onNodeWithText("Kide accepts unsigned plugins", substring = true).assertIsDisplayed()
-                }
+            showing(PluginMock(isSafeMode = true, isUnsignedAllowed = true)) {
+                onNodeWithText(NONE).assertIsDisplayed()
+                onNodeWithText("Kide was started in safe mode.", substring = true).assertIsDisplayed()
+                onNodeWithText("Kide accepts unsigned plugins", substring = true).assertIsDisplayed()
             }
         }
 
@@ -137,15 +139,12 @@ class PluginsPageTest : FunSpec({
             val faults = FaultKind.entries.map { kind ->
                 PingRecord.copy(id = "com.acme.$kind", publisher = null, icon = null, fault = PluginFault(kind))
             }
-            scoped { scope ->
-                runComposeUiTest {
-                    show(PluginMock(plugins = faults + PingRecord.copy(isRunning = false, isRetained = true)), scope)
-                    val shown = onAllNodes(hasText("Not running")).fetchSemanticsNodes()
-                    shown.size shouldBe FaultKind.entries.size
-                    onNodeWithText("The plugin was changed after it was signed or installed.").assertExists()
-                    onNodeWithText("Not started").assertExists()
-                    onNodeWithText("Restart Kide", substring = true).assertExists()
-                }
+            showing(PluginMock(plugins = faults + PingRecord.copy(isRunning = false, isRetained = true))) {
+                val shown = onAllNodes(hasText("Not running")).fetchSemanticsNodes()
+                shown.size shouldBe FaultKind.entries.size
+                onNodeWithText("The plugin was changed after it was signed or installed.").assertExists()
+                onNodeWithText("Not started").assertExists()
+                onNodeWithText("Restart Kide", substring = true).assertExists()
             }
         }
     }
@@ -153,18 +152,15 @@ class PluginsPageTest : FunSpec({
     context("installing") {
         test("starts with a file that is dropped on the page") {
             val archive = archiveIn(tempdir())
-            scoped { scope ->
-                runComposeUiTest {
-                    show(PluginMock(candidate = Outcome.Success(PingCandidate)), scope)
-                    drop(archive) shouldBe true
-                    awaitText(INSTALL)
-                    onNodeWithText("Tells whether an address answers.").assertExists()
-                    onNodeWithText("SHA-256 A1B2 C3D4").assertExists()
-                    onNodeWithText("Uses the network").assertExists()
-                    onNodeWithText("Kide does not know this publisher yet.", substring = true).assertExists()
-                    onNodeWithText(TRUST).performClick()
-                    awaitText("Version 1.1.0")
-                }
+            showing(PluginMock(candidate = Outcome.Success(PingCandidate))) {
+                drop(archive) shouldBe true
+                awaitText(INSTALL)
+                onNodeWithText("Tells whether an address answers.").assertExists()
+                onNodeWithText("SHA-256 A1B2 C3D4").assertExists()
+                onNodeWithText("Uses the network").assertExists()
+                onNodeWithText("Kide does not know this publisher yet.", substring = true).assertExists()
+                onNodeWithText(TRUST).performClick()
+                awaitText("Version 1.1.0")
             }
         }
 
@@ -176,29 +172,23 @@ class PluginsPageTest : FunSpec({
                 installedVersion = "1.0.0",
                 isTrusted = true,
             )
-            scoped { scope ->
-                runComposeUiTest {
-                    val picker = FilePickerMock(files = listOf(transferFile(archive.toPath())))
-                    show(source = PluginMock(candidate = Outcome.Success(known)), scope = scope, picker = picker)
-                    onNodeWithText(DROP, useUnmergedTree = true).performClick()
-                    awaitText("Replace Ping 1.0.0 with 1.1.0?")
-                    onNodeWithText("com.acme.power").assertExists()
-                    onNodeWithText("Install").assertExists()
-                    onNodeWithText("Cancel").performClick()
-                    awaitText(NONE)
-                    picker.requests.single().extensions shouldBe setOf("jar")
-                }
+            val picker = FilePickerMock(files = listOf(transferFile(archive.toPath())))
+            showing(source = PluginMock(candidate = Outcome.Success(known)), picker = picker) {
+                onNodeWithText(DROP, useUnmergedTree = true).performClick()
+                awaitText("Replace Ping 1.0.0 with 1.1.0?")
+                onNodeWithText("com.acme.power").assertExists()
+                onNodeWithText("Install").assertExists()
+                onNodeWithText("Cancel").performClick()
+                awaitText(NONE)
+                picker.requests.single().extensions shouldBe setOf("jar")
             }
         }
 
         test("does not take a file that is no archive") {
             val text = archiveIn(tempdir(), name = "ping.txt")
-            scoped { scope ->
-                runComposeUiTest {
-                    show(PluginMock(candidate = Outcome.Success(PingCandidate)), scope)
-                    drop(text) shouldBe false
-                    onNodeWithText(INSTALL).assertDoesNotExist()
-                }
+            showing(PluginMock(candidate = Outcome.Success(PingCandidate))) {
+                drop(text) shouldBe false
+                onNodeWithText(INSTALL).assertDoesNotExist()
             }
         }
 
@@ -209,50 +199,38 @@ class PluginsPageTest : FunSpec({
                 PingCandidate.copy(isOtherPublisher = true) to "was signed with another certificate.",
             )
             candidates.forEach { (candidate, warning) ->
-                scoped { scope ->
-                    runComposeUiTest {
-                        show(PluginMock(candidate = Outcome.Success(candidate)), scope)
-                        drop(archive) shouldBe true
-                        awaitText(warning)
-                    }
+                showing(PluginMock(candidate = Outcome.Success(candidate))) {
+                    drop(archive) shouldBe true
+                    awaitText(warning)
                 }
             }
         }
 
         test("tells why a file was refused") {
             val archive = archiveIn(tempdir())
-            scoped { scope ->
-                runComposeUiTest {
-                    show(PluginMock(), scope)
-                    drop(archive) shouldBe true
-                    awaitText("The file is not a plugin for Kide.")
-                }
+            showing(PluginMock()) {
+                drop(archive) shouldBe true
+                awaitText("The file is not a plugin for Kide.")
             }
         }
     }
 
     context("an installed plugin") {
         test("is switched off with its switch") {
-            scoped { scope ->
-                val source = PluginMock(plugins = listOf(PingRecord))
-                runComposeUiTest {
-                    show(source, scope)
-                    onNodeWithContentDescription("Use Ping").performClick()
-                    waitUntil { source.records.value.none { plugin -> plugin.isEnabled } }
-                }
+            val source = PluginMock(plugins = listOf(PingRecord))
+            showing(source) {
+                onNodeWithContentDescription("Use Ping").performClick()
+                waitUntil { source.records.current().none { plugin -> plugin.isEnabled } }
             }
         }
 
         test("is removed with or without its data") {
             listOf("Remove everything", "Keep data").forEach { choice ->
-                scoped { scope ->
-                    runComposeUiTest {
-                        show(PluginMock(plugins = listOf(PingRecord)), scope)
-                        onNodeWithContentDescription("Remove Ping").performClick()
-                        awaitText("Remove Ping?")
-                        onNodeWithText(choice).performClick()
-                        awaitText(NONE)
-                    }
+                showing(PluginMock(plugins = listOf(PingRecord))) {
+                    onNodeWithContentDescription("Remove Ping").performClick()
+                    awaitText("Remove Ping?")
+                    onNodeWithText(choice).performClick()
+                    awaitText(NONE)
                 }
             }
         }

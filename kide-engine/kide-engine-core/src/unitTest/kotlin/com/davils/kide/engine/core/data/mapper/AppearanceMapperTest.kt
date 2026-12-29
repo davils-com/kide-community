@@ -18,27 +18,34 @@ package com.davils.kide.engine.core.data.mapper
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kide.engine.core.domain.model.appearance.Display
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private val mapper: AppearanceMapper = AppearanceMapper()
+
+private fun read(textScale: Float = 1f, interfaceScale: Float = 1f): Display =
+    mapper.toDomain(AppearanceRecord(textScale = textScale, interfaceScale = interfaceScale))
+
 class AppearanceMapperTest : FunSpec({
     context("the look") {
         test("keeps every font size on its way to the settings and back") {
             val sizes = FontSize.RANGE.map(::FontSize)
-            sizes.map { size -> fontSizeOf(textScaleOf(size)) } shouldBe sizes
-            textScaleOf(FontSize.Default) shouldBe 1f
+            sizes.map { size -> read(textScale = mapper.textScaleOf(size)).fontSize.value } shouldBe sizes
+            mapper.textScaleOf(FontSize.Default) shouldBe 1f
         }
 
         test("keeps every scale on its way to the settings and back") {
             val scales = (50..300).map(::InterfaceScale)
-            scales.map { scale -> interfaceScaleOf(factorOf(scale)) } shouldBe scales
-            factorOf(InterfaceScale.Default) shouldBe 1f
+            scales.map { scale -> read(interfaceScale = mapper.factorOf(scale)).interfaceScale.value } shouldBe scales
+            mapper.factorOf(InterfaceScale.Default) shouldBe 1f
         }
 
         test("tells which of its values an administrator enforces") {
-            val display = displayOf(AppearanceRecord(textScale = 1f, interfaceScale = 2f, isTextScaleEnforced = true))
+            val record = AppearanceRecord(textScale = 1f, interfaceScale = 2f, isTextScaleEnforced = true)
+            val display = mapper.toDomain(record)
             display.fontSize shouldBe Setting(value = FontSize.Default, isEnforced = true)
             display.interfaceScale shouldBe Setting(value = InterfaceScale(percent = 200))
         }

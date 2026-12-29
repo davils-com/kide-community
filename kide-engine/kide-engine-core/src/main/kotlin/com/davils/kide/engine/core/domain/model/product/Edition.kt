@@ -16,6 +16,8 @@
 
 package com.davils.kide.engine.core.domain.model.product
 
-internal enum class Edition(val label: String) {
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal enum class Edition(val label: String) : DomainModel {
     Community(label = "Community"),
 }

@@ -17,12 +17,11 @@
 package com.davils.kide.engine.core.data.source
 
 import com.davils.kide.engine.core.data.dto.LanguageRecord
-import kotlinx.coroutines.flow.Flow
+import com.davils.kiro.application.core.data.DataSource
+import com.davils.kiro.application.core.domain.LiveValue
 
-internal interface LanguageSource {
-    val records: Flow<LanguageRecord>
-
-    fun current(): LanguageRecord
+internal interface LanguageSource : DataSource {
+    val records: LiveValue<LanguageRecord>
 
     suspend fun write(tag: String?): Boolean
 }

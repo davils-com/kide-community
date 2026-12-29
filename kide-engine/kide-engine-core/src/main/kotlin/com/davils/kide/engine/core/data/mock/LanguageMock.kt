@@ -18,16 +18,19 @@ package com.davils.kide.engine.core.data.mock
 
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.source.LanguageSource
+import com.davils.kiro.application.core.data.Mock
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.asLiveValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-internal class LanguageMock(record: LanguageRecord, private val isWritable: Boolean = true) : LanguageSource {
-    override val records: MutableStateFlow<LanguageRecord> = MutableStateFlow(record)
+internal class LanguageMock(record: LanguageRecord, private val isWritable: Boolean = true) : LanguageSource, Mock {
+    private val kept: MutableStateFlow<LanguageRecord> = MutableStateFlow(record)
 
-    override fun current(): LanguageRecord = records.value
+    override val records: LiveValue<LanguageRecord> = kept.asLiveValue()
 
     override suspend fun write(tag: String?): Boolean {
-        if (isWritable) records.update { record -> record.copy(chosen = tag) }
+        if (isWritable) kept.update { record -> record.copy(chosen = tag) }
         return isWritable
     }
 }

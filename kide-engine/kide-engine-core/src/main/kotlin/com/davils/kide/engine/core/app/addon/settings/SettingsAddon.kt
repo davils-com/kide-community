@@ -14,21 +14,18 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.app.addon
+package com.davils.kide.engine.core.app.addon.settings
 
 import com.davils.kaddon.core.addon.Addon
-import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
-import com.davils.kaddon.core.extension.Extensions
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.kheck.konfig.loggingConfiguration
 import com.davils.kide.engine.core.app.addon.plugin.PluginsAddon
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
-import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
 import com.davils.kide.engine.core.data.service.AppearanceService
 import com.davils.kide.engine.core.data.service.LanguageService
 import com.davils.kide.engine.core.data.service.log.LogService
@@ -41,11 +38,8 @@ import com.davils.kide.engine.core.presentation.settings.pluginsDestination
 import com.davils.kide.engine.core.presentation.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.settings.settingsWindow
 import com.davils.kide.engine.core.texts.EngineTexts
-import com.davils.kide.sdk.core.settings.SettingsPage
 import com.davils.kide.sdk.core.settings.SettingsPages
-import com.davils.kide.sdk.manifest.icon.PluginIcon
 import com.davils.kiro.application.addon.config.Config
-import com.davils.kiro.application.addon.config.Configs
 import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
@@ -76,21 +70,26 @@ internal fun settingsAddon(directories: StorageDirectories, plugins: PluginsAddo
         val translator = requires(Translation)
         val router = requires(Navigation)
         val _ = requires(Shortcuts)
-        val appearance = appearanceDestination { AppearanceRepository(AppearanceService(router.get().appearance)) }
-        val language = languageDestination { LanguageRepository(LanguageService(translator.get())) }
+        val appearance = appearanceDestination {
+            appearanceControllerOf(AppearanceRepository(AppearanceService(router.get().appearance)))
+        }
+        val language = languageDestination {
+            languageControllerOf(LanguageRepository(LanguageService(translator.get())))
+        }
         val log = logDestination {
             val config = checkNotNull(configs.get().find(loggingConfiguration)) { "The logging has no configuration" }
-            LogRepository(LogService(config = config, locate = directories::hostLocationOf))
+            logControllerOf(LogRepository(LogService(config = config, locate = directories::hostLocationOf)))
         }
-        val plugin = pluginsDestination { installed.get() }
+        val plugin = pluginsDestination { pluginsControllerOf(installed.get()) }
         val window = settingsWindow(start = appearance)
         extend(Destinations, appearance)
         extend(Destinations, language)
         extend(Destinations, log)
         extend(Destinations, plugin)
-        val settings = pluginSettingsDestination { id ->
-            val icons = installed.get().icons()
-            settingsOf(plugin = id, pages = pages, configs = configs.get(), icon = icons[id.value])
+        val finder = PluginSettingsFinder(pages = pages, configs = configs::get, plugins = installed::get)
+        val settings = pluginSettingsDestination(titleOf = finder::titleOf) { id ->
+            val found = checkNotNull(finder.find(id)) { "The plugin has no settings" }
+            pluginSettingsControllerOf(found)
         }
         extend(Destinations, settings)
         extend(MenuEntries, settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin))
@@ -98,22 +97,3 @@ internal fun settingsAddon(directories: StorageDirectories, plugins: PluginsAddo
         extend(ShortcutHandlings, shortcutHandling(ShowSettings) { val _ = router.get().windows.open(window) })
         start { window }
     }
-
-private fun settingsOf(
-    plugin: AddonId,
-    pages: Extensions<SettingsPage<*>>,
-    configs: Configs,
-    icon: PluginIcon?,
-): PluginSettingsRepository<*>? {
-    val found = pages.values.value.find { page -> page.value.plugin == plugin } ?: return null
-    return repositoryOf(page = found.value, configs = configs, icon = icon)
-}
-
-private fun <T> repositoryOf(
-    page: SettingsPage<T>,
-    configs: Configs,
-    icon: PluginIcon?,
-): PluginSettingsRepository<T>? {
-    val config = configs.find(page.definition) ?: return null
-    return PluginSettingsRepository(page = page, config = config, icon = icon)
-}

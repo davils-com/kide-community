@@ -18,16 +18,20 @@ package com.davils.kide.engine.core.data.mock
 
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.data.source.AppearanceSource
+import com.davils.kiro.application.core.data.Mock
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.asLiveValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 internal class AppearanceMock(
     record: AppearanceRecord = AppearanceRecord(textScale = 1f, interfaceScale = 1f),
     private val isWritable: Boolean = true,
-) : AppearanceSource {
-    override val records: MutableStateFlow<AppearanceRecord> = MutableStateFlow(record)
+) : AppearanceSource,
+    Mock {
+    private val kept: MutableStateFlow<AppearanceRecord> = MutableStateFlow(record)
 
-    override fun current(): AppearanceRecord = records.value
+    override val records: LiveValue<AppearanceRecord> = kept.asLiveValue()
 
     override suspend fun writeTextScale(scale: Float): Boolean = write { record -> record.copy(textScale = scale) }
 
@@ -35,7 +39,7 @@ internal class AppearanceMock(
         write { record -> record.copy(interfaceScale = scale) }
 
     private fun write(change: (AppearanceRecord) -> AppearanceRecord): Boolean {
-        if (isWritable) records.update(change)
+        if (isWritable) kept.update(change)
         return isWritable
     }
 }

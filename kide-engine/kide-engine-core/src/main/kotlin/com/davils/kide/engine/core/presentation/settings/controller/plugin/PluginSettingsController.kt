@@ -16,51 +16,37 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.plugin
 
-import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
-import com.davils.kide.sdk.core.settings.SettingsField
-import com.davils.kide.sdk.manifest.icon.PluginIcon
-import com.davils.kiro.application.core.controller.Controller
-import com.davils.kiro.translation.core.message.Message
-import kotlinx.coroutines.CoroutineScope
+import com.davils.kide.engine.core.domain.usecase.plugin.ChangePluginSettings
+import com.davils.kide.engine.core.domain.usecase.plugin.WatchPluginSettings
+import com.davils.kiro.application.core.controller.StatefulController
+import com.davils.kiro.application.core.domain.invoke
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.launch
 
 internal class PluginSettingsController<T>(
-    private val repository: PluginSettingsRepository<T>,
-    scope: CoroutineScope,
-) : Controller<PluginSettingsState<T>>(
-    initial = PluginSettingsState(settings = repository.current(), enforced = repository.enforced()),
-) {
+    private val watchSettings: WatchPluginSettings<T>,
+    private val changeSettings: ChangePluginSettings<T>,
+) : StatefulController<PluginSettingsState<T>>(initial = PluginSettingsState(watchSettings().current())) {
     private val changes: Channel<(T) -> T> = Channel(Channel.UNLIMITED)
 
-    val title: Message get() = repository.title
-
-    val icon: PluginIcon? get() = repository.icon
-
-    val fields: List<SettingsField<T>> get() = repository.fields
-
-    init {
-        val _ = scope.launch { repository.changes.collect { refresh() } }
-        val _ = scope.launch { save() }
+    override suspend fun onStart() {
+        launch { save() }
+        observe(watchSettings().changes) { state, page -> state.copy(page = page).takeIf { state.isSettled } ?: state }
     }
 
     fun change(transform: (settings: T) -> T) {
-        update { state -> state.copy(settings = transform(state.settings), pending = state.pending + 1) }
+        update { state ->
+            val page = state.page
+            state.copy(page = page.copy(values = transform(page.values)), pending = state.pending + 1)
+        }
         val _ = changes.trySend(transform)
     }
 
     private suspend fun save() {
         for (change in changes) {
-            val isSaved = repository.change(change)
+            val isSaved = changeSettings(change)
             update { state -> state.copy(pending = state.pending - 1, isFailed = !isSaved) }
-            refresh()
-        }
-    }
-
-    private fun refresh() {
-        update { state ->
-            val saved = state.copy(settings = repository.current(), enforced = repository.enforced())
-            saved.takeIf { state.pending == 0 && !state.isFailed } ?: state
+            val page = watchSettings().current()
+            val _ = updateIf({ state -> state.isSettled }) { state -> state.copy(page = page) }
         }
     }
 }

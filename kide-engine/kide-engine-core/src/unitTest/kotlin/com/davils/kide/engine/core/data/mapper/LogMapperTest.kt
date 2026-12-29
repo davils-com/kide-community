@@ -33,9 +33,11 @@ import kotlin.time.Duration.Companion.hours
 
 private const val GIBIBYTE: Int = 1_024
 
+private val mapper: LogMapper = LogMapper()
+
 private fun keepingOf(age: Duration? = null, size: DataSize? = null): LogKeeping {
     val file = LogFileRecord(location = "/kide.log", maxAge = age, maxTotalSize = size)
-    val protocol = protocolOf(LogRecord(level = LogLevel.Info, file = file))
+    val protocol = mapper.toDomain(LogRecord(level = LogLevel.Info, file = file))
     return protocol.keeping.shouldNotBeNull()
 }
 
@@ -43,7 +45,7 @@ class LogMapperTest : FunSpec({
     context("the log") {
         test("keeps every level on its way to the settings and back") {
             val found = LogVerbosity.entries.map { entry ->
-                protocolOf(LogRecord(level = levelOf(entry), file = null)).verbosity.value
+                mapper.toDomain(LogRecord(level = mapper.levelOf(entry), file = null)).verbosity.value
             }
             found shouldBe LogVerbosity.entries
         }
@@ -63,7 +65,7 @@ class LogMapperTest : FunSpec({
             val keeping = keepingOf()
             keeping.days.value shouldBe null
             keeping.mebibytes.value shouldBe null
-            protocolOf(LogRecord(level = LogLevel.Info, file = null)).keeping shouldBe null
+            mapper.toDomain(LogRecord(level = LogLevel.Info, file = null)).keeping shouldBe null
         }
     }
 })

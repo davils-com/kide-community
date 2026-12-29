@@ -17,9 +17,10 @@
 package com.davils.kide.engine.core.domain.model.log
 
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kiro.application.core.domain.DomainModel
 
 internal data class Protocol(
     val verbosity: Setting<LogVerbosity>,
     val keeping: LogKeeping?,
     val isReadable: Boolean = true,
-)
+) : DomainModel

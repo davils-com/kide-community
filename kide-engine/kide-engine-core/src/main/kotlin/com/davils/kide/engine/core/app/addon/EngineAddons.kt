@@ -24,6 +24,7 @@ import com.davils.katalog.directories.directories
 import com.davils.kide.engine.core.app.addon.log.logging
 import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
 import com.davils.kide.engine.core.app.addon.plugin.pluginsAddon
+import com.davils.kide.engine.core.app.addon.settings.settingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.infrastructure.SharedHttp
 import com.davils.kide.sdk.core.Capabilities

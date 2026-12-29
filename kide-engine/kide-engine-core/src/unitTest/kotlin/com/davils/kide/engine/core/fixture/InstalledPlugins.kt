@@ -31,8 +31,13 @@ internal val Application.plugins: PluginRepository
         return addons.find(PLUGINS, PluginRepository::class).shouldNotBeNull()
     }
 
-internal suspend fun PluginRepository.await(condition: (List<InstalledPlugin>) -> Boolean): List<InstalledPlugin> =
-    plugins.first { found -> condition(found) }
+internal val PluginRepository.installed: List<InstalledPlugin>
+    get() = overview.current().plugins
+
+internal suspend fun PluginRepository.await(condition: (List<InstalledPlugin>) -> Boolean): List<InstalledPlugin> {
+    val found = overview.changes.first { overview -> condition(overview.plugins) }
+    return found.plugins
+}
 
 internal fun policyOf(authority: String, lines: List<String> = emptyList()): String {
     val certificate = authority.lines().joinToString("\n") { line -> "      $line" }

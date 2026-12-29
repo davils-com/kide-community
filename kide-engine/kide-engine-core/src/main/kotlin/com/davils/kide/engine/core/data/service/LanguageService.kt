@@ -20,15 +20,17 @@ import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.source.LanguageSource
 import com.davils.kiro.application.addon.translation.LanguageChoice
 import com.davils.kiro.application.addon.translation.Translator
+import com.davils.kiro.application.core.data.Service
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.liveValueOf
 import com.davils.kiro.translation.core.tag.LanguageTag
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-internal class LanguageService(private val translator: Translator) : LanguageSource {
-    override val records: Flow<LanguageRecord> = combine(translator.choice, translator.enforcement, ::recordOf)
-
-    override fun current(): LanguageRecord =
-        recordOf(choice = translator.choice.value, isEnforced = translator.enforcement.value)
+internal class LanguageService(private val translator: Translator) : LanguageSource, Service {
+    override val records: LiveValue<LanguageRecord> =
+        liveValueOf(changes = combine(translator.choice, translator.enforcement, ::recordOf)) {
+            recordOf(choice = translator.choice.value, isEnforced = translator.enforcement.value)
+        }
 
     override suspend fun write(tag: String?): Boolean {
         val choice = translator.choice.value

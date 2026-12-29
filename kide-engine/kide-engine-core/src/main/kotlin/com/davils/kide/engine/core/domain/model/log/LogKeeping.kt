@@ -17,11 +17,16 @@
 package com.davils.kide.engine.core.domain.model.log
 
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kiro.application.core.domain.DomainModel
 
 private const val LONGEST: Int = 3_650
 private const val LARGEST: Int = 102_400
 
-internal data class LogKeeping(val days: Setting<Int?>, val mebibytes: Setting<Int?>, val location: String) {
+internal data class LogKeeping(
+    val days: Setting<Int?>,
+    val mebibytes: Setting<Int?>,
+    val location: String,
+) : DomainModel {
     companion object {
         val DAYS: IntRange = 1..LONGEST
 

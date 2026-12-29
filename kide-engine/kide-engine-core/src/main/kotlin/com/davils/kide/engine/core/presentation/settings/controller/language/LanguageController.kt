@@ -16,26 +16,22 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.language
 
-import com.davils.kide.engine.core.data.repository.LanguageRepository
-import com.davils.kiro.application.core.controller.Controller
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import com.davils.kide.engine.core.domain.usecase.language.ChooseLanguage
+import com.davils.kide.engine.core.domain.usecase.language.WatchSpeech
+import com.davils.kiro.application.core.controller.StatefulController
+import com.davils.kiro.application.core.domain.invoke
 
-internal class LanguageController(private val repository: LanguageRepository, private val scope: CoroutineScope) :
-    Controller<LanguageState>(initial = LanguageState(repository.current())) {
-    init {
-        val _ = scope.launch {
-            repository.changes.collect { speech -> update { state -> state.copy(speech = speech) } }
-        }
+internal class LanguageController(
+    private val watchSpeech: WatchSpeech,
+    private val chooseLanguage: ChooseLanguage,
+) : StatefulController<LanguageState>(initial = LanguageState(watchSpeech().current())) {
+    override suspend fun onStart() {
+        observe(watchSpeech().changes) { state, speech -> state.copy(speech = speech) }
     }
 
     fun speak(tag: String?) {
-        save { repository.choose(tag) }
-    }
-
-    private fun save(change: suspend () -> Boolean) {
-        val _ = scope.launch {
-            val isSaved = change()
+        launch {
+            val isSaved = chooseLanguage(tag)
             update { state -> state.copy(isFailed = !isSaved) }
         }
     }

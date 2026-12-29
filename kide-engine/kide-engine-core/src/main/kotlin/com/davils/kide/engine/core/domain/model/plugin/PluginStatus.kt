@@ -16,7 +16,9 @@
 
 package com.davils.kide.engine.core.domain.model.plugin
 
-internal enum class PluginStatus {
+import com.davils.kiro.application.core.domain.DomainModel
+
+internal enum class PluginStatus : DomainModel {
     Running,
     Waiting,
     Disabled,

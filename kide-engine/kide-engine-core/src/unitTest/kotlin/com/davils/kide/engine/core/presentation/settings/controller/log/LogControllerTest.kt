@@ -16,12 +16,13 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.log
 
+import com.davils.kide.engine.core.app.addon.settings.logControllerOf
 import com.davils.kide.engine.core.data.dto.log.LogFileRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.LogMock
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.domain.model.log.LogVerbosity
-import com.davils.kide.engine.core.fixture.scoped
+import com.davils.kide.engine.core.fixture.started
 import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -37,8 +38,8 @@ private val record: LogRecord = LogRecord(
 class LogControllerTest : FunSpec({
     context("the controller of the log") {
         test("changes the level and the limits") {
-            scoped { scope ->
-                val controller = LogController(repository = LogRepository(LogMock(record)), scope = scope)
+            val controller = logControllerOf(LogRepository(LogMock(record)))
+            started(controller) {
                 controller.record(LogVerbosity.Trace)
                 controller.keepFor(days = 7)
                 controller.keepAtMost(mebibytes = 256)
@@ -51,9 +52,9 @@ class LogControllerTest : FunSpec({
         }
 
         test("tells that a change was not saved and keeps the value") {
-            scoped { scope ->
-                val source = LogMock(record = record, isWritable = false)
-                val controller = LogController(repository = LogRepository(source), scope = scope)
+            val source = LogMock(record = record, isWritable = false)
+            val controller = logControllerOf(LogRepository(source))
+            started(controller) {
                 controller.record(LogVerbosity.Off)
                 val failed = controller.state.first { state -> state.isFailed }
                 failed.protocol.verbosity.value shouldBe LogVerbosity.Info
@@ -61,9 +62,9 @@ class LogControllerTest : FunSpec({
         }
 
         test("asks for no limit outside its range") {
-            scoped { scope ->
-                val source = LogMock(record = record, isWritable = false)
-                val controller = LogController(repository = LogRepository(source), scope = scope)
+            val source = LogMock(record = record, isWritable = false)
+            val controller = logControllerOf(LogRepository(source))
+            started(controller) {
                 controller.keepFor(days = 0)
                 controller.keepAtMost(mebibytes = 0)
                 controller.state.value.isFailed shouldBe false

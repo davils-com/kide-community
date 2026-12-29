@@ -14,13 +14,16 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.data.mock
+package com.davils.kide.engine.core.data.mock.plugin
 
 import com.davils.kide.engine.core.data.dto.plugin.CandidateRecord
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
-import com.davils.kide.engine.core.data.source.PluginSource
+import com.davils.kide.engine.core.data.source.plugin.PluginSource
+import com.davils.kiro.application.core.data.Mock
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.asLiveValue
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,8 +36,11 @@ internal class PluginMock(
     private val fault: PluginFault? = null,
     override val isSafeMode: Boolean = false,
     override val isUnsignedAllowed: Boolean = false,
-) : PluginSource {
-    override val records: MutableStateFlow<List<PluginRecord>> = MutableStateFlow(plugins)
+) : PluginSource,
+    Mock {
+    private val kept: MutableStateFlow<List<PluginRecord>> = MutableStateFlow(plugins)
+
+    override val records: LiveValue<List<PluginRecord>> = kept.asLiveValue()
 
     override suspend fun inspect(archive: ByteString): Outcome<CandidateRecord, PluginFault> = candidate
 
@@ -56,7 +62,7 @@ internal class PluginMock(
         change { plugins -> plugins.filterNot { plugin -> plugin.id == id } }
 
     private fun change(transform: (List<PluginRecord>) -> List<PluginRecord>): PluginFault? {
-        if (fault == null) records.update(transform)
+        if (fault == null) kept.update(transform)
         return fault
     }
 }

@@ -16,15 +16,16 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.plugin
 
+import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
-import com.davils.kide.engine.core.data.mock.PluginMock
+import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.domain.model.plugin.Refusal
 import com.davils.kide.engine.core.domain.model.plugin.RefusalReason
 import com.davils.kide.engine.core.fixture.PingCandidate
 import com.davils.kide.engine.core.fixture.PingRecord
-import com.davils.kide.engine.core.fixture.scoped
+import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.transferFile
 import com.davils.kore.core.outcome.Outcome
@@ -32,12 +33,10 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import java.io.File
 
-private fun controllerOf(source: PluginMock, scope: CoroutineScope): PluginsController =
-    PluginsController(repository = PluginRepository(source), scope = scope)
+private fun controllerOf(source: PluginMock): PluginsController = pluginsControllerOf(PluginRepository(source))
 
 private const val ARCHIVE: String = "ping.jar"
 
@@ -51,8 +50,8 @@ class PluginsControllerTest : FunSpec({
     context("a dropped file") {
         test("is offered and installed once the user confirms it") {
             val root = tempdir()
-            scoped { scope ->
-                val controller = controllerOf(PluginMock(candidate = Outcome.Success(PingCandidate)), scope)
+            val controller = controllerOf(PluginMock(candidate = Outcome.Success(PingCandidate)))
+            started(controller) {
                 controller.offer(listOf(root.dropped(ARCHIVE))) shouldBe true
                 val offered = controller.state.first { state -> state.offer != null }
                 val offer = offered.offer.shouldNotBeNull()
@@ -66,8 +65,8 @@ class PluginsControllerTest : FunSpec({
 
         test("is not taken when it is no archive or not the only one") {
             val root = tempdir()
-            scoped { scope ->
-                val controller = controllerOf(PluginMock(candidate = Outcome.Success(PingCandidate)), scope)
+            val controller = controllerOf(PluginMock(candidate = Outcome.Success(PingCandidate)))
+            started(controller) {
                 val archive = root.dropped(ARCHIVE)
                 controller.offer(listOf(root.dropped("ping.txt"))) shouldBe false
                 controller.offer(listOf(archive, archive)) shouldBe false
@@ -79,8 +78,8 @@ class PluginsControllerTest : FunSpec({
 
         test("is refused with its reason") {
             val root = tempdir()
-            scoped { scope ->
-                val controller = controllerOf(PluginMock(), scope)
+            val controller = controllerOf(PluginMock())
+            started(controller) {
                 controller.offer(listOf(root.dropped(ARCHIVE))) shouldBe true
                 val refused = controller.state.first { state -> state.refusal != null }
                 refused.refusal shouldBe Refusal(RefusalReason.NoPlugin)
@@ -90,8 +89,8 @@ class PluginsControllerTest : FunSpec({
 
         test("is refused when it is gone before it is read") {
             val root = tempdir()
-            scoped { scope ->
-                val controller = controllerOf(PluginMock(candidate = Outcome.Success(PingCandidate)), scope)
+            val controller = controllerOf(PluginMock(candidate = Outcome.Success(PingCandidate)))
+            started(controller) {
                 controller.offer(listOf(transferFile(root.resolve("gone.jar").toPath()))) shouldBe true
                 val refused = controller.state.first { state -> state.refusal != null }
                 refused.refusal shouldBe Refusal(RefusalReason.Unreadable)
@@ -101,8 +100,8 @@ class PluginsControllerTest : FunSpec({
 
     context("an installed plugin") {
         test("is switched off and removed once the user confirms it") {
-            scoped { scope ->
-                val controller = controllerOf(PluginMock(plugins = listOf(PingRecord)), scope)
+            val controller = controllerOf(PluginMock(plugins = listOf(PingRecord)))
+            started(controller) {
                 val shown = controller.state.value
                 val plugin = shown.plugins.single()
                 controller.enable(plugin = plugin, isEnabled = false)
@@ -119,9 +118,9 @@ class PluginsControllerTest : FunSpec({
         }
 
         test("stays when it cannot be removed, and tells why") {
-            scoped { scope ->
-                val fault = PluginFault(FaultKind.StillNeeded, plugins = listOf("com.acme.tool"))
-                val controller = controllerOf(PluginMock(plugins = listOf(PingRecord), fault = fault), scope)
+            val fault = PluginFault(FaultKind.StillNeeded, plugins = listOf("com.acme.tool"))
+            val controller = controllerOf(PluginMock(plugins = listOf(PingRecord), fault = fault))
+            started(controller) {
                 val shown = controller.state.value
                 controller.leave(shown.plugins.single())
                 controller.uninstall(isErasing = true)
@@ -132,8 +131,8 @@ class PluginsControllerTest : FunSpec({
         }
 
         test("is not touched where nothing was asked") {
-            scoped { scope ->
-                val controller = controllerOf(PluginMock(plugins = listOf(PingRecord)), scope)
+            val controller = controllerOf(PluginMock(plugins = listOf(PingRecord)))
+            started(controller) {
                 controller.install()
                 controller.uninstall(isErasing = true)
                 val state = controller.state.value

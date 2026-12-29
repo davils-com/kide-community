@@ -17,5 +17,6 @@
 package com.davils.kide.engine.core.domain.model.appearance
 
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kiro.application.core.domain.DomainModel
 
-internal data class Display(val fontSize: Setting<FontSize>, val interfaceScale: Setting<InterfaceScale>)
+internal data class Display(val fontSize: Setting<FontSize>, val interfaceScale: Setting<InterfaceScale>) : DomainModel

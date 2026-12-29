@@ -39,7 +39,7 @@ private fun Application.speech(): LanguageRepository {
 }
 
 private suspend fun LanguageRepository.awaits(tag: String?) {
-    val _ = withTimeout(PATIENCE) { changes.first { speech -> speech.language.value == tag } }
+    val _ = withTimeout(PATIENCE) { speech.changes.first { speech -> speech.language.value == tag } }
 }
 
 class LanguageServiceTest : FunSpec({
@@ -47,7 +47,8 @@ class LanguageServiceTest : FunSpec({
         test("follows the system until the user chooses one, and again afterwards") {
             running(tempdir()) { application ->
                 val speech = application.speech()
-                speech.current().language.value shouldBe null
+                val first = speech.speech.current()
+                first.language.value shouldBe null
                 speech.choose("pl") shouldBe true
                 speech.awaits("pl")
                 speech.choose(tag = null) shouldBe true
@@ -57,7 +58,8 @@ class LanguageServiceTest : FunSpec({
 
         test("offers every language by its own name and tells the drafts") {
             running(tempdir()) { application ->
-                val options = application.speech().current().options
+                val speech = application.speech().speech.current()
+                val options = speech.options
                 options.find { option -> option.tag == "de" }?.name shouldBe "Deutsch"
                 val reviewed = options.filterNot { option -> option.isDraft }
                 reviewed.map { option -> option.tag } shouldContainExactlyInAnyOrder listOf("de", "en")
@@ -68,7 +70,8 @@ class LanguageServiceTest : FunSpec({
             val shared = tempdir().enforcing(name = "language.yaml", text = "language: de")
             running(root = tempdir(), shared = shared) { application ->
                 val speech = application.speech()
-                speech.current().language.isEnforced shouldBe true
+                val enforced = speech.speech.current()
+                enforced.language.isEnforced shouldBe true
                 speech.choose("fr") shouldBe false
             }
         }

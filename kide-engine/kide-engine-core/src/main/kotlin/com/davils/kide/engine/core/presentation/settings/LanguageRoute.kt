@@ -16,7 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.settings
 
-import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.presentation.settings.controller.language.LanguageController
 import com.davils.kide.engine.core.presentation.settings.page.LanguagePage
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -28,10 +27,10 @@ internal object LanguageRoute : Route {
     override fun toString(): String = "LanguageRoute"
 }
 
-internal fun languageDestination(repository: () -> LanguageRepository): Destination<LanguageRoute, LanguageController> =
+internal fun languageDestination(create: () -> LanguageController): Destination<LanguageRoute, LanguageController> =
     destination(id = "settings.language", path = "settings/language") {
         decode { LanguageRoute }
         title { _ -> EngineTexts.settings.language.title }
-        controller { context -> LanguageController(repository = repository(), scope = context.scope) }
+        controller { _ -> create() }
         content { controller -> LanguagePage(controller) }
     }

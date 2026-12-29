@@ -45,7 +45,7 @@ internal fun AppearancePage(controller: AppearanceController) {
         FontSizeField(size = display.fontSize, onChange = controller::resize)
         InterfaceScaleField(scale = display.interfaceScale, onChange = controller::rescale)
         SettingsField(label = texts.preview.label.text()) { Text(texts.preview.sample.text()) }
-        Button(onClick = controller::reset, variant = ButtonVariant.Outline) { Text(texts.reset.text()) }
+        Button(onClick = controller::restore, variant = ButtonVariant.Outline) { Text(texts.reset.text()) }
     }
 }
 

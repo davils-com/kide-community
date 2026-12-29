@@ -83,7 +83,7 @@ private fun Application.log(root: File): LogRepository =
     LogRepository(LogService(config = settings(), locate = placesIn(root)::hostLocationOf))
 
 private fun Application.keeping(root: File): LogKeeping {
-    val protocol = log(root).current()
+    val protocol = log(root).protocol.current()
     return protocol.keeping.shouldNotBeNull()
 }
 
@@ -112,7 +112,8 @@ class LogServiceTest : FunSpec({
         test("is kept for thirty days and a gibibyte, whatever the number of files") {
             val root = tempdir()
             running(root) { application ->
-                val verbosity = application.log(root).current().verbosity
+                val protocol = application.log(root).protocol.current()
+                val verbosity = protocol.verbosity
                 verbosity.value shouldBe LogVerbosity.Info
                 val keeping = application.keeping(root)
                 keeping.days.value shouldBe MONTH
@@ -141,7 +142,8 @@ class LogServiceTest : FunSpec({
                 application.log(root).choose(LogVerbosity.Debug) shouldBe true
             }
             running(root) { application ->
-                val verbosity = application.log(root).current().verbosity
+                val protocol = application.log(root).protocol.current()
+                val verbosity = protocol.verbosity
                 verbosity.value shouldBe LogVerbosity.Debug
                 application.logger.debug { LOUD }
             }
@@ -177,7 +179,7 @@ class LogServiceTest : FunSpec({
             root.configFile(SETTINGS).writeText(BROKEN)
             running(root) { application ->
                 val log = application.log(root)
-                log.current().isReadable shouldBe false
+                log.protocol.current().isReadable shouldBe false
                 application.logger.info { LOUD }
                 log.choose(LogVerbosity.Trace) shouldBe false
             }
@@ -192,10 +194,11 @@ class LogServiceTest : FunSpec({
             val shared = tempdir().enforcing(name = SETTINGS, text = "level: warn")
             running(root = root, shared = shared) { application ->
                 val log = application.log(root)
-                log.current().verbosity.isEnforced shouldBe true
+                val enforced = log.protocol.current()
+                enforced.verbosity.isEnforced shouldBe true
                 application.keeping(root).days.isEnforced shouldBe false
                 log.choose(LogVerbosity.Trace) shouldBe false
-                val verbosity = log.current().verbosity
+                val verbosity = log.protocol.current().verbosity
                 verbosity.value shouldBe LogVerbosity.Warning
                 log.keepFor(days = 5) shouldBe true
             }

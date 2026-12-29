@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.data.mapper
+package com.davils.kide.engine.core.data.mapper.plugin
 
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
@@ -27,32 +27,35 @@ import com.davils.kide.engine.core.fixture.PingRecord
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private val mapper: PluginMapper = PluginMapper()
+
 class PluginMapperTest : FunSpec({
     context("an installed plugin") {
         test("runs, waits, is switched off or failed") {
-            pluginOf(PingRecord).status shouldBe PluginStatus.Running
-            pluginOf(PingRecord.copy(isRunning = false)).status shouldBe PluginStatus.Waiting
-            pluginOf(PingRecord.copy(isRunning = false, isEnabled = false)).status shouldBe PluginStatus.Disabled
-            val failed = pluginOf(PingRecord.copy(fault = PluginFault(FaultKind.Failed)))
+            mapper.toDomain(PingRecord).status shouldBe PluginStatus.Running
+            mapper.toDomain(PingRecord.copy(isRunning = false)).status shouldBe PluginStatus.Waiting
+            mapper.toDomain(PingRecord.copy(isRunning = false, isEnabled = false)).status shouldBe PluginStatus.Disabled
+            val failed = mapper.toDomain(PingRecord.copy(fault = PluginFault(FaultKind.Failed)))
             failed.status shouldBe PluginStatus.Failed
             failed.refusal shouldBe Refusal(RefusalReason.Failed)
         }
 
         test("shows the fingerprint of its publisher in groups that are easy to compare") {
-            pluginOf(PingRecord).publisher shouldBe Publisher(name = "ACME", fingerprint = "A1B2 C3D4")
+            mapper.toDomain(PingRecord).publisher shouldBe Publisher(name = "ACME", fingerprint = "A1B2 C3D4")
         }
 
         test("may come without a publisher") {
-            pluginOf(PingRecord.copy(publisher = null)).publisher shouldBe null
-            candidateOf(PingCandidate.copy(publisher = null)).publisher shouldBe null
+            mapper.toDomain(PingRecord.copy(publisher = null)).publisher shouldBe null
+            CandidateMapper().toDomain(PingCandidate.copy(publisher = null)).publisher shouldBe null
         }
     }
 
     context("a fault") {
         test("has a reason of its own and keeps the plugins it names") {
-            val reasons = FaultKind.entries.map { kind -> refusalOf(PluginFault(kind, plugins = listOf("a.b"))) }
-            reasons.map { refusal -> refusal.reason } shouldBe RefusalReason.entries
-            reasons.all { refusal -> refusal.plugins == listOf("a.b") } shouldBe true
+            val refusal = RefusalMapper()
+            val reasons = FaultKind.entries.map { kind -> refusal.toDomain(PluginFault(kind, plugins = listOf("a.b"))) }
+            reasons.map(Refusal::reason) shouldBe RefusalReason.entries
+            reasons.all { found -> found.plugins == listOf("a.b") } shouldBe true
         }
     }
 })
