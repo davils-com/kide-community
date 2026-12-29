@@ -22,15 +22,17 @@ import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.stack.EntryContext
 
 internal object LanguageRoute : Route {
     override fun toString(): String = "LanguageRoute"
 }
 
-internal fun languageDestination(create: () -> LanguageController): Destination<LanguageRoute, LanguageController> =
-    destination(id = "settings.language", path = "settings/language") {
-        decode { LanguageRoute }
-        title { _ -> EngineTexts.settings.language.title }
-        controller { _ -> create() }
-        content { controller -> LanguagePage(controller) }
-    }
+internal fun languageDestination(
+    create: (EntryContext<LanguageRoute>) -> LanguageController,
+): Destination<LanguageRoute, LanguageController> = destination(id = "settings.language", path = "settings/language") {
+    decode { LanguageRoute }
+    title { _ -> EngineTexts.settings.language.title }
+    controller { context -> create(context) }
+    content { controller -> LanguagePage(controller) }
+}

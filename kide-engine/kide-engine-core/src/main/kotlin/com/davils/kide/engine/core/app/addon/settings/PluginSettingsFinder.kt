@@ -20,6 +20,8 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
+import com.davils.kide.engine.core.data.service.draft.DraftService
+import com.davils.kide.engine.core.data.service.draft.PluginSettingsDraftService
 import com.davils.kide.engine.core.data.service.plugin.PluginSettingsService
 import com.davils.kide.sdk.core.settings.SettingsPage
 import com.davils.kiro.application.addon.config.Configs
@@ -29,6 +31,7 @@ internal class PluginSettingsFinder(
     private val pages: Extensions<SettingsPage<*>>,
     private val configs: () -> Configs,
     private val plugins: () -> PluginRepository,
+    private val draft: DraftService,
 ) {
     fun find(plugin: AddonId): PluginSettingsRepository<*>? {
         val found = pages.values.value.find { page -> page.value.plugin == plugin } ?: return null
@@ -45,6 +48,6 @@ internal class PluginSettingsFinder(
         val config = configs().find(page.definition) ?: return null
         val icons = plugins().icons()
         val service = PluginSettingsService(page = page, config = config, icon = icons[page.plugin.value])
-        return PluginSettingsRepository(service)
+        return PluginSettingsRepository(PluginSettingsDraftService(source = service, draft = draft))
     }
 }

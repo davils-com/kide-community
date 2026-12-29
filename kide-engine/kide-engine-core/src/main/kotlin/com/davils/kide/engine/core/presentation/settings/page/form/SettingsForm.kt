@@ -16,6 +16,8 @@
 
 package com.davils.kide.engine.core.presentation.settings.page.form
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,8 +25,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -48,6 +52,7 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 
 private val WIDEST: Dp = 560.dp
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SettingsForm(
     title: Message,
@@ -60,20 +65,27 @@ internal fun SettingsForm(
     val size = theme.typography.scale.xl2
     val legend = fieldStyle().legendStyle
     val heading = legend.copy(fontSize = size.fontSize, lineHeight = size.lineHeight)
-    ScrollArea(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.padding(theme.spacing(steps = 8f)).widthIn(max = WIDEST),
-            verticalArrangement = Arrangement.spacedBy(theme.spacing(steps = 6f)),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 3f)),
-                verticalAlignment = Alignment.CenterVertically,
+    val inset = LocalPageInset.current
+    val spec = ClearOfInset(with(LocalDensity.current) { inset.toPx() })
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec) {
+        ScrollArea(modifier = modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .padding(theme.spacing(steps = 8f))
+                    .padding(bottom = inset)
+                    .widthIn(max = WIDEST),
+                verticalArrangement = Arrangement.spacedBy(theme.spacing(steps = 6f)),
             ) {
-                image()
-                Text(text = title.text(), modifier = Modifier.semantics { heading() }, style = heading)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 3f)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    image()
+                    Text(text = title.text(), modifier = Modifier.semantics { heading() }, style = heading)
+                }
+                if (isFailed) FailureAlert()
+                FieldGroup(modifier = rememberArrival(title)) { content() }
             }
-            if (isFailed) FailureAlert()
-            FieldGroup(modifier = rememberArrival(title)) { content() }
         }
     }
 }

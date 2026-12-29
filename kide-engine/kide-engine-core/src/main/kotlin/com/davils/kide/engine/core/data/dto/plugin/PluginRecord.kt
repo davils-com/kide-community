@@ -29,4 +29,5 @@ internal data class PluginRecord(
     val isRunning: Boolean = false,
     val isRetained: Boolean = false,
     val fault: PluginFault? = null,
+    val refused: PluginFault? = null,
 ) : DataTransferObject

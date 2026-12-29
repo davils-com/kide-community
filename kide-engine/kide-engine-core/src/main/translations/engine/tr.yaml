@@ -27,6 +27,16 @@ step:
 settings:
   title: Ayarlar
   enforced: Yöneticiniz tarafından belirlendi
+  cancel: İptal
+  draft:
+    changed: Değişiklikler henüz uygulanmadı
+    apply: Uygula
+    reset: Geri al
+    question:
+      title: Değişikliklerden vazgeçilsin mi?
+      description: Değişiklikleriniz henüz uygulanmadı ve kaybolacak.
+      discard: Vazgeç
+      stay: Düzenlemeye devam et
   failure:
     title: Ayar kaydedilemedi
     description: Önceki değer geçerli kalır.
@@ -38,6 +48,12 @@ settings:
     plugins: Eklentiler
   appearance:
     title: Görünüm
+    scheme:
+      label: Açık veya koyu
+      hint: Sistem, işletim sisteminizin ayarını izler.
+      system: Sistem
+      light: Açık
+      dark: Koyu
     fontSize:
       label: Yazı boyutu
       hint: 'Punto olarak, {$smallest :integer} ile {$largest :integer} arasında.'
@@ -45,10 +61,12 @@ settings:
       label: Arayüz ölçeği
       hint: Metinler dahil her şeyi büyütür veya küçültür.
       percent: '{$percent :percent}'
-    preview:
-      label: Önizleme
-      sample: Kide içinde metinler böyle görünür.
     reset: Varsayılanları geri yükle
+    resetHint: Bu sayfadaki tüm ayarlar için geçerlidir.
+    question:
+      title: Emin misiniz?
+      description: Açık veya koyu seçimi, yazı tipi boyutu ve ölçek, uyguladığınızda varsayılan değerlere döner.
+      confirm: Sıfırla
   language:
     title: Dil
     label: Uygulamanın dili
@@ -86,7 +104,6 @@ settings:
     enable: '{$plugin :string} kullan'
     remove: '{$plugin :string} kaldır'
     restart: Bu eklentiyi tamamen serbest bırakmak için Kide’yi yeniden başlatın.
-    cancel: İptal
     safeMode: Kide güvenli modda başlatıldı. Bir sonraki normal başlatmaya kadar hiçbir eklenti çalışmaz.
     unsignedAllowed: Kide böyle başlatıldığı için imzasız eklentileri kabul ediyor. Onlara kimse kefil değildir.
     status:

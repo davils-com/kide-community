@@ -27,6 +27,16 @@ step:
 settings:
   title: Instellingen
   enforced: Ingesteld door uw beheerder
+  cancel: Annuleren
+  draft:
+    changed: Wijzigingen nog niet toegepast
+    apply: Toepassen
+    reset: Terugzetten
+    question:
+      title: Wijzigingen verwerpen?
+      description: Je wijzigingen zijn nog niet toegepast en gaan verloren.
+      discard: Verwerpen
+      stay: Verder bewerken
   failure:
     title: De instelling kon niet worden opgeslagen
     description: De vorige waarde blijft van kracht.
@@ -38,6 +48,12 @@ settings:
     plugins: Plug-ins
   appearance:
     title: Weergave
+    scheme:
+      label: Licht of donker
+      hint: Systeem volgt de instelling van je besturingssysteem.
+      system: Systeem
+      light: Licht
+      dark: Donker
     fontSize:
       label: Lettergrootte
       hint: 'In punten, van {$smallest :integer} tot {$largest :integer}.'
@@ -45,10 +61,12 @@ settings:
       label: Schaal van de interface
       hint: Vergroot of verkleint alles, ook de tekst.
       percent: '{$percent :percent}'
-    preview:
-      label: Voorbeeld
-      sample: Zo ziet tekst eruit in Kide.
     reset: Standaardwaarden herstellen
+    resetHint: Geldt voor alle instellingen op deze pagina.
+    question:
+      title: Weet je het zeker?
+      description: Licht of donker, de tekstgrootte en de schaal worden teruggezet naar de standaardwaarden zodra je dit toepast.
+      confirm: Terugzetten
   language:
     title: Taal
     label: Taal van de applicatie
@@ -86,7 +104,6 @@ settings:
     enable: '{$plugin :string} gebruiken'
     remove: '{$plugin :string} verwijderen'
     restart: Start Kide opnieuw om deze plug-in volledig vrij te geven.
-    cancel: Annuleren
     safeMode: Kide is in de veilige modus gestart. Tot de volgende normale start werkt er geen plug-in.
     unsignedAllowed: Kide accepteert plug-ins zonder handtekening omdat het zo is gestart. Niemand staat ervoor in.
     status:

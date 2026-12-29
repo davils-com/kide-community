@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.davils.kide.engine.core.domain.model.Heading
-import com.davils.kide.engine.core.presentation.settings.controller.search.SettingsSearchController
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
@@ -58,8 +57,9 @@ private val SearchSettings: ShortcutAction =
 private val SINGLE: NavigationOptions = NavigationOptions(launch = Launch.SingleTop)
 
 @Composable
-internal fun SettingsSidebar(menu: MenuTree, pages: PageRouter, controller: SettingsSearchController) {
-    val state by controller.state.collectAsState()
+internal fun SettingsSidebar(menu: MenuTree, pages: PageRouter, controller: SettingsWindowController) {
+    val window by controller.state.collectAsState()
+    val state = window.search
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
     val search = rememberSidebarSearchState<Heading>()

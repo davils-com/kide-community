@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.app
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -39,14 +40,16 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
 import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
 import com.davils.kide.engine.core.app.addon.settings.logControllerOf
 import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
-import com.davils.kide.engine.core.app.addon.settings.searchControllerOf
+import com.davils.kide.engine.core.app.addon.settings.windowControllerOf
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
@@ -55,17 +58,24 @@ import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.mock.LogMock
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.data.repository.DraftRepository
 import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
+import com.davils.kide.engine.core.data.service.draft.AppearanceDraftService
+import com.davils.kide.engine.core.data.service.draft.DraftService
+import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
+import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.fixture.EnglishHeadings
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.presentation.main.Home
 import com.davils.kide.engine.core.presentation.main.MainWindow
+import com.davils.kide.engine.core.presentation.settings.DiscardDialog
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW_SIZE
+import com.davils.kide.engine.core.presentation.settings.SettingsWindowController
 import com.davils.kide.engine.core.presentation.settings.appearanceDestination
-import com.davils.kide.engine.core.presentation.settings.controller.search.SettingsSearchController
+import com.davils.kide.engine.core.presentation.settings.guardDraft
 import com.davils.kide.engine.core.presentation.settings.languageDestination
 import com.davils.kide.engine.core.presentation.settings.logDestination
 import com.davils.kide.engine.core.presentation.settings.pluginsDestination
@@ -73,6 +83,7 @@ import com.davils.kide.engine.core.presentation.settings.rememberSettingsWindowS
 import com.davils.kide.engine.core.presentation.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.settings.settingsWindow
 import com.davils.kide.engine.core.texts.EngineLanguages
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHost
@@ -91,7 +102,14 @@ private const val INTERFACE: String = "Interface"
 private const val SEARCH: String = "Search settings"
 private const val SCALE: String = "Interface scale"
 private const val FONT: String = "Font size"
+private const val DARK: String = "Dark"
+private const val RESTORE: String = "Restore defaults"
+private const val APPLY: String = "Apply"
+private const val QUESTION: String = "Discard changes?"
+private const val REFUSED: String = "The setting could not be saved"
 private const val LANGUAGE: String = "Language of the application"
+
+private val SHORT: Dp = 420.dp
 
 private val field: SemanticsMatcher = hasSetTextAction() and hasContentDescription(SEARCH)
 
@@ -108,13 +126,27 @@ private val log = logDestination {
     logControllerOf(LogRepository(LogMock(LogRecord(level = LogLevel.Info, file = null))))
 }
 
-private fun searchController(): SettingsSearchController =
-    searchControllerOf(HeadingRepository(HeadingMock(EnglishHeadings)))
+private fun windowController(draft: DraftService = DraftService()): SettingsWindowController = windowControllerOf(
+    headings = HeadingRepository(HeadingMock(EnglishHeadings)),
+    draft = DraftRepository(draft),
+)
+
+private fun draftedAppearance(source: AppearanceMock, draft: DraftService) = appearanceDestination { context ->
+    val drafts = DraftRepository(draft)
+    context.guardDraft(watchDraft = WatchDraft(drafts), discardDraft = DiscardDraft(drafts))
+    appearanceControllerOf(AppearanceRepository(AppearanceDraftService(source = source, draft = draft)))
+}
 
 @OptIn(ExperimentalTestApi::class)
-private suspend fun showingSettings(modifier: Modifier = Modifier, test: ComposeUiTest.() -> Unit) {
+private suspend fun showingSettings(
+    modifier: Modifier = Modifier,
+    source: AppearanceMock = AppearanceMock(),
+    test: ComposeUiTest.() -> Unit,
+) {
     scoped { scope ->
-        val kind = settingsWindow(start = appearance, create = ::searchController)
+        val draft = DraftService()
+        val appearance = draftedAppearance(source = source, draft = draft)
+        val kind = settingsWindow(start = appearance) { windowController(draft) }
         val navigation = testNavigation(scope = scope, host = { install(Shortcuts) }) {
             windows(kind)
             destinations(appearance, language, log, plugins)
@@ -132,6 +164,9 @@ private suspend fun showingSettings(modifier: Modifier = Modifier, test: Compose
                             window = window,
                             shell = EngineShell,
                             modifier = modifier,
+                            leaveDialog = { request, confirmation ->
+                                DiscardDialog(request = request, confirmation = confirmation)
+                            },
                         )
                     }
                 }
@@ -157,7 +192,7 @@ class EngineShellTest : FunSpec({
     context("the shell of the engine") {
         test("leads through the pages of the settings in their window") {
             scoped { scope ->
-                val kind = settingsWindow(start = appearance, create = ::searchController)
+                val kind = settingsWindow(start = appearance) { windowController() }
                 val navigation = testNavigation(scope) {
                     windows(kind)
                     destinations(appearance, language, log, plugins)
@@ -182,7 +217,7 @@ class EngineShellTest : FunSpec({
 
         test("leaves the space to the page where the window is narrow or everything is large") {
             scoped { scope ->
-                val kind = settingsWindow(start = appearance, create = ::searchController)
+                val kind = settingsWindow(start = appearance) { windowController() }
                 val navigation = testNavigation(scope) {
                     windows(kind)
                     destinations(appearance, language, log, plugins)
@@ -259,6 +294,90 @@ class EngineShellTest : FunSpec({
                 nodesOf(field) shouldBe emptyList()
                 onNodeWithContentDescription(SEARCH).performClick()
                 waitUntil { nodesOf(field and isFocused()).size == 1 }
+            }
+        }
+
+        test("applies a change only when the user says so") {
+            val source = AppearanceMock()
+            showingSettings(source = source) {
+                countOf(APPLY) shouldBe 0
+                onNodeWithText(DARK).performClick()
+                waitUntil { countOf(APPLY) == 1 }
+                source.records.current().mode shouldBe ColorMode.System
+                onNodeWithText(APPLY).performClick()
+                waitUntil { countOf(APPLY) == 0 }
+                source.records.current().mode shouldBe ColorMode.Dark
+            }
+        }
+
+        test("sees no change when the old value is chosen again or the change is reset") {
+            val source = AppearanceMock()
+            showingSettings(source = source) {
+                onNodeWithText(DARK).performClick()
+                waitUntil { countOf(APPLY) == 1 }
+                onNodeWithText("System").performClick()
+                waitUntil { countOf(APPLY) == 0 }
+                onNodeWithText(DARK).performClick()
+                waitUntil { countOf(APPLY) == 1 }
+                onNodeWithText("Reset").performClick()
+                waitUntil { countOf(APPLY) == 0 }
+                source.records.current().mode shouldBe ColorMode.System
+            }
+        }
+
+        test("shows the bar above the page, which scrolls clear of it") {
+            showingSettings(Modifier.height(SHORT)) {
+                onNodeWithText(DARK).performClick()
+                waitUntil { countOf(APPLY) == 1 }
+                waitForIdle()
+                onNodeWithText(RESTORE).requestFocus()
+                waitForIdle()
+                val apply = onNodeWithText(APPLY).getUnclippedBoundsInRoot()
+                val restore = onNodeWithText(RESTORE).getUnclippedBoundsInRoot()
+                apply.bottom shouldBeLessThan SHORT
+                restore.bottom shouldBeLessThan apply.top
+            }
+        }
+
+        test("says that a change was refused and keeps it") {
+            showingSettings(source = AppearanceMock(isWritable = false)) {
+                onNodeWithText(DARK).performClick()
+                waitUntil { countOf(APPLY) == 1 }
+                onNodeWithText(APPLY).performClick()
+                waitUntil { countOf(REFUSED) == 1 }
+                countOf(APPLY) shouldBe 1
+            }
+        }
+
+        test("asks before a page with changes is left") {
+            val source = AppearanceMock()
+            showingSettings(source = source) {
+                onNodeWithText(DARK).performClick()
+                waitUntil { countOf(APPLY) == 1 }
+                onNode(hasText(LOG) and hasClickAction()).performClick()
+                waitUntil { countOf(QUESTION) == 1 }
+                onNodeWithText("Keep editing").performClick()
+                waitUntil { countOf(QUESTION) == 0 }
+                countOf(FONT) shouldBe 1
+                countOf(APPLY) shouldBe 1
+                onNode(hasText(LOG) and hasClickAction()).performClick()
+                waitUntil { countOf(QUESTION) == 1 }
+                onNodeWithText("Discard").performClick()
+                waitUntil { countOf(LEVEL) == 1 && countOf(APPLY) == 0 }
+                source.records.current().mode shouldBe ColorMode.System
+            }
+        }
+
+        test("stays on a page with changes while the user searches") {
+            showingSettings {
+                onNodeWithText(DARK).performClick()
+                waitUntil { countOf(APPLY) == 1 }
+                onNodeWithContentDescription(SEARCH).performTextInput("level")
+                waitUntil { countOf(LEVEL) == 1 }
+                waitForIdle()
+                countOf(QUESTION) shouldBe 0
+                onNode(isFocused()).performKeyInput { pressKey(Key.Enter) }
+                waitUntil { countOf(QUESTION) == 1 }
             }
         }
 

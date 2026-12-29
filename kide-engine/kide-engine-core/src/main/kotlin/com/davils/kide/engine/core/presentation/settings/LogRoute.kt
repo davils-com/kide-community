@@ -22,15 +22,16 @@ import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.stack.EntryContext
 
 internal object LogRoute : Route {
     override fun toString(): String = "LogRoute"
 }
 
-internal fun logDestination(create: () -> LogController): Destination<LogRoute, LogController> =
+internal fun logDestination(create: (EntryContext<LogRoute>) -> LogController): Destination<LogRoute, LogController> =
     destination(id = "settings.log", path = "settings/log") {
         decode { LogRoute }
         title { _ -> EngineTexts.settings.log.title }
-        controller { _ -> create() }
+        controller { context -> create(context) }
         content { controller -> LogPage(controller) }
     }

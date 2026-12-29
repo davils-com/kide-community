@@ -22,15 +22,17 @@ import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.stack.EntryContext
 
 internal object PluginsRoute : Route {
     override fun toString(): String = "PluginsRoute"
 }
 
-internal fun pluginsDestination(create: () -> PluginsController): Destination<PluginsRoute, PluginsController> =
-    destination(id = "settings.plugins", path = "settings/plugins") {
-        decode { PluginsRoute }
-        title { _ -> EngineTexts.settings.plugins.title }
-        controller { _ -> create() }
-        content { controller -> PluginsPage(controller) }
-    }
+internal fun pluginsDestination(
+    create: (EntryContext<PluginsRoute>) -> PluginsController,
+): Destination<PluginsRoute, PluginsController> = destination(id = "settings.plugins", path = "settings/plugins") {
+    decode { PluginsRoute }
+    title { _ -> EngineTexts.settings.plugins.title }
+    controller { context -> create(context) }
+    content { controller -> PluginsPage(controller) }
+}

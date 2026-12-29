@@ -27,6 +27,16 @@ step:
 settings:
   title: الإعدادات
   enforced: حدّده المسؤول
+  cancel: إلغاء
+  draft:
+    changed: تغييرات لم تُطبَّق بعد
+    apply: تطبيق
+    reset: تراجع
+    question:
+      title: هل تريد تجاهل التغييرات؟
+      description: لم تُطبَّق تغييراتك بعد وستفقدها.
+      discard: تجاهل
+      stay: متابعة التعديل
   failure:
     title: تعذّر حفظ الإعداد
     description: تبقى القيمة السابقة سارية.
@@ -38,6 +48,12 @@ settings:
     plugins: الإضافات
   appearance:
     title: المظهر
+    scheme:
+      label: فاتح أو داكن
+      hint: يتبع خيار النظام إعداد نظام التشغيل.
+      system: النظام
+      light: فاتح
+      dark: داكن
     fontSize:
       label: حجم الخط
       hint: 'بالنقاط، من {$smallest :integer} إلى {$largest :integer}.'
@@ -45,10 +61,12 @@ settings:
       label: مقياس الواجهة
       hint: يكبّر كل شيء أو يصغّره، بما في ذلك النصوص.
       percent: '{$percent :percent}'
-    preview:
-      label: معاينة
-      sample: هكذا تبدو النصوص في Kide.
     reset: استعادة القيم الافتراضية
+    resetHint: يسري على جميع الإعدادات في هذه الصفحة.
+    question:
+      title: هل أنت متأكد؟
+      description: سيعود اختيار الفاتح أو الداكن وحجم الخط والمقياس إلى القيم الافتراضية بمجرد تطبيق التغييرات.
+      confirm: إعادة التعيين
   language:
     title: اللغة
     label: لغة التطبيق
@@ -86,7 +104,6 @@ settings:
     enable: 'استخدام {$plugin :string}'
     remove: 'إزالة {$plugin :string}'
     restart: أعد تشغيل Kide لتحرير هذه الإضافة بالكامل.
-    cancel: إلغاء
     safeMode: بدأ Kide في الوضع الآمن. لن تعمل أي إضافة حتى التشغيل العادي التالي.
     unsignedAllowed: يقبل Kide الإضافات غير الموقعة لأنه شُغّل بهذه الطريقة. لا أحد يضمنها.
     status:

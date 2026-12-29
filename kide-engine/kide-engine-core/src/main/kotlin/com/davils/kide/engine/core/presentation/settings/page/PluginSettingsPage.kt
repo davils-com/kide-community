@@ -46,7 +46,7 @@ internal fun <T> PluginSettingsPage(controller: PluginSettingsController<T>) {
                 hint = field.hint,
                 isEnforced = field.name in page.enforced,
             ) {
-                Control(field = field, page = page, onChange = controller::change)
+                Control(field = field, page = page) { transform -> controller.change(field.name, transform) }
             }
         }
     }

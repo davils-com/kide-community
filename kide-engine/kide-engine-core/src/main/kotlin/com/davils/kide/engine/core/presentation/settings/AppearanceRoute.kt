@@ -22,17 +22,18 @@ import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.stack.EntryContext
 
 internal object AppearanceRoute : Route {
     override fun toString(): String = "AppearanceRoute"
 }
 
 internal fun appearanceDestination(
-    create: () -> AppearanceController,
+    create: (EntryContext<AppearanceRoute>) -> AppearanceController,
 ): Destination<AppearanceRoute, AppearanceController> =
     destination(id = "settings.appearance", path = "settings/appearance") {
         decode { AppearanceRoute }
         title { _ -> EngineTexts.settings.appearance.title }
-        controller { _ -> create() }
+        controller { context -> create(context) }
         content { controller -> AppearancePage(controller) }
     }

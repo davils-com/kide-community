@@ -27,6 +27,16 @@ step:
 settings:
   title: Ustawienia
   enforced: Ustawione przez administratora
+  cancel: Anuluj
+  draft:
+    changed: Zmiany nie zostały zastosowane
+    apply: Zastosuj
+    reset: Cofnij zmiany
+    question:
+      title: Odrzucić zmiany?
+      description: Zmiany nie zostały jeszcze zastosowane i zostaną utracone.
+      discard: Odrzuć
+      stay: Edytuj dalej
   failure:
     title: Nie udało się zapisać ustawienia
     description: Nadal obowiązuje poprzednia wartość.
@@ -38,6 +48,12 @@ settings:
     plugins: Wtyczki
   appearance:
     title: Wygląd
+    scheme:
+      label: Jasny lub ciemny
+      hint: System stosuje ustawienie systemu operacyjnego.
+      system: System
+      light: Jasny
+      dark: Ciemny
     fontSize:
       label: Rozmiar czcionki
       hint: 'W punktach, od {$smallest :integer} do {$largest :integer}.'
@@ -45,10 +61,12 @@ settings:
       label: Skala interfejsu
       hint: Powiększa lub zmniejsza wszystko, także teksty.
       percent: '{$percent :percent}'
-    preview:
-      label: Podgląd
-      sample: Tak wyglądają teksty w Kide.
     reset: Przywróć wartości domyślne
+    resetHint: Dotyczy wszystkich ustawień na tej stronie.
+    question:
+      title: Czy na pewno?
+      description: Tryb jasny lub ciemny, rozmiar czcionki i skala wrócą do wartości domyślnych po zastosowaniu zmian.
+      confirm: Przywróć
   language:
     title: Język
     label: Język aplikacji
@@ -86,7 +104,6 @@ settings:
     enable: 'Używaj {$plugin :string}'
     remove: 'Usuń {$plugin :string}'
     restart: Uruchom Kide ponownie, aby całkowicie zwolnić tę wtyczkę.
-    cancel: Anuluj
     safeMode: Kide uruchomiono w trybie awaryjnym. Do następnego zwykłego uruchomienia nie działa żadna wtyczka.
     unsignedAllowed: Kide przyjmuje wtyczki bez podpisu, ponieważ tak je uruchomiono. Nikt za nie nie ręczy.
     status:

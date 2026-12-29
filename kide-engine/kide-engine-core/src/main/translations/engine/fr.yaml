@@ -27,6 +27,16 @@ step:
 settings:
   title: Réglages
   enforced: Défini par votre administrateur
+  cancel: Annuler
+  draft:
+    changed: Modifications non appliquées
+    apply: Appliquer
+    reset: Annuler les modifications
+    question:
+      title: Abandonner les modifications ?
+      description: Vos modifications ne sont pas encore appliquées et seront perdues.
+      discard: Abandonner
+      stay: Continuer
   failure:
     title: Le réglage n’a pas pu être enregistré
     description: La valeur précédente reste en vigueur.
@@ -38,6 +48,12 @@ settings:
     plugins: Extensions
   appearance:
     title: Apparence
+    scheme:
+      label: Clair ou sombre
+      hint: Système suit le réglage de votre système d’exploitation.
+      system: Système
+      light: Clair
+      dark: Sombre
     fontSize:
       label: Taille de police
       hint: 'En points, de {$smallest :integer} à {$largest :integer}.'
@@ -45,10 +61,12 @@ settings:
       label: Échelle de l’interface
       hint: Agrandit ou réduit tout, y compris les textes.
       percent: '{$percent :percent}'
-    preview:
-      label: Aperçu
-      sample: Voici l’aspect des textes dans Kide.
     reset: Rétablir les valeurs par défaut
+    resetHint: S’applique à tous les réglages de cette page.
+    question:
+      title: Êtes-vous sûr ?
+      description: Le mode clair ou sombre, la taille de police et l’échelle reviennent à leurs valeurs par défaut dès que vous appliquez les modifications.
+      confirm: Réinitialiser
   language:
     title: Langue
     label: Langue de l’application
@@ -86,7 +104,6 @@ settings:
     enable: 'Utiliser {$plugin :string}'
     remove: 'Supprimer {$plugin :string}'
     restart: Redémarrez Kide pour libérer complètement cette extension.
-    cancel: Annuler
     safeMode: Kide a démarré en mode sans échec. Aucune extension ne fonctionne avant le prochain démarrage normal.
     unsignedAllowed: Kide accepte les extensions sans signature, car il a été démarré ainsi. Personne ne s’en porte garant.
     status:

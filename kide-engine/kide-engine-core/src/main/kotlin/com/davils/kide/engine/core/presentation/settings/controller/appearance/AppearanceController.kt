@@ -16,8 +16,10 @@
 
 package com.davils.kide.engine.core.presentation.settings.controller.appearance
 
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
+import com.davils.kide.engine.core.domain.usecase.appearance.ChooseColorScheme
 import com.davils.kide.engine.core.domain.usecase.appearance.ChooseFontSize
 import com.davils.kide.engine.core.domain.usecase.appearance.ChooseInterfaceScale
 import com.davils.kide.engine.core.domain.usecase.appearance.ResetDisplay
@@ -27,12 +29,17 @@ import com.davils.kiro.application.core.domain.invoke
 
 internal class AppearanceController(
     private val watchDisplay: WatchDisplay,
+    private val chooseColorScheme: ChooseColorScheme,
     private val chooseFontSize: ChooseFontSize,
     private val chooseInterfaceScale: ChooseInterfaceScale,
     private val resetDisplay: ResetDisplay,
 ) : StatefulController<AppearanceState>(initial = AppearanceState(watchDisplay().current())) {
     override suspend fun onStart() {
         observe(watchDisplay().changes) { state, display -> state.copy(display = display) }
+    }
+
+    fun recolor(scheme: ColorScheme) {
+        save { chooseColorScheme(scheme) }
     }
 
     fun resize(size: FontSize) {
@@ -43,7 +50,16 @@ internal class AppearanceController(
         save { chooseInterfaceScale(scale) }
     }
 
+    fun ask() {
+        update { state -> state.copy(isAsking = true) }
+    }
+
+    fun dismiss() {
+        update { state -> state.copy(isAsking = false) }
+    }
+
     fun restore() {
+        dismiss()
         save { resetDisplay() }
     }
 

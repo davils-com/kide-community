@@ -27,6 +27,16 @@ step:
 settings:
   title: Einstellungen
   enforced: Von der Administration vorgegeben
+  cancel: Abbrechen
+  draft:
+    changed: Änderungen noch nicht übernommen
+    apply: Übernehmen
+    reset: Zurücksetzen
+    question:
+      title: Änderungen verwerfen?
+      description: Deine Änderungen sind noch nicht übernommen und gehen sonst verloren.
+      discard: Verwerfen
+      stay: Weiter bearbeiten
   failure:
     title: Die Einstellung konnte nicht gespeichert werden
     description: Der bisherige Wert gilt weiter.
@@ -38,6 +48,12 @@ settings:
     plugins: Plugins
   appearance:
     title: Darstellung
+    scheme:
+      label: Hell oder dunkel
+      hint: System richtet sich nach deinem Betriebssystem.
+      system: System
+      light: Hell
+      dark: Dunkel
     fontSize:
       label: Schriftgröße
       hint: 'In Punkt, von {$smallest :integer} bis {$largest :integer}.'
@@ -45,10 +61,12 @@ settings:
       label: Skalierung der Oberfläche
       hint: Vergrößert oder verkleinert alles, auch die Schrift.
       percent: '{$percent :percent}'
-    preview:
-      label: Vorschau
-      sample: So sehen Texte in Kide aus.
     reset: Standard wiederherstellen
+    resetHint: Gilt für alle Einstellungen auf dieser Seite.
+    question:
+      title: Bist du sicher?
+      description: Hell oder dunkel, Schriftgröße und Skalierung werden auf den Standard gesetzt, sobald du es übernimmst.
+      confirm: Zurücksetzen
   language:
     title: Sprache
     label: Sprache der Anwendung
@@ -86,7 +104,6 @@ settings:
     enable: '{$plugin :string} verwenden'
     remove: '{$plugin :string} entfernen'
     restart: Starte Kide neu, um dieses Plugin vollständig freizugeben.
-    cancel: Abbrechen
     safeMode: Kide wurde im abgesicherten Modus gestartet. Bis zum nächsten normalen Start läuft kein Plugin.
     unsignedAllowed: Kide nimmt Plugins ohne Signatur an, weil es so gestartet wurde. Niemand bürgt für sie.
     status:

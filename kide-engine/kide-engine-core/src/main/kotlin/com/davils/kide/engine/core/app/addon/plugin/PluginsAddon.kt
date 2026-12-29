@@ -22,12 +22,12 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
-import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.service.plugin.PluginLog
 import com.davils.kide.engine.core.data.service.plugin.PluginRegister
 import com.davils.kide.engine.core.data.service.plugin.PluginService
 import com.davils.kide.engine.core.data.service.plugin.PluginStore
 import com.davils.kide.engine.core.data.service.plugin.pluginsConfiguration
+import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.infrastructure.archive.PublisherVerifier
 import com.davils.kide.engine.core.infrastructure.archive.loaderOf
 import com.davils.kiro.application.addon.config.Config
@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 
 private const val ID: String = "com.davils.kide.plugins"
 
-internal typealias PluginsAddon = Addon<UnconfiguredBuilder, Unconfigured, PluginRepository>
+internal typealias PluginsAddon = Addon<UnconfiguredBuilder, Unconfigured, PluginSource>
 
 internal fun pluginsAddon(host: Deferred<Host>, options: PluginOptions): PluginsAddon = createAddon(id = ID) {
     val configs = requires(Config)
@@ -61,6 +61,6 @@ internal fun pluginsAddon(host: Deferred<Host>, options: PluginOptions): Plugins
             val _ = running.state.first { state -> state == HostState.Running }
             service.start()
         }
-        PluginRepository(service)
+        service
     }
 }

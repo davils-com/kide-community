@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberWindowState
-import com.davils.kide.engine.core.presentation.settings.controller.search.SettingsSearchController
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowKind
@@ -36,8 +35,8 @@ internal val SETTINGS_WINDOW_SIZE: DpSize = DpSize(width = 900.dp, height = 640.
 
 internal fun settingsWindow(
     start: Destination<*, *>,
-    create: () -> SettingsSearchController,
-): WindowKind<SettingsSearchController> = windowKind(id = SETTINGS_WINDOW) {
+    create: () -> SettingsWindowController,
+): WindowKind<SettingsWindowController> = windowKind(id = SETTINGS_WINDOW) {
     instances = WindowInstances.Single
     origin = WindowOrigin.Parent
     memory = WindowMemory.Forget

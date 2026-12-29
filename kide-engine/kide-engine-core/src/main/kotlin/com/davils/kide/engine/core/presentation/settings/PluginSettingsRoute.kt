@@ -24,17 +24,18 @@ import com.davils.kide.sdk.core.settings.SettingsRoute
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.stack.EntryContext
 import com.davils.kiro.translation.core.message.Message
 
 internal fun pluginSettingsDestination(
     titleOf: (AddonId) -> Message?,
-    create: (AddonId) -> PluginSettingsController<*>,
+    create: (EntryContext<SettingsRoute>) -> PluginSettingsController<*>,
 ): Destination<SettingsRoute, PluginSettingsController<*>> =
     destination(id = "settings.plugin", path = "settings/plugins/{plugin}") {
         val plugin = parameter(name = "plugin", type = ParameterTypes.Text)
         encode { route -> this[plugin] = route.plugin.value }
         decode { SettingsRoute(AddonId(this[plugin])) }
         title { route -> titleOf(route.plugin) ?: EngineTexts.settings.plugins.title }
-        controller { context -> create(context.route.plugin) }
+        controller { context -> create(context) }
         content { controller -> PluginSettingsPage(controller) }
     }

@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.presentation.settings.controller.plugin
 
 import com.davils.kide.engine.core.domain.usecase.plugin.ChangePluginSettings
+import com.davils.kide.engine.core.domain.usecase.plugin.ChangePluginSettingsInput
 import com.davils.kide.engine.core.domain.usecase.plugin.WatchPluginSettings
 import com.davils.kiro.application.core.controller.StatefulController
 import com.davils.kiro.application.core.domain.invoke
@@ -26,19 +27,19 @@ internal class PluginSettingsController<T>(
     private val watchSettings: WatchPluginSettings<T>,
     private val changeSettings: ChangePluginSettings<T>,
 ) : StatefulController<PluginSettingsState<T>>(initial = PluginSettingsState(watchSettings().current())) {
-    private val changes: Channel<(T) -> T> = Channel(Channel.UNLIMITED)
+    private val changes: Channel<ChangePluginSettingsInput<T>> = Channel(Channel.UNLIMITED)
 
     override suspend fun onStart() {
         launch { save() }
         observe(watchSettings().changes) { state, page -> state.copy(page = page).takeIf { state.isSettled } ?: state }
     }
 
-    fun change(transform: (settings: T) -> T) {
+    fun change(field: String, transform: (settings: T) -> T) {
         update { state ->
             val page = state.page
             state.copy(page = page.copy(values = transform(page.values)), pending = state.pending + 1)
         }
-        val _ = changes.trySend(transform)
+        val _ = changes.trySend(ChangePluginSettingsInput(field = field, change = transform))
     }
 
     private suspend fun save() {

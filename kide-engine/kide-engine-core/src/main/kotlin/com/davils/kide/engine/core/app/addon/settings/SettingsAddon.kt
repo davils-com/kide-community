@@ -24,15 +24,25 @@ import com.davils.katalog.directories.StorageDirectories
 import com.davils.kheck.konfig.loggingConfiguration
 import com.davils.kide.engine.core.app.addon.plugin.PluginsAddon
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.data.repository.DraftRepository
 import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
+import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.service.AppearanceService
 import com.davils.kide.engine.core.data.service.HeadingService
 import com.davils.kide.engine.core.data.service.LanguageService
+import com.davils.kide.engine.core.data.service.draft.AppearanceDraftService
+import com.davils.kide.engine.core.data.service.draft.DraftService
+import com.davils.kide.engine.core.data.service.draft.LanguageDraftService
+import com.davils.kide.engine.core.data.service.draft.LogDraftService
+import com.davils.kide.engine.core.data.service.draft.PluginDraftService
 import com.davils.kide.engine.core.data.service.log.LogService
+import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
+import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.infrastructure.hostLocationOf
 import com.davils.kide.engine.core.presentation.settings.appearanceDestination
+import com.davils.kide.engine.core.presentation.settings.guardDraft
 import com.davils.kide.engine.core.presentation.settings.languageDestination
 import com.davils.kide.engine.core.presentation.settings.logDestination
 import com.davils.kide.engine.core.presentation.settings.pluginSettingsDestination
@@ -46,6 +56,7 @@ import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.WindowKinds
+import com.davils.kiro.application.addon.navigation.stack.EntryContext
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.shortcut.ShortcutHandlings
 import com.davils.kiro.application.addon.shortcut.Shortcuts
@@ -72,28 +83,49 @@ internal fun settingsAddon(directories: StorageDirectories, plugins: PluginsAddo
         val translator = requires(Translation)
         val router = requires(Navigation)
         val _ = requires(Shortcuts)
-        val appearance = appearanceDestination {
-            appearanceControllerOf(AppearanceRepository(AppearanceService(router.get().appearance)))
+        val draft = DraftService()
+        val drafts = DraftRepository(draft)
+        val guard = { context: EntryContext<*> ->
+            context.guardDraft(watchDraft = WatchDraft(drafts), discardDraft = DiscardDraft(drafts))
         }
-        val language = languageDestination {
-            languageControllerOf(LanguageRepository(LanguageService(translator.get())))
+        val appearance = appearanceDestination { context ->
+            guard(context)
+            val service = AppearanceService(router.get().appearance)
+            appearanceControllerOf(AppearanceRepository(AppearanceDraftService(source = service, draft = draft)))
         }
-        val log = logDestination {
+        val language = languageDestination { context ->
+            guard(context)
+            val service = LanguageService(translator.get())
+            languageControllerOf(LanguageRepository(LanguageDraftService(source = service, draft = draft)))
+        }
+        val log = logDestination { context ->
+            guard(context)
             val config = checkNotNull(configs.get().find(loggingConfiguration)) { "The logging has no configuration" }
-            logControllerOf(LogRepository(LogService(config = config, locate = directories::hostLocationOf)))
+            val service = LogService(config = config, locate = directories::hostLocationOf)
+            logControllerOf(LogRepository(LogDraftService(source = service, draft = draft)))
         }
-        val plugin = pluginsDestination { pluginsControllerOf(installed.get()) }
+        val plugin = pluginsDestination { context ->
+            guard(context)
+            pluginsControllerOf(PluginRepository(PluginDraftService(source = installed.get(), draft = draft)))
+        }
         val window = settingsWindow(start = appearance) {
-            val headings = headingsOf(pages = pages, plugins = installed.get().overview)
-            searchControllerOf(HeadingRepository(HeadingService(pages = headings, formats = translator.get().formats)))
+            val headings = headingsOf(pages = pages, plugins = PluginRepository(installed.get()).overview)
+            val service = HeadingService(pages = headings, formats = translator.get().formats)
+            windowControllerOf(headings = HeadingRepository(service), draft = drafts)
         }
         extend(Destinations, appearance)
         extend(Destinations, language)
         extend(Destinations, log)
         extend(Destinations, plugin)
-        val finder = PluginSettingsFinder(pages = pages, configs = configs::get, plugins = installed::get)
-        val settings = pluginSettingsDestination(titleOf = finder::titleOf) { id ->
-            val found = checkNotNull(finder.find(id)) { "The plugin has no settings" }
+        val finder = PluginSettingsFinder(
+            pages = pages,
+            configs = configs::get,
+            plugins = { PluginRepository(installed.get()) },
+            draft = draft,
+        )
+        val settings = pluginSettingsDestination(titleOf = finder::titleOf) { context ->
+            guard(context)
+            val found = checkNotNull(finder.find(context.route.plugin)) { "The plugin has no settings" }
             pluginSettingsControllerOf(found)
         }
         extend(Destinations, settings)

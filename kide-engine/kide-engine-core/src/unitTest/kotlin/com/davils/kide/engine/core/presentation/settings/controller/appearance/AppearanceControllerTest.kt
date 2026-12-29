@@ -20,6 +20,7 @@ import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import com.davils.kide.engine.core.domain.usecase.appearance.ResetDisplay
@@ -34,19 +35,24 @@ private fun controllerOf(source: AppearanceMock): AppearanceController =
 
 class AppearanceControllerTest : FunSpec({
     context("the controller of the look") {
-        test("changes the size and the scale and takes both back") {
+        test("changes the colors, the size and the scale and takes all back") {
             val controller = controllerOf(AppearanceMock())
             started(controller) {
+                controller.recolor(ColorScheme.Dark)
                 controller.resize(FontSize(points = 20))
                 controller.rescale(InterfaceScale(percent = 150))
                 val _ = controller.state.first { state ->
                     val display = state.display
-                    display.fontSize.value.points == 20 && display.interfaceScale.value.percent == 150
+                    display.scheme.value == ColorScheme.Dark &&
+                        display.fontSize.value.points == 20 &&
+                        display.interfaceScale.value.percent == 150
                 }
                 controller.restore()
                 val _ = controller.state.first { state ->
                     val display = state.display
-                    display.fontSize.value == FontSize.Default && display.interfaceScale.value == InterfaceScale.Default
+                    display.scheme.value == ColorScheme.System &&
+                        display.fontSize.value == FontSize.Default &&
+                        display.interfaceScale.value == InterfaceScale.Default
                 }
             }
         }

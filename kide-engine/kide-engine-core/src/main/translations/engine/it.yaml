@@ -27,6 +27,16 @@ step:
 settings:
   title: Impostazioni
   enforced: Impostato dall’amministratore
+  cancel: Annulla
+  draft:
+    changed: Modifiche non applicate
+    apply: Applica
+    reset: Annulla modifiche
+    question:
+      title: Scartare le modifiche?
+      description: Le modifiche non sono ancora state applicate e andranno perse.
+      discard: Scarta
+      stay: Continua a modificare
   failure:
     title: Impossibile salvare l’impostazione
     description: Resta valido il valore precedente.
@@ -38,6 +48,12 @@ settings:
     plugins: Plugin
   appearance:
     title: Aspetto
+    scheme:
+      label: Chiaro o scuro
+      hint: Sistema segue l’impostazione del sistema operativo.
+      system: Sistema
+      light: Chiaro
+      dark: Scuro
     fontSize:
       label: Dimensione del carattere
       hint: 'In punti, da {$smallest :integer} a {$largest :integer}.'
@@ -45,10 +61,12 @@ settings:
       label: Scala dell’interfaccia
       hint: Ingrandisce o riduce tutto, testi compresi.
       percent: '{$percent :percent}'
-    preview:
-      label: Anteprima
-      sample: Ecco come appaiono i testi in Kide.
     reset: Ripristina valori predefiniti
+    resetHint: Vale per tutte le impostazioni di questa pagina.
+    question:
+      title: Vuoi continuare?
+      description: Il tema chiaro o scuro, la dimensione del testo e la scala tornano ai valori predefiniti quando applichi le modifiche.
+      confirm: Ripristina
   language:
     title: Lingua
     label: Lingua dell’applicazione
@@ -86,7 +104,6 @@ settings:
     enable: 'Usa {$plugin :string}'
     remove: 'Rimuovi {$plugin :string}'
     restart: Riavvia Kide per liberare completamente questo plugin.
-    cancel: Annulla
     safeMode: Kide è stato avviato in modalità provvisoria. Nessun plugin è attivo fino al prossimo avvio normale.
     unsignedAllowed: Kide accetta plugin senza firma perché è stato avviato così. Nessuno ne garantisce la provenienza.
     status:

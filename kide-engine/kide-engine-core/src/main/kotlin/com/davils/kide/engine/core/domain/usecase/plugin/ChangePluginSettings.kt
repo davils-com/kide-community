@@ -20,6 +20,7 @@ import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsReposito
 import com.davils.kiro.application.core.domain.UseCase
 
 internal class ChangePluginSettings<T>(private val repository: PluginSettingsRepository<T>) :
-    UseCase<(T) -> T, Boolean> {
-    override suspend fun invoke(input: (T) -> T): Boolean = repository.change(input)
+    UseCase<ChangePluginSettingsInput<T>, Boolean> {
+    override suspend fun invoke(input: ChangePluginSettingsInput<T>): Boolean =
+        repository.change(field = input.field, transform = input.change)
 }

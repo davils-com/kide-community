@@ -17,16 +17,21 @@
 package com.davils.kide.engine.core.app.addon.settings
 
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
+import com.davils.kide.engine.core.data.repository.DraftRepository
 import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
 import com.davils.kide.engine.core.domain.usecase.WatchHeadings
+import com.davils.kide.engine.core.domain.usecase.appearance.ChooseColorScheme
 import com.davils.kide.engine.core.domain.usecase.appearance.ChooseFontSize
 import com.davils.kide.engine.core.domain.usecase.appearance.ChooseInterfaceScale
 import com.davils.kide.engine.core.domain.usecase.appearance.ResetDisplay
 import com.davils.kide.engine.core.domain.usecase.appearance.WatchDisplay
+import com.davils.kide.engine.core.domain.usecase.draft.ApplyDraft
+import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
+import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.domain.usecase.language.ChooseLanguage
 import com.davils.kide.engine.core.domain.usecase.language.WatchSpeech
 import com.davils.kide.engine.core.domain.usecase.log.ChooseVerbosity
@@ -40,18 +45,24 @@ import com.davils.kide.engine.core.domain.usecase.plugin.InstallPlugin
 import com.davils.kide.engine.core.domain.usecase.plugin.UninstallPlugin
 import com.davils.kide.engine.core.domain.usecase.plugin.WatchPluginSettings
 import com.davils.kide.engine.core.domain.usecase.plugin.WatchPlugins
+import com.davils.kide.engine.core.presentation.settings.SettingsWindowController
 import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
 import com.davils.kide.engine.core.presentation.settings.controller.language.LanguageController
 import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginSettingsController
 import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginsController
-import com.davils.kide.engine.core.presentation.settings.controller.search.SettingsSearchController
 
-internal fun searchControllerOf(repository: HeadingRepository): SettingsSearchController =
-    SettingsSearchController(WatchHeadings(repository))
+internal fun windowControllerOf(headings: HeadingRepository, draft: DraftRepository): SettingsWindowController =
+    SettingsWindowController(
+        watchHeadings = WatchHeadings(headings),
+        watchDraft = WatchDraft(draft),
+        applyDraft = ApplyDraft(draft),
+        discardDraft = DiscardDraft(draft),
+    )
 
 internal fun appearanceControllerOf(repository: AppearanceRepository): AppearanceController = AppearanceController(
     watchDisplay = WatchDisplay(repository),
+    chooseColorScheme = ChooseColorScheme(repository),
     chooseFontSize = ChooseFontSize(repository),
     chooseInterfaceScale = ChooseInterfaceScale(repository),
     resetDisplay = ResetDisplay(repository),

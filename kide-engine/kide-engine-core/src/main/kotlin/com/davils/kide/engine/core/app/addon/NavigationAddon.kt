@@ -26,6 +26,7 @@ import com.davils.kide.engine.core.presentation.main.MainWindow
 import com.davils.kide.engine.core.presentation.main.SettingsButton
 import com.davils.kide.engine.core.presentation.main.mainWindowOptions
 import com.davils.kide.engine.core.presentation.main.rememberMainWindowState
+import com.davils.kide.engine.core.presentation.settings.DiscardDialog
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.settings.rememberSettingsWindowState
 import com.davils.kiro.application.addon.navigation.Navigation
@@ -41,6 +42,7 @@ internal fun HostBuilder.navigation(settings: SettingsAddon) {
         destinations(Home)
         ui {
             shell(EngineShell)
+            leaveDialog { request, confirmation -> DiscardDialog(request = request, confirmation = confirmation) }
             desktop {
                 name = Product.NAME
                 options { _ -> mainWindowOptions() }

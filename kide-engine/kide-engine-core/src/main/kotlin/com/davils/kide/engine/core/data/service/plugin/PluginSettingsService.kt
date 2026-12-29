@@ -36,7 +36,7 @@ internal class PluginSettingsService<T>(
     Service {
     override val records: LiveValue<PluginSettingsRecord<T>> = config.value.asLiveValue().map(::recordOf)
 
-    override suspend fun write(change: (T) -> T): Boolean {
+    override suspend fun write(field: String, change: (T) -> T): Boolean {
         val result = config.update(transform = change)
         return result.isSaved
     }

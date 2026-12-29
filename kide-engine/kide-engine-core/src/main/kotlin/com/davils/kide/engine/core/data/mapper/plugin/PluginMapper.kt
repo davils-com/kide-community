@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.mapper.plugin
 
+import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
 import com.davils.kide.engine.core.domain.model.plugin.PluginStatus
@@ -25,7 +26,10 @@ internal class PluginMapper(
     private val publisher: PublisherMapper = PublisherMapper(),
     private val refusal: RefusalMapper = RefusalMapper(),
 ) : ToDomainMapper<PluginRecord, InstalledPlugin> {
-    override fun toDomain(dto: PluginRecord): InstalledPlugin = InstalledPlugin(
+    override fun toDomain(dto: PluginRecord): InstalledPlugin =
+        installedOf(dto = dto, refused = dto.fault ?: dto.refused)
+
+    private fun installedOf(dto: PluginRecord, refused: PluginFault?): InstalledPlugin = InstalledPlugin(
         id = dto.id,
         name = dto.name,
         version = dto.version,
@@ -34,7 +38,7 @@ internal class PluginMapper(
         icon = dto.icon,
         isEnabled = dto.isEnabled,
         isRestartNeeded = dto.isRetained,
-        refusal = dto.fault?.let(refusal::toDomain),
+        refusal = refused?.let(refusal::toDomain),
     )
 
     private fun statusOf(record: PluginRecord): PluginStatus {

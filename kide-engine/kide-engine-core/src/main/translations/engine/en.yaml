@@ -35,6 +35,24 @@ settings:
   title: Settings
   # Shown below a setting the user cannot change because an administrator set it.
   enforced: Set by your administrator
+  # The button that closes a dialog without doing anything.
+  cancel: Cancel
+  draft:
+    # In the bar at the bottom of the window while the user changed something that is not in force yet.
+    changed: Changes not applied yet
+    # The button that puts the changes into force.
+    apply: Apply
+    # The button that takes the changes back.
+    reset: Reset
+    question:
+      # The title of the question when the user leaves a page or a window with such changes.
+      title: Discard changes?
+      # What the user sees below that title.
+      description: Your changes are not applied yet and will be lost.
+      # The button that gives the changes up.
+      discard: Discard
+      # The button that stays with the changes.
+      stay: Keep editing
   failure:
     # The title of the message shown when a changed setting could not be saved.
     title: The setting could not be saved
@@ -53,6 +71,17 @@ settings:
   appearance:
     # The page with the settings of the look.
     title: Appearance
+    scheme:
+      # The label of the choice between light and dark colors.
+      label: Light or dark
+      # Below that choice; System is the name of its first option.
+      hint: System follows the setting of your operating system.
+      # The option that follows the operating system.
+      system: System
+      # The option with light colors.
+      light: Light
+      # The option with dark colors.
+      dark: Dark
     fontSize:
       # The label of the field for the size of texts.
       label: Font size
@@ -65,13 +94,17 @@ settings:
       hint: Enlarges or reduces everything, the texts among it.
       # One choice, such as 125 %.
       percent: '{$percent :percent}'
-    preview:
-      # The label of a text that shows how texts look now.
-      label: Preview
-      # That text.
-      sample: This is how texts look in Kide.
     # The button that takes the look back to its defaults.
     reset: Restore defaults
+    # Below that button.
+    resetHint: Applies to every setting on this page.
+    question:
+      # The title of the question before the look goes back to its defaults.
+      title: Are you sure?
+      # What the user sees below that title: the settings that change.
+      description: Light or dark, the font size and the scale go back to their defaults once you apply it.
+      # The button that takes the look back.
+      confirm: Reset
   language:
     # The page with the language.
     title: Language
@@ -140,8 +173,6 @@ settings:
     remove: 'Remove {$plugin :string}'
     # Shown when an unloaded plugin still holds memory.
     restart: Restart Kide to release this plugin completely.
-    # The button that closes a dialog without doing anything.
-    cancel: Cancel
     # Shown when Kide was started without its plugins.
     safeMode: Kide was started in safe mode. No plugin runs until the next normal start.
     # Shown when Kide was started so that it takes plugins without a signature.

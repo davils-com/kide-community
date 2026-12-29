@@ -24,9 +24,9 @@ internal val SettingsHeadings: Map<Route, List<Message>> = EngineTexts.settings.
     mapOf(
         AppearanceRoute to listOf(
             appearance.title,
+            appearance.scheme.label,
             appearance.fontSize.label,
             appearance.interfaceScale.label,
-            appearance.preview.label,
             appearance.reset,
         ),
         LanguageRoute to listOf(language.title, language.label),

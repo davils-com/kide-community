@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.davils.kide.engine.core.domain.model.Setting
+import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
@@ -28,12 +29,29 @@ import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
 import com.davils.kide.engine.core.presentation.settings.page.form.WholeNumberInput
 import com.davils.kide.engine.core.presentation.settings.page.search.Findable
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.translation.core.number.Decimal
+import com.davils.kiro.ui.components.IconPlacement
+import com.davils.kiro.ui.components.alertdialog.AlertDialog
+import com.davils.kiro.ui.components.alertdialog.AlertDialogAction
+import com.davils.kiro.ui.components.alertdialog.AlertDialogCancel
+import com.davils.kiro.ui.components.alertdialog.AlertDialogDescription
+import com.davils.kiro.ui.components.alertdialog.AlertDialogFooter
+import com.davils.kiro.ui.components.alertdialog.AlertDialogHeader
+import com.davils.kiro.ui.components.alertdialog.AlertDialogTitle
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.field.Field
+import com.davils.kiro.ui.components.field.FieldDescription
+import com.davils.kiro.ui.components.segmentgroup.SegmentGroup
 import com.davils.kiro.ui.components.select.Select
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.translation.text
+import com.davils.kiro.ui.icons.IconGraphic
+import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kiro.ui.icons.lucide.Monitor
+import com.davils.kiro.ui.icons.lucide.Moon
+import com.davils.kiro.ui.icons.lucide.Sun
 
 private const val PERCENT: Double = 100.0
 
@@ -43,12 +61,65 @@ internal fun AppearancePage(controller: AppearanceController) {
     val texts = EngineTexts.settings.appearance
     val display = state.display
     SettingsForm(title = texts.title, isFailed = state.isFailed) {
+        ColorSchemeField(scheme = display.scheme, onChange = controller::recolor)
         FontSizeField(size = display.fontSize, onChange = controller::resize)
         InterfaceScaleField(scale = display.interfaceScale, onChange = controller::rescale)
-        SettingsField(label = texts.preview.label) { Text(texts.preview.sample.text()) }
         Findable(texts.reset) {
-            Button(onClick = controller::restore, variant = ButtonVariant.Outline) { Text(texts.reset.text()) }
+            Field {
+                Button(onClick = controller::ask, variant = ButtonVariant.Destructive) { Text(texts.reset.text()) }
+                FieldDescription(texts.resetHint.text())
+            }
         }
+    }
+    ResetDialog(isOpen = state.isAsking, controller = controller)
+}
+
+@Composable
+private fun ResetDialog(isOpen: Boolean, controller: AppearanceController) {
+    val texts = EngineTexts.settings.appearance.question
+    val cancel = EngineTexts.settings.cancel
+    AlertDialog(open = isOpen, onOpenChange = { controller.dismiss() }) {
+        AlertDialogHeader {
+            AlertDialogTitle(texts.title.text())
+            AlertDialogDescription(texts.description.text())
+        }
+        AlertDialogFooter {
+            AlertDialogCancel(onClick = controller::dismiss) { Text(cancel.text()) }
+            AlertDialogAction(onClick = controller::restore, variant = ButtonVariant.Destructive) {
+                Text(texts.confirm.text())
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorSchemeField(scheme: Setting<ColorScheme>, onChange: (ColorScheme) -> Unit) {
+    val texts = EngineTexts.settings.appearance.scheme
+    val options = ColorScheme.entries.map { entry -> Triple(entry, iconOf(entry), nameOf(entry)) }
+    SettingsField(label = texts.label, hint = texts.hint, isEnforced = scheme.isEnforced) {
+        SegmentGroup(selected = scheme.value, onSelectedChange = onChange, enabled = !scheme.isEnforced) {
+            options.forEach { [option, icon, name] ->
+                segment(value = option) {
+                    Icon(icon = icon, placement = IconPlacement.Leading)
+                    Text(name.text())
+                }
+            }
+        }
+    }
+}
+
+private fun iconOf(scheme: ColorScheme): IconGraphic = when (scheme) {
+    ColorScheme.System -> Lucide.Monitor
+    ColorScheme.Light -> Lucide.Sun
+    ColorScheme.Dark -> Lucide.Moon
+}
+
+private fun nameOf(scheme: ColorScheme): Message {
+    val texts = EngineTexts.settings.appearance.scheme
+    return when (scheme) {
+        ColorScheme.System -> texts.system
+        ColorScheme.Light -> texts.light
+        ColorScheme.Dark -> texts.dark
     }
 }
 

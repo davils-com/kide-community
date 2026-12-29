@@ -17,24 +17,29 @@
 package com.davils.kide.engine.core.presentation.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.davils.kide.engine.core.presentation.settings.controller.search.SettingsSearchController
 import com.davils.kide.engine.core.presentation.settings.controller.search.betterThan
 import com.davils.kide.engine.core.presentation.settings.controller.search.shownOn
 import com.davils.kide.engine.core.presentation.settings.controller.search.targetOn
+import com.davils.kide.engine.core.presentation.settings.page.form.LocalPageInset
 import com.davils.kide.engine.core.presentation.settings.page.search.LocalSearchedPage
 import com.davils.kide.engine.core.presentation.settings.page.search.SearchedPage
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -73,7 +78,7 @@ internal object SettingsShell : Shell {
 @Composable
 private fun ShellScope.Pages(isWide: Boolean) {
     val tree = menu(Menus.Settings)
-    val controller = window.controllerOf(window.kind) as? SettingsSearchController
+    val controller = window.controllerOf(window.kind) as? SettingsWindowController
     if (tree == null || controller == null) return Outlet(modifier = Modifier.focusRegion())
     val state = remember { SidebarState(isInitiallyOpen = isWide) }
     LaunchedEffect(isWide) { state.show(isWide) }
@@ -84,11 +89,12 @@ private fun ShellScope.Pages(isWide: Boolean) {
 }
 
 @Composable
-private fun ShellScope.SearchedPages(menu: MenuTree, controller: SettingsSearchController) {
-    val search by controller.state.collectAsState()
+private fun ShellScope.SearchedPages(menu: MenuTree, controller: SettingsWindowController) {
+    val state by controller.state.collectAsState()
+    val search = state.search
     val stack by pages.stack.collectAsState()
     val route = stack.page?.route
-    val better = search.betterThan(route)
+    val better = search.betterThan(route).takeUnless { state.draft.isChanged }
     val spacing = Theme.current.spacing
     val side = spacing(steps = 8f)
     val searched = SearchedPage(
@@ -104,10 +110,28 @@ private fun ShellScope.SearchedPages(menu: MenuTree, controller: SettingsSearchC
             root = EngineTexts.settings.title.text(),
         )
         CompositionLocalProvider(LocalSearchedPage provides searched) {
-            Outlet(
-                modifier = Modifier.fillMaxWidth().weight(1f).focusRegion(),
-                isFocusMoved = !search.isSearching,
-            )
+            DraftedPages(state = state, controller = controller)
         }
+    }
+}
+
+@Composable
+private fun ShellScope.DraftedPages(state: SettingsWindowState, controller: SettingsWindowController) {
+    val density = LocalDensity.current
+    var covered by remember { mutableIntStateOf(0) }
+    val inset = with(density) { covered.toDp() }.takeIf { state.draft.isChanged } ?: 0.dp
+    Box(modifier = Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalPageInset provides inset) {
+            Outlet(modifier = Modifier.fillMaxSize().focusRegion(), isFocusMoved = !state.search.isSearching)
+        }
+        DraftBar(
+            state = state,
+            onApply = controller::apply,
+            onReset = controller::discard,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .onSizeChanged { size -> covered = size.height }
+                .padding(Theme.current.spacing(steps = 4f)),
+        )
     }
 }

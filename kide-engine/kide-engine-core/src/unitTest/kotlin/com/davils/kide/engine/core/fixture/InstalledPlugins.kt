@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.fixture
 
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
+import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
 import com.davils.kiro.application.core.Application
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -28,7 +29,8 @@ private val PLUGINS: AddonId = AddonId("com.davils.kide.plugins")
 internal val Application.plugins: PluginRepository
     get() {
         val addons = host.addons
-        return addons.find(PLUGINS, PluginRepository::class).shouldNotBeNull()
+        val source = addons.find(PLUGINS, PluginSource::class).shouldNotBeNull()
+        return PluginRepository(source)
     }
 
 internal val PluginRepository.installed: List<InstalledPlugin>

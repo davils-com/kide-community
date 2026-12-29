@@ -31,7 +31,7 @@ internal class PluginSettingsMock<T>(record: PluginSettingsRecord<T>, private va
 
     override val records: LiveValue<PluginSettingsRecord<T>> = kept.asLiveValue()
 
-    override suspend fun write(change: (T) -> T): Boolean {
+    override suspend fun write(field: String, change: (T) -> T): Boolean {
         if (isWritable) kept.update { record -> record.copy(values = change(record.values)) }
         return isWritable
     }

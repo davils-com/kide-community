@@ -47,7 +47,7 @@ internal fun InstallDialog(offer: PluginOffer?, controller: PluginsController) {
         offer?.let { found -> Candidate(found.candidate) }
         AlertDialogFooter {
             val texts = EngineTexts.settings.plugins.offer
-            val cancel = EngineTexts.settings.plugins.cancel
+            val cancel = EngineTexts.settings.cancel
             val isTrusted = offer == null || offer.candidate.isTrusted
             val label = texts.install.takeIf { isTrusted } ?: texts.trust
             AlertDialogCancel(onClick = controller::dismiss) { Text(cancel.text()) }

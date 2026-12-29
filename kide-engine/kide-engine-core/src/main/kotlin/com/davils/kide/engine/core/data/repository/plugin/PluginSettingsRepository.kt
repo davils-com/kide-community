@@ -29,5 +29,5 @@ internal class PluginSettingsRepository<T>(
 ) : Repository<PluginSettingsSource<T>>(source) {
     val settings: LiveValue<PluginSettings<T>> = source.records.map(mapper::toDomain)
 
-    suspend fun change(transform: (T) -> T): Boolean = source.write(transform)
+    suspend fun change(field: String, transform: (T) -> T): Boolean = source.write(field = field, change = transform)
 }

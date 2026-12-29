@@ -19,4 +19,8 @@ package com.davils.kide.engine.core.presentation.settings.controller.appearance
 import com.davils.kide.engine.core.domain.model.appearance.Display
 import com.davils.kiro.application.core.controller.ControllerState
 
-internal data class AppearanceState(val display: Display, val isFailed: Boolean = false) : ControllerState
+internal data class AppearanceState(
+    val display: Display,
+    val isFailed: Boolean = false,
+    val isAsking: Boolean = false,
+) : ControllerState

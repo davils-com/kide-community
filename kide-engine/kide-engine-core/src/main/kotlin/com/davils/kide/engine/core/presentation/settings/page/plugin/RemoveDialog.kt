@@ -42,7 +42,7 @@ internal fun RemoveDialog(plugin: InstalledPlugin?, controller: PluginsControlle
             }
         }
         AlertDialogFooter {
-            AlertDialogCancel(onClick = controller::dismiss) { Text(texts.cancel.text()) }
+            AlertDialogCancel(onClick = controller::dismiss) { Text(EngineTexts.settings.cancel.text()) }
             AlertDialogAction(
                 onClick = { controller.uninstall(isErasing = true) },
                 variant = ButtonVariant.Destructive,

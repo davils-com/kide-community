@@ -37,8 +37,9 @@ import com.davils.kide.engine.core.fixture.plugins
 import com.davils.kide.engine.core.fixture.running
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.link.LinkResult
+import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.core.Application
@@ -72,6 +73,13 @@ private val Application.router: Router
 
 private suspend fun Application.installed(archives: PluginArchives) {
     plugins.install(archive = archives.signed(), isTrusting = true) shouldBe null
+}
+
+private suspend fun Application.settingsWindow(): WindowHandle {
+    val addons = host.addons
+    val kind = addons.find(SETTINGS, WindowKind::class).shouldNotBeNull()
+    val opened = router.windows.open(kind)
+    return opened.shouldBeInstanceOf<WindowOpenResult.Opened>().window
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -121,9 +129,11 @@ class PluginsAddonTest : FunSpec({
             val shared = tempdir().enforcing(name = SETTINGS_FILE, text = "lines: 7\n")
             running(root = root, shared = shared) { application ->
                 application.installed(archives)
+                val window = application.settingsWindow()
                 val links = application.router.links
-                val opened = links.open("/settings/plugins/com.davils.note")
-                val window = opened.shouldBeInstanceOf<LinkResult.Navigated>().window
+                val target = LinkTarget.Window(window.id)
+                val opened = links.open(text = "/settings/plugins/com.davils.note", target = target)
+                opened.isSuccess shouldBe true
                 runComposeUiTest {
                     setContent {
                         ApplicationThemeProvider(theme = Theme.dark()) {
@@ -137,6 +147,9 @@ class PluginsAddonTest : FunSpec({
                     onNodeWithText("Small").performClick()
                     onNodeWithText("Large").performClick()
                     val file = root.configFile(SETTINGS_FILE)
+                    waitUntil { onAllNodes(hasText("Apply")).fetchSemanticsNodes().size == 1 }
+                    file.isFile shouldBe false
+                    onNodeWithText("Apply").performClick()
                     waitUntil {
                         val written = file.takeIf(File::isFile)?.readText()
                         val text = written.orEmpty()
@@ -150,10 +163,7 @@ class PluginsAddonTest : FunSpec({
             val archives = PluginArchives.create()
             running(tempdir()) { application ->
                 application.installed(archives)
-                val addons = application.host.addons
-                val kind = addons.find(SETTINGS, WindowKind::class).shouldNotBeNull()
-                val opened = application.router.windows.open(kind)
-                val window = opened.shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val window = application.settingsWindow()
                 runComposeUiTest {
                     setContent {
                         ApplicationThemeProvider(theme = Theme.dark()) {

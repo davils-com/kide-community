@@ -23,5 +23,5 @@ import com.davils.kiro.application.core.domain.LiveValue
 internal interface PluginSettingsSource<T> : DataSource {
     val records: LiveValue<PluginSettingsRecord<T>>
 
-    suspend fun write(change: (T) -> T): Boolean
+    suspend fun write(field: String, change: (T) -> T): Boolean
 }

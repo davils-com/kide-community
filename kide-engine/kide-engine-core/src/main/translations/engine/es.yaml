@@ -27,6 +27,16 @@ step:
 settings:
   title: Ajustes
   enforced: Definido por su administrador
+  cancel: Cancelar
+  draft:
+    changed: Cambios sin aplicar
+    apply: Aplicar
+    reset: Deshacer
+    question:
+      title: ¿Descartar los cambios?
+      description: Los cambios aún no se han aplicado y se perderán.
+      discard: Descartar
+      stay: Seguir editando
   failure:
     title: No se pudo guardar el ajuste
     description: El valor anterior sigue vigente.
@@ -38,6 +48,12 @@ settings:
     plugins: Complementos
   appearance:
     title: Apariencia
+    scheme:
+      label: Claro u oscuro
+      hint: Sistema sigue la configuración de tu sistema operativo.
+      system: Sistema
+      light: Claro
+      dark: Oscuro
     fontSize:
       label: Tamaño de letra
       hint: 'En puntos, de {$smallest :integer} a {$largest :integer}.'
@@ -45,10 +61,12 @@ settings:
       label: Escala de la interfaz
       hint: Amplía o reduce todo, incluidos los textos.
       percent: '{$percent :percent}'
-    preview:
-      label: Vista previa
-      sample: Así se ven los textos en Kide.
     reset: Restablecer valores predeterminados
+    resetHint: Se aplica a todos los ajustes de esta página.
+    question:
+      title: ¿Seguro que quieres continuar?
+      description: El modo claro u oscuro, el tamaño de letra y la escala vuelven a sus valores predeterminados en cuanto apliques los cambios.
+      confirm: Restablecer
   language:
     title: Idioma
     label: Idioma de la aplicación
@@ -86,7 +104,6 @@ settings:
     enable: 'Usar {$plugin :string}'
     remove: 'Eliminar {$plugin :string}'
     restart: Reinicia Kide para liberar este complemento por completo.
-    cancel: Cancelar
     safeMode: Kide se inició en modo seguro. Ningún complemento funciona hasta el próximo inicio normal.
     unsignedAllowed: Kide acepta complementos sin firma porque se inició así. Nadie responde por ellos.
     status:

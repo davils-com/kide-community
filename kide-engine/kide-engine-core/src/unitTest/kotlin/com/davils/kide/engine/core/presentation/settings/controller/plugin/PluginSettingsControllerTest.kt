@@ -49,9 +49,9 @@ class PluginSettingsControllerTest : FunSpec({
             val controller = controllerOf(source)
             started(controller) {
                 TYPED.indices.forEach { index ->
-                    controller.change { settings -> settings.copy(text = TYPED.take(index + 1)) }
+                    controller.change("text") { settings -> settings.copy(text = TYPED.take(index + 1)) }
                 }
-                controller.change { settings -> settings.copy(text = settings.text + settings.lines) }
+                controller.change("text") { settings -> settings.copy(text = settings.text + settings.lines) }
                 val shown = controller.state.value
                 shown.page.values.text shouldBe WHOLE
                 val saved = controller.state.first { state -> state.isSettled }
@@ -65,7 +65,7 @@ class PluginSettingsControllerTest : FunSpec({
             val source = PluginSettingsMock(record)
             val controller = controllerOf(source)
             started(controller) {
-                source.write { settings -> settings.copy(text = TYPED) } shouldBe true
+                source.write("text") { settings -> settings.copy(text = TYPED) } shouldBe true
                 val _ = controller.state.first { state -> state.page.values.text == TYPED }
             }
         }
@@ -74,7 +74,7 @@ class PluginSettingsControllerTest : FunSpec({
             val source = PluginSettingsMock(record = record, isWritable = false)
             val controller = controllerOf(source)
             started(controller) {
-                controller.change { settings -> settings.copy(text = TYPED) }
+                controller.change("text") { settings -> settings.copy(text = TYPED) }
                 val failed = controller.state.first { state -> state.isFailed }
                 failed.page.values.text shouldBe TYPED
                 val kept = source.records.current()
