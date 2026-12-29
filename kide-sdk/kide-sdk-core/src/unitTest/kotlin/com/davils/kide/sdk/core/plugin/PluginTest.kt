@@ -75,6 +75,8 @@ class PluginTest : FunSpec({
                 probe.shouldNotBeNull()
                 val refused = shouldThrow<IllegalStateException> { probe.scope.files }
                 refused.message shouldContain "kide.files"
+                val closed = shouldThrow<IllegalStateException> { probe.scope.projects }
+                closed.message shouldContain "kide.projects"
             }
         }
     }

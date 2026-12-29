@@ -2,6 +2,7 @@ public final class com/davils/kide/sdk/core/Capabilities {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Capabilities;
 	public final fun getFILES-5sOztPs ()Ljava/lang/String;
+	public final fun getPROJECTS-5sOztPs ()Ljava/lang/String;
 }
 
 public final class com/davils/kide/sdk/core/Menus {
@@ -30,6 +31,8 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public final fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)V
 	public final fun page (Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final synthetic fun page (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
+	public final fun projectTemplate (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function3;)V
+	public static synthetic fun projectTemplate$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
 	public final fun requires (Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kaddon/core/addon/Dependency;
 	public final fun settings (Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/settings/topic/SettingsTopic;Lkotlin/jvm/functions/Function1;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
 	public final synthetic fun settings (Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/settings/topic/SettingsTopic;Lkotlin/jvm/functions/Function1;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
@@ -48,6 +51,7 @@ public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope {
 	public abstract fun getLog ()Lcom/davils/kore/kheck/Logger;
 	public abstract fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
 	public abstract fun getPlugins ()Lcom/davils/kaddon/core/addon/AddonLookup;
+	public abstract fun getProjects ()Lcom/davils/kide/sdk/core/project/Projects;
 	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
 	public abstract fun getWindows ()Lcom/davils/kiro/application/addon/navigation/window/WindowRouter;
 }
@@ -57,6 +61,72 @@ public final class com/davils/kide/sdk/core/plugin/PluginSettings {
 	public final fun get (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getDefinition ()Lcom/davils/konfig/core/ConfigDefinition;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/project/CurrentProjectKt {
+	public static final fun ProjectContent (Lcom/davils/kide/sdk/core/project/Project;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun currentProject (Landroidx/compose/runtime/Composer;I)Lcom/davils/kide/sdk/core/project/Project;
+}
+
+public final class com/davils/kide/sdk/core/project/FileNamesKt {
+	public static final fun isPortableFileName (Ljava/lang/String;)Z
+}
+
+public final class com/davils/kide/sdk/core/project/Project {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/davils/katalog/core/path/Path;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRoot ()Lcom/davils/katalog/core/path/Path;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/project/Projects {
+	public static final field ADDON Ljava/lang/String;
+	public static final field Companion Lcom/davils/kide/sdk/core/project/Projects$Companion;
+	public abstract fun getFocused ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getOpen ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class com/davils/kide/sdk/core/project/Projects$Companion {
+	public static final field ADDON Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/project/template/ProjectFile {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getPath ()Lcom/davils/katalog/core/path/RelativePath;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/project/template/ProjectTemplate {
+	public static final field $stable I
+	public final fun filesOf (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getDescription ()Lcom/davils/kiro/translation/core/message/Message;
+	public final fun getIcon ()Lcom/davils/kiro/application/addon/navigation/menu/IconKey;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/project/template/ProjectTemplateBuilder {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kide/sdk/core/project/template/ProjectTemplateBuilder$Companion;
+	public static final field MAX_BYTES J
+	public static final field MAX_FILES I
+	public final fun file (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun text (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/davils/kide/sdk/core/project/template/ProjectTemplateBuilder$Companion {
+}
+
+public final class com/davils/kide/sdk/core/project/template/ProjectTemplatesKt {
+	public static final fun getProjectTemplates ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 
 public abstract interface class com/davils/kide/sdk/core/settings/SettingsField {

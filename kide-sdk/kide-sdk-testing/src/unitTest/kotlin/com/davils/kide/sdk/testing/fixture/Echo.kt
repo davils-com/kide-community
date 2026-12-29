@@ -24,10 +24,17 @@ import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.readText
 import com.davils.katalog.core.write
+import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.project.Projects
 import com.davils.konfig.store.Config
 import kotlinx.io.bytestring.encodeToByteString
 
-internal class Echo(private val files: FileSystem, private val note: Path, private val config: Config<EchoSettings>) {
+internal class Echo(
+    val projects: Projects,
+    private val files: FileSystem,
+    private val note: Path,
+    private val config: Config<EchoSettings>,
+) {
     var spoken: Int by mutableIntStateOf(0)
         private set
 
@@ -39,6 +46,11 @@ internal class Echo(private val files: FileSystem, private val note: Path, priva
 
     fun speak() {
         spoken += 1
+    }
+
+    suspend fun read(project: Project, file: String): String? {
+        val text = files.readText(project.root.resolve(file))
+        return text.getOrNull()
     }
 
     suspend fun keep(): String? {

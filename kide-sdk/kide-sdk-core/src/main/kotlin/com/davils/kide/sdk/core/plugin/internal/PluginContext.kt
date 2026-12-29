@@ -25,6 +25,7 @@ import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
 import com.davils.kide.sdk.core.Capabilities
 import com.davils.kide.sdk.core.plugin.PluginScope
+import com.davils.kide.sdk.core.project.Projects
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.kheck.Logger
@@ -35,6 +36,7 @@ internal class PluginContext(
     override val manifest: AddonManifest,
     override val windows: WindowRouter,
     private val shared: Dependency<FileSystem>,
+    private val opened: Dependency<Projects>?,
 ) : PluginScope {
     override val scope: CoroutineScope get() = addon.scope
 
@@ -42,6 +44,12 @@ internal class PluginContext(
         get() {
             check(Capabilities.FILES in manifest.capabilities) { missing(Capabilities.FILES) }
             return shared.get()
+        }
+
+    override val projects: Projects
+        get() {
+            val found = checkNotNull(opened) { missing(Capabilities.PROJECTS) }
+            return found.get()
         }
 
     override val data: Path = Path.parse("data://plugins/${manifest.id}")

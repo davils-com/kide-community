@@ -25,7 +25,10 @@ internal class EchoPlugin(isBroken: Boolean = false, isTalkative: Boolean = fals
     }
     start {
         check(!isBroken) { "broken" }
-        Echo(files = files, note = data.resolve("word.txt"), config = settings.get())
+        Echo(projects = projects, files = files, note = data.resolve("word.txt"), config = settings.get())
+    }
+    projectTemplate(id = "echo", title = Message.of("Echo")) { echo ->
+        text(path = "words/$name.txt", text = echo.word)
     }
     val _ = page(EchoRoute, id = "echo", title = Message.of("Echo")) { _ -> }
     tray { echo ->

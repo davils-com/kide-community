@@ -19,4 +19,4 @@ name: Echo
 version: 1.0.0
 entry: com.davils.kide.sdk.testing.fixture.EchoPlugin
 sdk: ^1.0
-capabilities: [kide.files]
+capabilities: [kide.files, kide.projects]

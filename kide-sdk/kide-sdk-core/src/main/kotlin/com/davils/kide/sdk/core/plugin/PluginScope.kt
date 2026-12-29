@@ -20,6 +20,7 @@ import com.davils.kaddon.core.addon.AddonLookup
 import com.davils.kaddon.manifest.AddonManifest
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
+import com.davils.kide.sdk.core.project.Projects
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.kheck.Logger
@@ -63,6 +64,14 @@ public interface PluginScope {
      * @since 1.0.0
      */
     public val data: Path
+
+    /**
+     * The projects that are open now. Their files are reached through [files].
+     *
+     * @throws IllegalStateException if the manifest does not name the capability `kide.projects`.
+     * @since 1.0.0
+     */
+    public val projects: Projects
 
     /**
      * The log of the plugin.

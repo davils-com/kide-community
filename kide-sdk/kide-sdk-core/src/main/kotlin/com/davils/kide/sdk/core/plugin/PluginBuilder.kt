@@ -24,10 +24,15 @@ import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.Dependency
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.manifest.AddonManifest
+import com.davils.kide.sdk.core.Capabilities
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.plugin.internal.PluginContext
 import com.davils.kide.sdk.core.plugin.internal.PluginResources
 import com.davils.kide.sdk.core.plugin.internal.PluginState
+import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.project.template.ProjectTemplate
+import com.davils.kide.sdk.core.project.template.ProjectTemplateBuilder
+import com.davils.kide.sdk.core.project.template.ProjectTemplates
 import com.davils.kide.sdk.core.settings.SettingsPage
 import com.davils.kide.sdk.core.settings.SettingsPageBuilder
 import com.davils.kide.sdk.core.settings.SettingsPages
@@ -63,6 +68,8 @@ import com.davils.kore.core.annotation.DavilsDsl
 import kotlinx.serialization.descriptors.elementNames
 import kotlin.reflect.KClass
 import com.davils.kiro.application.addon.navigation.menu.menu as menuOf
+
+private val TEMPLATE_ID: Regex = Regex("[a-z][a-z0-9-]*")
 
 /**
  * Describes a [Plugin]: its state and what it adds to Kide. Everything it adds disappears when it is unloaded.
@@ -261,6 +268,37 @@ public class PluginBuilder<S : Any> internal constructor(
     }
 
     /**
+     * Offers a kind of project to whoever creates one. The plugin describes the files and Kide writes them, all or
+     * none.
+     *
+     * @param id the id of the template within the plugin, a name in lower case such as `library`.
+     * @param title what the user reads.
+     * @param description what explains the template, or `null`.
+     * @param icon the icon of the template.
+     * @param files describes the files each time a project is created and gets the state of the plugin. What it throws
+     *   is contained, and nothing is created.
+     * @throws IllegalArgumentException if [id] breaks the rule.
+     * @since 1.0.0
+     */
+    public fun projectTemplate(
+        id: String,
+        title: Message,
+        description: Message? = null,
+        icon: IconKey = IconKey("folder"),
+        files: suspend ProjectTemplateBuilder.(state: S) -> Unit,
+    ) {
+        require(TEMPLATE_ID.matches(id)) { "The id of a template is a name in lower case" }
+        val template = ProjectTemplate(
+            id = "${manifest.id}.$id",
+            title = title,
+            description = description,
+            icon = icon,
+            describe = { files(this@PluginBuilder.running()) },
+        )
+        setup.extend(ProjectTemplates, template)
+    }
+
+    /**
      * Requires another plugin, which the manifest names under `dependencies`.
      *
      * @param D the class of the state of the other plugin, from a package it names under `exports`.
@@ -293,6 +331,7 @@ public class PluginBuilder<S : Any> internal constructor(
         val create = checkNotNull(start) { "The plugin ${manifest.id} declares no start" }
         val router = setup.requires(Navigation)
         val files = setup.requires(FileSystem)
+        val projects = projectsOrNull()
         val close = stop
         manifest.capabilities.forEach(setup::uses)
         setup.start {
@@ -301,9 +340,17 @@ public class PluginBuilder<S : Any> internal constructor(
                 manifest = manifest,
                 windows = router.get().windows,
                 shared = files,
+                opened = projects,
             )
             state.open { context.create() }
         }
         setup.stop { _ -> state.close(close) }
+    }
+
+    private fun running(): S = checkNotNull(state.current.value) { "The plugin ${manifest.id} does not run" }
+
+    private fun projectsOrNull(): Dependency<Projects>? {
+        if (Capabilities.PROJECTS !in manifest.capabilities) return null
+        return setup.requires(id = AddonId(Projects.ADDON), type = Projects::class)
     }
 }

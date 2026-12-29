@@ -24,6 +24,10 @@ import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.write
 import com.davils.katalog.directories.HostPath
 import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.testing.internal.project.CollectedTemplates
+import com.davils.kide.sdk.testing.internal.project.TestProjects
+import com.davils.kide.sdk.testing.internal.project.openProjects
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.desktop.testing.TestTray
 import com.davils.kiro.application.addon.filesystem.FileSystem
@@ -35,6 +39,7 @@ import com.davils.kiro.application.testing.testNavigation
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import java.nio.file.Path
 import com.davils.katalog.core.path.Path as StoragePath
@@ -43,6 +48,7 @@ internal class PluginHost private constructor(
     val navigation: TestNavigation,
     private val id: AddonId,
     private val scope: CoroutineScope,
+    private val projects: TestProjects,
 ) {
     val tray: TestTray
         get() {
@@ -61,6 +67,20 @@ internal class PluginHost private constructor(
         val window = navigation.awaitWindow(MainWindow)
         return window.pages.navigate(route).isSuccess
     }
+
+    suspend fun openProject(name: String, files: Map<String, ByteString>): Project =
+        projects.open(disk = part(FileSystem), name = name, files = files)
+
+    suspend fun createProject(template: String, name: String): Project {
+        val extensions = part(CollectedTemplates)
+        val templates = extensions.values.value.map { extension -> extension.value }
+        val wanted = "$id.$template"
+        val found = checkNotNull(templates.find { offered -> offered.id == wanted }) { "There is no template $wanted" }
+        val files = found.filesOf(name).associate { file -> "${file.path}" to file.content }
+        return openProject(name = name, files = files)
+    }
+
+    suspend fun closeProject(project: Project): Boolean = projects.close(disk = part(FileSystem), project = project)
 
     suspend fun unload(): Boolean {
         val unloaded = navigation.host.unload(id)
@@ -93,24 +113,28 @@ internal class PluginHost private constructor(
             settings: String?,
         ): Pair<PluginHost, S> {
             val addon = plugin.addon()
-            val navigation = navigationOf(scope = scope, root = root)
-            val host = PluginHost(navigation = navigation, id = addon.id, scope = scope)
+            val projects = TestProjects(root.resolve("projects"))
+            val navigation = navigationOf(scope = scope, root = root, projects = projects)
+            val host = PluginHost(navigation = navigation, id = addon.id, scope = scope, projects = projects)
             settings?.let { text -> host.configure(text) }
             return host to host.load(addon)
         }
 
-        private suspend fun navigationOf(scope: CoroutineScope, root: Path): TestNavigation = testNavigation(
-            scope = scope,
-            host = {
-                install(FileSystem) { directories { portableRoot = HostPath.parse("$root") } }
-                install(Shortcuts)
-                install(Config)
-                install(CollectedSettings)
-                install(CollectedTray)
-            },
-        ) {
-            windows(MainWindow)
-            destinations(Start)
-        }
+        private suspend fun navigationOf(scope: CoroutineScope, root: Path, projects: TestProjects): TestNavigation =
+            testNavigation(
+                scope = scope,
+                host = {
+                    install(FileSystem) { directories { portableRoot = HostPath.parse("$root") } }
+                    install(Shortcuts)
+                    install(Config)
+                    install(CollectedSettings)
+                    install(CollectedTray)
+                    install(CollectedTemplates)
+                    install(openProjects(projects))
+                },
+            ) {
+                windows(MainWindow)
+                destinations(Start)
+            }
     }
 }

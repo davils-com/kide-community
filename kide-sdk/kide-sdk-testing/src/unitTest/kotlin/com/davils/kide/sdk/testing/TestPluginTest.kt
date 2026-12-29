@@ -30,6 +30,9 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val ECHO: String = "Echo"
+private const val FILE: String = "src/a.txt"
+private const val WORD: String = "echo"
+private const val HELLO: String = "hello"
 private const val SHOW: String = "Show"
 private const val SPEAK: String = "Speak"
 private val PATIENCE: Duration = 5.seconds
@@ -39,16 +42,16 @@ class TestPluginTest : FunSpec({
     context("a plugin in a test") {
         test("runs with its defaults, its page and its files") {
             testPlugin(EchoPlugin()) {
-                state.word shouldBe "echo"
-                state.keep() shouldBe "echo"
+                state.word shouldBe WORD
+                state.keep() shouldBe WORD
                 open(EchoRoute) shouldBe true
             }
         }
 
         test("takes the settings of the test") {
             testPlugin(EchoPlugin(), settings = "word: hello\n") {
-                state.word shouldBe "hello"
-                state.keep() shouldBe "hello"
+                state.word shouldBe HELLO
+                state.keep() shouldBe HELLO
             }
         }
 
@@ -83,6 +86,29 @@ class TestPluginTest : FunSpec({
                 navigation.awaitWindows(count = 0) shouldBe emptyList()
                 tray.choose(ECHO, SHOW) shouldBe true
                 navigation.awaitWindows(count = 1).single().kind shouldBe window.kind
+            }
+        }
+
+        test("sees a project while it is open") {
+            testPlugin(EchoPlugin()) {
+                state.projects.focused.value shouldBe null
+                val first = openProject(name = "Nori", files = mapOf(FILE to "a"))
+                val second = openProject("Kasse")
+                state.projects.open.value shouldBe listOf(first, second)
+                state.projects.focused.value shouldBe second
+                state.read(project = first, file = FILE) shouldBe "a"
+                state.read(project = second, file = FILE) shouldBe null
+                closeProject(second) shouldBe true
+                closeProject(second) shouldBe false
+                state.projects.focused.value shouldBe first
+            }
+        }
+
+        test("creates a project from its template") {
+            testPlugin(EchoPlugin(), settings = "word: hello\n") {
+                val project = createProject(template = WORD, name = "Nori")
+                state.read(project = project, file = "words/Nori.txt") shouldBe HELLO
+                shouldThrow<IllegalStateException> { createProject(template = "absent", name = "Nori") }
             }
         }
 

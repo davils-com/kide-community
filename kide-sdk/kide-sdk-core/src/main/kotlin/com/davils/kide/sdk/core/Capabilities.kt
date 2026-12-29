@@ -32,4 +32,11 @@ public object Capabilities {
      * @since 1.0.0
      */
     public val FILES: Capability = Capability("kide.files")
+
+    /**
+     * The projects that are open, `kide.projects`. Whoever reads or writes their files names [FILES] as well.
+     *
+     * @since 1.0.0
+     */
+    public val PROJECTS: Capability = Capability("kide.projects")
 }

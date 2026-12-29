@@ -26,7 +26,7 @@ import com.davils.kiro.application.addon.navigation.menu.menuKey
  */
 public object Menus {
     /**
-     * The menu of the main window.
+     * The menu of every window that shows a project.
      *
      * @since 1.0.0
      */
