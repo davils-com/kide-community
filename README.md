@@ -92,16 +92,20 @@ class HelloPlugin : Plugin<Hello>({
 
     val page = page(HelloRoute, id = "hello", title = Message.of("Hello")) { hello -> HelloPage(hello) }
     menu(Menus.Main) { item(page, icon = IconKey("activity")) }
+    tray { hello -> item(label = "Hello", onClick = hello::greet) }
 })
 ```
 
 The settings of a plugin stand under "Plugins" and are found by the search. Plugins that belong together name the same
 `topic` in `settings`, a `SettingsTopic`, and share a dropdown there as soon as there are two of them.
 
-`start` runs once and creates the state of the plugin, here `Hello`. Every page, menu and shortcut gets that same object
-until the plugin is unloaded. In `start` everything Kide offers is at hand: `files`, `data`, `log`, `events`, `windows`,
-`plugins` and `scope`, which ends with the plugin. `files` needs `kide.files` among the `capabilities` of the manifest.
-What a library of the plugin logs through SLF4J goes into the log of Kide.
+`tray` adds entries to the menu of the tray, between those of Kide. One entry stands there itself, two or more share a
+submenu with the name of the plugin.
+
+`start` runs once and creates the state of the plugin, here `Hello`. Every page, menu, shortcut and entry of the tray
+gets that same object until the plugin is unloaded. In `start` everything Kide offers is at hand: `files`, `data`,
+`log`, `events`, `windows`, `plugins` and `scope`, which ends with the plugin. `files` needs `kide.files` among the
+`capabilities` of the manifest. What a library of the plugin logs through SLF4J goes into the log of Kide.
 
 A test runs the plugin as Kide does, with its files in a directory of its own:
 
@@ -109,6 +113,7 @@ A test runs the plugin as Kide does, with its files in a directory of its own:
 testPlugin(HelloPlugin(), settings = "name: Ada") {
     state.greet() shouldBe "Hello Ada"
     open(HelloRoute) shouldBe true
+    tray.choose("Hello") shouldBe true
 }
 ```
 
@@ -142,11 +147,18 @@ policy:
 `userTrust` says whether a user may accept a publisher that is not named here, and `unsigned` whether
 `--allow-unsigned-plugins` has an effect.
 
+## Tray
+
+While Kide runs, its icon stands in the tray. A click on it brings the window to the front, and its menu opens Kide or
+the settings, holds what the plugins add and quits Kide. Kide still ends when its main window closes. On Linux the
+desktop decides whether there is a tray: KDE Plasma, Xfce and Cinnamon have one, GNOME needs the extension AppIndicator.
+
 ## Settings
 
-The gear in the title bar opens the settings, and so does Ctrl+Alt+S, or Cmd+Option+S on macOS. Every change applies at
-once and is kept. Kide stores the settings as YAML, in `~/.config/kide` on Linux; a file changed by hand applies at
-once as well.
+The gear in the title bar opens the settings, and so does Ctrl+Alt+S, or Cmd+Option+S on macOS. A change waits in the
+bar that floats above the page until you apply or reset it, and Kide asks before you leave a page or close the window
+with changes in it. Kide stores the settings as YAML, in `~/.config/kide` on Linux; a file changed by hand applies at
+once.
 
 Pages that belong together share a dropdown, and the line above a page says where it is. The search at the top left,
 also behind Ctrl+F, finds every setting by its name, those of plugins included. While you type, only what matches stays
@@ -154,7 +166,7 @@ visible; Enter goes to the setting and Escape shows everything again.
 
 | File | Holds |
 |---|---|
-| `appearance.yaml` | `textScale`, where 1.0 is 14 points, and `interfaceScale`, where 1.0 is 100 % |
+| `appearance.yaml` | `mode`, which is `system`, `light` or `dark`, `textScale`, where 1.0 is 14 points, and `interfaceScale`, where 1.0 is 100 % |
 | `language.yaml` | The language and the region |
 | `logging.yaml` | The level of the log, its files, how long they are kept and what is masked |
 | `shortcuts.yaml` | The shortcuts |

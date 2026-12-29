@@ -240,13 +240,19 @@ which `kide.translations` applies, checks the files and generates `EngineTexts` 
 ## Settings
 
 Kide keeps its settings with `Config` of Kiro, one YAML file per topic in the directory of the configuration. The
-window of the settings changes them, and so does anyone who edits a file: both apply at once.
+window of the settings changes them when the user applies the changes, and so does anyone who edits a file, at once.
 
 - **An administrator has the last word.** From weak to strong: the defaults in the code, the shared directory, the files
   of the user, the environment (`LOGGING_...`, for the log only) and the policy. A page locks an enforced value and says
   so. It never offers a change that cannot take effect.
-- **A change is saved or refused, never lost.** A repository returns whether the value was saved. The controller tells
-  the page when it was not, and the old value stays.
+- **Nothing applies before the user says so.** A destination of the settings wraps its source in a draft of
+  `data/service/draft`, such as `AppearanceDraftService`, and calls `guardDraft`. A `write…` then only records an edit
+  in the `DraftService` of the window, `records` shows it, and an edit that leads back to the stored value is none. The
+  bar that floats above the page, an `ActionBar` of Kiro, applies or resets all of them, and leaving the page or closing
+  the window asks first. `SettingsForm` keeps what is scrolled or focused clear of the bar. A new page does the same;
+  only an action with a question of its own, such as installing a plugin, is done at once.
+- **A change is saved or refused, never lost.** A source returns whether the value was saved. A refused one stays in the
+  draft, and the bar says so.
 - **Only the changed value is written.** The defaults stay in the code, so that a later release can change them.
 - **The window is an addon of its own**, in `SettingsAddon.kt`: it contributes the window, its pages, its menu and
   the shortcut. The page of a plugin is described with `settings` of the SDK and drawn by Kide, so that every page looks
@@ -258,7 +264,7 @@ window of the settings changes them, and so does anyone who edits a file: both a
 - **Every heading can be found.** `SettingsField` and `Findable` take the label of a setting as a `Message` and hide
   themselves while the user searches for something else. A new setting is added to `SettingsHeadings` as well;
   `SettingsHeadingsTest` fails until it is. The headings of plugins come from what they describe.
-- **The search belongs to the window**, in `SettingsSearchController`. The menu shows at most ten hits with the way to
+- **The search belongs to the window**, in `SettingsWindowController`. The menu shows at most ten hits with the way to
   them, the page only what matches. The breadcrumb above the page comes from the menu and is never written by hand.
 - **The font size is in points and the scale in percent.** Kiro keeps both as factors; 14 points are the factor 1. Only
   the mappers convert.
@@ -275,7 +281,8 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
   service needs is added to `PluginScope`, so that no plugin builds its own.
 - **Nothing goes over the network.** The engine has no HTTP client and the SDK offers none. Ask before anything of Kide
   opens a connection.
-- **One state per loaded plugin.** `start` creates it, and pages, menus and shortcuts all get the same object.
+- **One state per loaded plugin.** `start` creates it, and pages, menus, shortcuts and the tray all get the same
+  object.
 - **YAML in `META-INF/kide`.** `plugin.yaml` is the only manifest and `icon.svg` beside it the picture, which needs no
   entry. A key nobody knows is refused.
 - **Unloading leaves nothing.** Whatever observes something of a plugin ends with it, or its classes stay in memory.
@@ -319,9 +326,16 @@ also the settings and a window of a plugin. Kiro lets every kind of window choos
 `origin = WindowOrigin.Parent` and `memory = WindowMemory.Forget`. Never save, restore or set the position of a child, and
 never add a setting for it.
 
-**Kide never runs without its main window.** `MainWindowAddon.kt` closes every other window as soon as the main window
-is closed, and then stops the program, also when a window of a plugin would keep it running. If a window has to stay
-open, such as for changes nobody saved, the main window comes back.
+**Kide never runs without its main window.** The main window has `closing = WindowClosing.All`: every open window is
+asked first, and they close together or not at all, so the main window stays visible while another one asks. Then
+`MainWindowAddon.kt` stops the program, also when a window of a plugin would keep it running.
+
+## Tray
+
+- **The tray is a way to Kide, never a place to hide in.** `DesktopAddon.kt` describes it and `engineMenu` its entries.
+  It keeps nothing running: Kide ends with its main window. Quitting asks every window first, like closing it.
+- **A plugin adds its entries with `tray` of the SDK.** They stand between those of Kide. From two entries on a plugin
+  gets a submenu with its name, so that no plugin floods the menu.
 
 ## Splash screen
 

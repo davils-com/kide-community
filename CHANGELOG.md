@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **The plugin SDK in `kide-sdk-core`.** A plugin is one class that extends `Plugin` and describes its settings, its
-  pages, its menus, its shortcuts and its state in one block. It gets the files of Kide, its log, its events and its
-  windows ready to use, and `Sdk.version` names the version of the SDK that it declares its range
-  for.
+  pages, its menus, its shortcuts, its entries of the tray and its state in one block. It gets the files of Kide, its
+  log, its events and its windows ready to use, and `Sdk.version` names the version of the SDK that it declares its
+  range for.
 - **Plugins at run time.** The page "Installed plugins" installs an archive by drag and drop or from a file, shows its
   publisher, its icon and what it asks for, and switches, updates and removes a plugin without a restart. Only signed
   plugins run, from publishers the user or an administrator trusts. `--safe-mode` starts without plugins and
@@ -34,9 +34,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Nine languages.** The engine speaks English and German, and French, Spanish, Italian, Dutch, Polish, Turkish and
   Arabic as drafts. It follows the language of the system or the one in `language.yaml`, which an administrator can
   enforce.
-- **Settings** in a window of their own, behind the gear in the title bar and Ctrl+Alt+S. They hold the font size from 8
-  to 32 points, the scale of the whole interface, the language and the log. A change applies at once and is kept; an
-  administrator can set defaults and enforce values.
+- **Settings** in a window of their own, behind the gear in the title bar and Ctrl+Alt+S. They hold light or dark
+  colors or those of the system, the font size from 8 to 32 points, the scale of the whole interface, the language and
+  the log. An administrator can set defaults and enforce values.
+- **A tray** with the phoenix. Its menu opens Kide and the settings and quits Kide, and a plugin adds its own entries
+  with `tray` of the SDK.
+- **Changes the user applies.** Nothing in the settings takes effect while it is being changed. A bar that floats above
+  the page applies the changes or resets them, and Kide asks before a page or the window is left with changes in it.
 - **A search in the settings.** It finds every page and every setting by its name, in the language of the application
   and also those of plugins, and shows up to ten hits with the way to them. While the user types, only what matches
   stays visible. Ctrl+F leads to it.
