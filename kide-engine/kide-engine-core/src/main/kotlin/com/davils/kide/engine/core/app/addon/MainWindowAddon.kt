@@ -21,9 +21,8 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
-import com.davils.kide.engine.core.presentation.main.MainWindow
+import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kiro.application.addon.navigation.Navigation
-import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.first
@@ -31,22 +30,26 @@ import kotlinx.coroutines.launch
 
 private const val ID: String = "com.davils.kide.main"
 
-internal fun mainWindowAddon(host: Deferred<Host>): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
-    createAddon(id = ID) {
-        val router = requires(Navigation)
-        start {
-            val running = host.await()
-            val windows = router.get().windows
-            scope.launch {
-                windows.awaitMainClosed()
-                running.scope.launch { val _ = running.stop() }
-            }
+internal fun mainWindowAddon(
+    host: Deferred<Host>,
+    windows: EngineWindows,
+): Addon<UnconfiguredBuilder, Unconfigured, EngineWindows> = createAddon(id = ID) {
+    val navigation = requires(Navigation)
+    start {
+        val running = host.await()
+        val router = navigation.get().windows
+        scope.launch { windows.follow() }
+        scope.launch {
+            router.awaitEnd(windows)
+            running.scope.launch { val _ = running.stop() }
         }
+        windows
     }
-
-private suspend fun WindowRouter.awaitMainClosed() {
-    val _ = windows.first(::hasMain)
-    val _ = windows.first { open -> !hasMain(open) }
 }
 
-private fun hasMain(open: List<WindowHandle>): Boolean = open.any { window -> window.kind.id == MainWindow.id }
+private suspend fun WindowRouter.awaitEnd(engine: EngineWindows) {
+    val _ = windows.first { open -> open.any(engine::isMain) }
+    val _ = windows.first { open -> open.none(engine::isMain) }
+    val _ = closeAll()
+    val _ = windows.first { open -> open.isEmpty() }
+}

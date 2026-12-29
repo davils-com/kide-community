@@ -115,6 +115,7 @@ settings:
       failed: No funciona
     capability:
       files: Lee y escribe archivos de Kide
+      projects: Lee y escribe en los proyectos abiertos
     offer:
       title: '¿Instalar {$plugin :string} {$version :string}?'
       replace: '¿Sustituir {$plugin :string} {$installed :string} por {$version :string}?'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'Estos complementos todavía lo necesitan: {$plugins :string}'
       failed: No se pudo iniciar o detener el complemento. El registro contiene más información.
       notSaved: No se pudo guardar el cambio.
+
+start:
+  onboarding:
+    title: Configurar Kide
+    back: Atrás
+    next: Siguiente
+    finish: Empezar
+    later: Puedes cambiarlo en los ajustes en cualquier momento.
+    welcome:
+      step: Bienvenida
+      title: Te damos la bienvenida a Kide
+      description: Elige el aspecto y el idioma de Kide. Solo te llevará un momento.
+    theme:
+      step: Tema
+      title: '¿Claro u oscuro?'
+      description: Pruébalo, Kide cambia al instante.
+    language:
+      step: Idioma
+      title: '¿Qué idioma quieres usar?'
+      description: Elige uno y Kide lo hablará al instante.
+  projects:
+    title: Proyectos
+    search: Buscar proyectos
+    nothing: No se ha encontrado ningún proyecto
+    open: Abrir
+    new: Nuevo proyecto
+    missing: Carpeta no encontrada
+    now: Ahora mismo
+    remove: 'Quitar {$project :string} de la lista'
+    none:
+      title: Todavía no hay proyectos
+      description: Crea un proyecto nuevo o abre una carpeta que ya tengas.
+    path:
+      title: Abrir un proyecto
+      description: Este sistema no ofrece un diálogo para elegir una carpeta. Escribe la ruta completa.
+      label: Carpeta
+  creation:
+    title: Nuevo proyecto
+    name: Nombre
+    location: Ubicación
+    choose: Elegir una carpeta
+    place: 'Se creará en {$path :string}'
+    kind:
+      label: Tipo de proyecto
+      empty: Proyecto vacío
+      emptyHint: Una carpeta que solo contiene los ajustes del proyecto.
+    create: Crear
+  problem:
+    title: No ha funcionado
+    noName: Escribe un nombre.
+    badName: 'Este nombre no sirve como carpeta en todos los sistemas. Evita caracteres como / : * ? y nombres como CON.'
+    badLocation: Escribe la ruta completa de una carpeta.
+    occupied: Ya hay archivos en este lugar. Elige otro nombre u otra ubicación.
+    notWritable: Kide no puede escribir en esta carpeta.
+    missing: Esta carpeta no existe.
+    unreadable: Kide no puede leer el archivo .kide/project.yaml de este proyecto. No se modifica.
+    tooNew: Una versión más reciente de Kide creó este proyecto. Actualiza Kide para abrirlo.
+    templateFailed: El complemento de este tipo de proyecto ha fallado. No se ha creado nada.
+    failed: Kide no ha podido abrir ni crear el proyecto. El registro contiene más detalles.
+
+project:
+  menu: 'Proyecto {$project :string}'
+  show: Mostrar proyectos
+  close: Cerrar proyecto
+  hint: Aquí añaden sus páginas los complementos. Puedes instalarlos en los ajustes.

@@ -22,8 +22,13 @@ import com.davils.kaddon.core.service.Capability
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
 import com.davils.kide.engine.core.app.addon.log.logging
+import com.davils.kide.engine.core.app.addon.onboarding.onboardingAddon
 import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
 import com.davils.kide.engine.core.app.addon.plugin.pluginsAddon
+import com.davils.kide.engine.core.app.addon.project.EngineAccess
+import com.davils.kide.engine.core.app.addon.project.EngineWindows
+import com.davils.kide.engine.core.app.addon.project.projectsAddon
+import com.davils.kide.engine.core.app.addon.project.recentProjectsAddon
 import com.davils.kide.engine.core.app.addon.settings.settingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.sdk.core.Capabilities
@@ -32,8 +37,9 @@ import com.davils.kiro.application.addon.filesystem.FileSystemBuilder
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.ProcessBuilder
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.flow.MutableStateFlow
 
-private val GRANTED: Set<Capability> = setOf(Capabilities.FILES)
+private val GRANTED: Set<Capability> = setOf(Capabilities.FILES, Capabilities.PROJECTS)
 
 internal fun HostBuilder.engineAddons(
     host: Deferred<Host>,
@@ -49,11 +55,25 @@ internal fun HostBuilder.engineAddons(
     config()
     translation()
     shortcuts()
+    val onboardingDue = MutableStateFlow(false)
+    val projects = projectsAddon()
+    val recent = recentProjectsAddon()
+    val onboarding = onboardingAddon(onboardingDue)
+    val access = EngineAccess(
+        running = RunningAddons(host),
+        projectsAddon = projects,
+        recentAddon = recent,
+        onboardingAddon = onboarding,
+    )
+    val windows = EngineWindows(access = access, onboardingDue = onboardingDue)
+    install(projects)
+    install(recent)
+    install(onboarding)
     val plugins = pluginsAddon(host = host, options = options)
     val settings = settingsAddon(directories = places, plugins = plugins)
-    navigation(settings)
+    navigation(settings = settings, windows = windows)
     install(plugins)
     install(settings)
-    install(mainWindowAddon(host))
+    install(mainWindowAddon(host = host, windows = windows))
     desktop(settings)
 }

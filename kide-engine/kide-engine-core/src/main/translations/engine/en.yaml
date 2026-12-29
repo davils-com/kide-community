@@ -191,6 +191,8 @@ settings:
     capability:
       # What a plugin may do: use the files of Kide.
       files: Reads and writes files of Kide
+      # What a plugin may do: use the files of the projects the user opened.
+      projects: Reads and writes in open projects
     offer:
       # The title of the question whether a plugin is installed.
       title: 'Install {$plugin :string} {$version :string}?'
@@ -254,3 +256,119 @@ settings:
       failed: The plugin could not be started or stopped. The log says more.
       # The change could not be written to the disk.
       notSaved: The change could not be saved.
+
+start:
+  onboarding:
+    # The title of the window while Kide is set up at its first start.
+    title: Set up Kide
+    # The button that goes to the step before.
+    back: Back
+    # The button that goes to the next step.
+    next: Next
+    # The button of the last step.
+    finish: Get started
+    # Below every choice of the setup.
+    later: You can change this in the settings at any time.
+    welcome:
+      # The name of the first step.
+      step: Welcome
+      # The heading of the first step.
+      title: Welcome to Kide
+      # Below the heading of the first step.
+      description: Choose how Kide looks and which language it speaks. It only takes a moment.
+    theme:
+      # The name of the second step.
+      step: Theme
+      # The heading of the second step.
+      title: Light or dark?
+      # Below the heading of the step, unless an administrator decided.
+      description: Try it out, Kide changes right away.
+    language:
+      # The name of the third step.
+      step: Language
+      # The heading of the third step.
+      title: Which language do you want to use?
+      # Below the heading of the step, unless an administrator decided.
+      description: Pick one and Kide speaks it right away.
+  projects:
+    # The page with the projects the user opened last.
+    title: Projects
+    # In the empty field that searches the projects.
+    search: Search projects
+    # Shown when no project matches the search.
+    nothing: No project found
+    # The button that opens a directory as a project.
+    open: Open
+    # The button that leads to the page for a new project.
+    new: New project
+    # Stands for the time of a project whose directory is gone.
+    missing: Directory not found
+    # Stands for the time of a project opened less than a minute ago.
+    now: Just now
+    # The name of the button that takes a project off the list, for a screen reader.
+    remove: 'Remove {$project :string} from the list'
+    none:
+      # Shown while the user has opened no project.
+      title: No projects yet
+      # Below that title.
+      description: Create a new project or open a directory you already have.
+    path:
+      # The title of the dialog that asks for the path of a directory, where the system has no dialog for it.
+      title: Open a project
+      # Below that title.
+      description: This system offers no dialog to choose a directory. Enter its full path.
+      # The label of the field for that path.
+      label: Directory
+  creation:
+    # The page that creates a project.
+    title: New project
+    # The label of the field for the name of the project.
+    name: Name
+    # The label of the field for the directory the project is created in.
+    location: Location
+    # The button that opens the dialog for that directory, and the title of the dialog.
+    choose: Choose a directory
+    # Below the field, the full path of the new project.
+    place: 'Will be created in {$path :string}'
+    kind:
+      # The label of the choice what the project starts with.
+      label: Kind of project
+      # The kind without any files.
+      empty: Empty project
+      # Below that kind.
+      emptyHint: A directory with nothing but the settings of the project.
+    # The button that creates the project.
+    create: Create
+  problem:
+    # The title of the message shown when a project could not be opened or created.
+    title: That did not work
+    # The project has no name.
+    noName: Enter a name.
+    # The name of the project cannot be the name of a directory on every system.
+    badName: 'This name cannot be used for a directory on every system. Avoid characters such as / : * ? and names such as CON.'
+    # The place for the project is not a full path.
+    badLocation: Enter the full path of a directory.
+    # There are files where the project would be created.
+    occupied: There are already files in this place. Choose another name or location.
+    # Kide may not write to the place for the project.
+    notWritable: Kide cannot write to this directory.
+    # The directory to open is not there.
+    missing: This directory does not exist.
+    # The settings of the project are broken.
+    unreadable: Kide cannot read the file .kide/project.yaml of this project. It stays unchanged.
+    # A newer version of Kide wrote the settings of the project.
+    tooNew: A newer version of Kide created this project. Update Kide to open it.
+    # The plugin could not describe the files of the project.
+    templateFailed: The plugin of this kind of project failed. Nothing was created.
+    # The project could not be opened or created for another reason.
+    failed: Kide could not open or create the project. The log says more.
+
+project:
+  # The name of the menu with the project in the title bar, for a screen reader.
+  menu: 'Project {$project :string}'
+  # The entry of that menu that shows the page with the projects.
+  show: Show projects
+  # The entry of that menu that closes the project.
+  close: Close project
+  # Below the name and the path of an open project, on a page plugins do not fill yet.
+  hint: Plugins add their pages here. You can install them in the settings.

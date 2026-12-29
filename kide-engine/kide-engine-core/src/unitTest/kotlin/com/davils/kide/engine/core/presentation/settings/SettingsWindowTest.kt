@@ -16,17 +16,20 @@
 
 package com.davils.kide.engine.core.presentation.settings
 
-import com.davils.kide.engine.core.presentation.main.Home
+import com.davils.kide.engine.core.fixture.draft.draftPage
+import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowOrigin
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class SettingsWindowTest : FunSpec({
     context("the settings window") {
         test("opens over the window it was opened from and never keeps its place") {
-            val window = settingsWindow(Home) { error("nobody opens the window") }
+            val page = draftPage(MutableStateFlow(LeaveDecision.Leave))
+            val window = settingsWindow(page) { error("nobody opens the window") }
 
             window.instances shouldBe WindowInstances.Single
             window.origin shouldBe WindowOrigin.Parent

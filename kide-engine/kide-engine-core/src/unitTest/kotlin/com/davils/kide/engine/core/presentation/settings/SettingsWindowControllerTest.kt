@@ -141,6 +141,7 @@ class SettingsWindowControllerTest : FunSpec({
             val controller = controllerOf(source = HeadingMock(), draft = draft)
             started(controller) {
                 val _ = AppearanceDraftService(source = source, draft = draft).writeTextScale(LARGE)
+                val _ = controller.state.first { state -> state.draft.isChanged }
                 controller.apply()
                 val refused = controller.state.first { state -> state.draft.isFailed && !state.isApplying }
                 refused.draft.changes shouldBe 1

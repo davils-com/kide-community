@@ -115,6 +115,7 @@ settings:
       failed: Non in esecuzione
     capability:
       files: Legge e scrive file di Kide
+      projects: Legge e scrive nei progetti aperti
     offer:
       title: 'Installare {$plugin :string} {$version :string}?'
       replace: 'Sostituire {$plugin :string} {$installed :string} con {$version :string}?'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'Questi plugin ne hanno ancora bisogno: {$plugins :string}'
       failed: Impossibile avviare o arrestare il plugin. Il registro contiene maggiori dettagli.
       notSaved: Impossibile salvare la modifica.
+
+start:
+  onboarding:
+    title: Configura Kide
+    back: Indietro
+    next: Avanti
+    finish: Inizia
+    later: Puoi cambiarlo in qualsiasi momento nelle impostazioni.
+    welcome:
+      step: Benvenuto
+      title: Benvenuto in Kide
+      description: Scegli l’aspetto e la lingua di Kide. Ci vuole solo un attimo.
+    theme:
+      step: Tema
+      title: Chiaro o scuro?
+      description: Provalo, Kide cambia subito.
+    language:
+      step: Lingua
+      title: Quale lingua vuoi usare?
+      description: Scegline una e Kide la parla subito.
+  projects:
+    title: Progetti
+    search: Cerca progetti
+    nothing: Nessun progetto trovato
+    open: Apri
+    new: Nuovo progetto
+    missing: Cartella non trovata
+    now: Proprio ora
+    remove: 'Rimuovi {$project :string} dall’elenco'
+    none:
+      title: Ancora nessun progetto
+      description: Crea un nuovo progetto o apri una cartella esistente.
+    path:
+      title: Apri un progetto
+      description: Questo sistema non offre una finestra per scegliere una cartella. Inserisci il percorso completo.
+      label: Cartella
+  creation:
+    title: Nuovo progetto
+    name: Nome
+    location: Posizione
+    choose: Scegli una cartella
+    place: 'Verrà creato in {$path :string}'
+    kind:
+      label: Tipo di progetto
+      empty: Progetto vuoto
+      emptyHint: Una cartella che contiene solo le impostazioni del progetto.
+    create: Crea
+  problem:
+    title: Non ha funzionato
+    noName: Inserisci un nome.
+    badName: 'Questo nome non è valido per una cartella su ogni sistema. Evita caratteri come / : * ? e nomi come CON.'
+    badLocation: Inserisci il percorso completo di una cartella.
+    occupied: In questo punto ci sono già dei file. Scegli un altro nome o un’altra posizione.
+    notWritable: Kide non può scrivere in questa cartella.
+    missing: Questa cartella non esiste.
+    unreadable: Kide non riesce a leggere il file .kide/project.yaml di questo progetto. Resta invariato.
+    tooNew: Questo progetto proviene da una versione più recente di Kide. Aggiorna Kide per aprirlo.
+    templateFailed: Il plugin di questo tipo di progetto non ha funzionato. Non è stato creato nulla.
+    failed: Kide non è riuscito ad aprire o creare il progetto. Il registro contiene altri dettagli.
+
+project:
+  menu: 'Progetto {$project :string}'
+  show: Mostra progetti
+  close: Chiudi progetto
+  hint: Qui i plugin aggiungono le loro pagine. Puoi installarli nelle impostazioni.

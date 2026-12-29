@@ -59,6 +59,7 @@ kiro-application-addon-slf4j = { module = "com.davils:kiro-application-addon-slf
 kiro-application-addon-translation = { module = "com.davils:kiro-application-addon-translation", version.ref = "kiro" }
 kiro-application-testing = { module = "com.davils:kiro-application-testing", version.ref = "kiro" }
 kiro-translation-core = { module = "com.davils:kiro-translation-core", version.ref = "kiro" }
+kiro-ui-effects = { module = "com.davils:kiro-ui-effects", version.ref = "kiro" }
 kiro-ui-motion = { module = "com.davils:kiro-ui-motion", version.ref = "kiro" }
 kiro-ui-window = { module = "com.davils:kiro-ui-window", version.ref = "kiro" }
 
@@ -117,7 +118,7 @@ build-logic = [
     "compose-gradle-plugin",
     "kreate-gradle-plugin",
 ]
-# the addons of kiro the engine installs and the parts of its splash screen
+# the addons of kiro the engine installs and the parts of its splash screen and its setup
 engine = [
     "kiro-application-core",
     "kiro-application-addon-config",
@@ -130,6 +131,7 @@ engine = [
     "kiro-application-addon-slf4j",
     "kiro-application-addon-translation",
     "kiro-translation-core",
+    "kiro-ui-effects",
     "kiro-ui-motion",
     "kiro-ui-window",
 ]

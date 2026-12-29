@@ -20,7 +20,7 @@ import com.davils.kaddon.core.HostState
 import com.davils.kide.engine.core.fixture.draft.DRAFT
 import com.davils.kide.engine.core.fixture.draft.openDraft
 import com.davils.kide.engine.core.fixture.running
-import com.davils.kide.engine.core.presentation.main.MainWindow
+import com.davils.kide.engine.core.presentation.start.START_WINDOW
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
@@ -51,7 +51,7 @@ class MainWindowAddonTest : FunSpec({
         test("ends Kide when it closes, whatever else is open") {
             running(tempdir()) { application ->
                 val windows = application.openDraft(MutableStateFlow(LeaveDecision.Leave))
-                windows.close(MainWindow.id)
+                windows.close(START_WINDOW)
                 application.awaitEnd()
                 windows.names() shouldBe emptyList()
             }
@@ -61,11 +61,11 @@ class MainWindowAddonTest : FunSpec({
             running(tempdir()) { application ->
                 val decision = MutableStateFlow(LeaveDecision.Stay)
                 val windows = application.openDraft(decision)
-                windows.close(MainWindow.id)
-                windows.names() shouldBe listOf(MainWindow.id, DRAFT)
+                windows.close(START_WINDOW)
+                windows.names() shouldBe listOf(START_WINDOW, DRAFT)
                 application.host.state.value shouldBe HostState.Running
                 decision.value = LeaveDecision.Leave
-                windows.close(MainWindow.id)
+                windows.close(START_WINDOW)
                 application.awaitEnd()
             }
         }
@@ -74,7 +74,7 @@ class MainWindowAddonTest : FunSpec({
             running(tempdir()) { application ->
                 val windows = application.openDraft(MutableStateFlow(LeaveDecision.Leave))
                 windows.close(DRAFT)
-                windows.names() shouldBe listOf(MainWindow.id)
+                windows.names() shouldBe listOf(START_WINDOW)
                 application.host.state.value shouldBe HostState.Running
             }
         }

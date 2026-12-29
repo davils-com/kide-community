@@ -19,16 +19,18 @@ package com.davils.kide.engine.core.app.addon
 import androidx.compose.runtime.Composable
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kide.engine.core.app.EngineShell
+import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
-import com.davils.kide.engine.core.presentation.main.Home
-import com.davils.kide.engine.core.presentation.main.MainWindow
-import com.davils.kide.engine.core.presentation.main.SettingsButton
-import com.davils.kide.engine.core.presentation.main.mainWindowOptions
-import com.davils.kide.engine.core.presentation.main.rememberMainWindowState
+import com.davils.kide.engine.core.presentation.SettingsButton
+import com.davils.kide.engine.core.presentation.engineWindowOptions
+import com.davils.kide.engine.core.presentation.project.ProjectMenu
+import com.davils.kide.engine.core.presentation.project.rememberProjectWindowState
 import com.davils.kide.engine.core.presentation.settings.DiscardDialog
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.settings.rememberSettingsWindowState
+import com.davils.kide.engine.core.presentation.start.START_WINDOW
+import com.davils.kide.engine.core.presentation.start.rememberStartWindowState
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.ui.desktop
@@ -36,20 +38,31 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.titlebar.WindowTitle
 
-internal fun HostBuilder.navigation(settings: SettingsAddon) {
+internal fun HostBuilder.navigation(settings: SettingsAddon, windows: EngineWindows) {
     install(Navigation) {
-        windows(MainWindow)
-        destinations(Home)
+        windows(windows.start, windows.project)
+        windows.pages.run { destinations(projects, onboarding, creation, home) }
         ui {
             shell(EngineShell)
             leaveDialog { request, confirmation -> DiscardDialog(request = request, confirmation = confirmation) }
             desktop {
                 name = Product.NAME
-                options { _ -> mainWindowOptions() }
+                options { _ -> engineWindowOptions() }
                 state { window -> rememberStateOf(window) }
                 titleBar { session, window, title ->
-                    center { WindowTitle(title) }
-                    if (window.kind.id == MainWindow.id) {
+                    val project = windows.controllerOf(window)
+                    val name = project?.run { state.value.project?.name }
+                    project?.let { controller ->
+                        start {
+                            ProjectMenu(
+                                controller = controller,
+                                onShow = { session.launch { windows.showStart() } },
+                                onClose = { session.launch { windows.close(window) } },
+                            )
+                        }
+                    }
+                    if (title != name) center { WindowTitle(title) }
+                    if (windows.isMain(window)) {
                         end { SettingsButton(onClick = { session.launch { show(settings) } }) }
                     }
                 }
@@ -67,6 +80,13 @@ internal suspend fun DesktopSession.show(settings: SettingsAddon) {
 
 @Composable
 private fun rememberStateOf(window: WindowHandle): ChromeWindowState {
-    if (window.kind.id == SETTINGS_WINDOW) return rememberSettingsWindowState()
-    return rememberMainWindowState()
+    val id = window.kind.id
+    if (id == SETTINGS_WINDOW) return rememberSettingsWindowState()
+    return rememberMainWindowStateOf(id)
+}
+
+@Composable
+private fun rememberMainWindowStateOf(id: String): ChromeWindowState {
+    if (id == START_WINDOW) return rememberStartWindowState()
+    return rememberProjectWindowState()
 }

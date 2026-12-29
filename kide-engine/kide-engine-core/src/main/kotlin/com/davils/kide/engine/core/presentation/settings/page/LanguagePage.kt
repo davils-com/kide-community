@@ -19,7 +19,7 @@ package com.davils.kide.engine.core.presentation.settings.page
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.davils.kide.engine.core.domain.model.language.LanguageOption
+import com.davils.kide.engine.core.presentation.labelOf
 import com.davils.kide.engine.core.presentation.settings.controller.language.LanguageController
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
@@ -49,12 +49,4 @@ internal fun LanguagePage(controller: LanguageController) {
             }
         }
     }
-}
-
-@Composable
-private fun labelOf(option: LanguageOption): String {
-    if (!option.isDraft) return option.name
-    val texts = EngineTexts.settings.language
-    val message = texts.draft(option.name)
-    return message.text()
 }

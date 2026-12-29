@@ -69,8 +69,6 @@ import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
 import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.fixture.EnglishHeadings
 import com.davils.kide.engine.core.fixture.scoped
-import com.davils.kide.engine.core.presentation.main.Home
-import com.davils.kide.engine.core.presentation.main.MainWindow
 import com.davils.kide.engine.core.presentation.settings.DiscardDialog
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW_SIZE
 import com.davils.kide.engine.core.presentation.settings.SettingsWindowController
@@ -378,25 +376,6 @@ class EngineShellTest : FunSpec({
                 countOf(QUESTION) shouldBe 0
                 onNode(isFocused()).performKeyInput { pressKey(Key.Enter) }
                 waitUntil { countOf(QUESTION) == 1 }
-            }
-        }
-
-        test("shows the main window without a menu") {
-            scoped { scope ->
-                val navigation = testNavigation(scope) {
-                    windows(MainWindow)
-                    destinations(Home)
-                }
-                val window = navigation.awaitWindow(MainWindow)
-                runComposeUiTest {
-                    setContent {
-                        ApplicationThemeProvider(theme = Theme.dark()) {
-                            WindowContent(router = navigation.router, window = window, shell = EngineShell)
-                        }
-                    }
-                    onNodeWithText(LOG).assertDoesNotExist()
-                }
-                val _ = navigation.stop()
             }
         }
     }

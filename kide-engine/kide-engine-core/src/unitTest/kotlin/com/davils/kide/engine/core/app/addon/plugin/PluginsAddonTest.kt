@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.app.addon.plugin
 
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
@@ -30,11 +31,16 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.loader.LoaderEvent
 import com.davils.kide.engine.core.app.EngineShell
+import com.davils.kide.engine.core.data.source.project.ProjectSource
 import com.davils.kide.engine.core.fixture.PluginArchives
 import com.davils.kide.engine.core.fixture.configFile
 import com.davils.kide.engine.core.fixture.enforcing
 import com.davils.kide.engine.core.fixture.plugins
+import com.davils.kide.engine.core.fixture.project.createProject
+import com.davils.kide.engine.core.fixture.project.finishOnboarding
+import com.davils.kide.engine.core.fixture.project.tree
 import com.davils.kide.engine.core.fixture.running
+import com.davils.kide.sdk.core.project.Projects
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
@@ -63,6 +69,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private val POLL: Duration = 100.milliseconds
 private val SETTINGS: AddonId = AddonId("com.davils.kide.settings")
+private val PROJECTS: AddonId = AddonId(Projects.ADDON)
 private const val SETTINGS_FILE: String = "com-davils-note.yaml"
 
 private val Application.router: Router
@@ -91,6 +98,7 @@ class PluginsAddonTest : FunSpec({
                 val links = application.router.links
                 val places = listOf("/plugins/com.davils.note/note", "/settings/plugins/com.davils.note")
                 application.installed(archives)
+                val _ = application.createProject("Nori", tempdir(), application.finishOnboarding())
                 places.filterNot { place -> links.open(place).isSuccess } shouldBe emptyList()
                 application.plugins.enable(id = PluginArchives.NOTE, isEnabled = false) shouldBe null
                 val left = links.open(places.first())
@@ -102,6 +110,10 @@ class PluginsAddonTest : FunSpec({
             val archives = PluginArchives.create()
             running(tempdir()) { application ->
                 application.installed(archives)
+                val work = tempdir()
+                val start = application.finishOnboarding()
+                val _ = application.createProject(name = "Nori", location = work, start = start, kind = "Notes")
+                work.resolve("Nori").tree().keys shouldBe setOf(".kide/project.yaml", "notes/Nori.md")
                 coroutineScope {
                     val topic = application.host.events[LoaderEvent.TOPIC]
                     val events = topic.events()
@@ -112,11 +124,16 @@ class PluginsAddonTest : FunSpec({
                     application.plugins.uninstall(id = PluginArchives.NOTE, isErasing = true) shouldBe null
                     val memory = ManagementFactory.getMemoryMXBean()
                     while (!gone.isCompleted) {
+                        Snapshot.sendApplyNotifications()
                         memory.gc()
                         delay(POLL)
                     }
                     val last = gone.await()
                     val _ = last.payload.shouldBeInstanceOf<LoaderEvent.Collected>()
+                    val addons = application.host.addons
+                    val projects = addons.find(PROJECTS, ProjectSource::class).shouldNotBeNull()
+                    projects.templates.current() shouldBe emptyList()
+                    projects.records.current().map { project -> project.name } shouldBe listOf("Nori")
                 }
             }
         }

@@ -44,5 +44,8 @@ internal class NotePlugin : Plugin<Note>({
 
     val page = page(NoteRoute, id = "note", title = Message.of("Note")) { note -> BasicText(note.text) }
     menu(Menus.Main) { item(page) }
+    projectTemplate(id = "notes", title = Message.of("Notes")) { note ->
+        text(path = "notes/$name.md", text = note.text)
+    }
     tray { note -> item(label = note.text, onClick = {}) }
 })

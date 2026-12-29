@@ -17,16 +17,21 @@
 package com.davils.kide.engine.core.app
 
 import androidx.compose.runtime.Composable
-import com.davils.kide.engine.core.presentation.main.MainShell
+import com.davils.kide.engine.core.presentation.project.PROJECT_WINDOW
+import com.davils.kide.engine.core.presentation.project.ProjectShell
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.settings.SettingsShell
+import com.davils.kiro.application.addon.navigation.shell.PlainShell
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.ShellScope
 
 internal object EngineShell : Shell {
+    private val plain: Shell = PlainShell()
+    private val shells: Map<String, Shell> = mapOf(SETTINGS_WINDOW to SettingsShell, PROJECT_WINDOW to ProjectShell)
+
     @Composable
     override fun ShellScope.Content() {
-        val shell = SettingsShell.takeIf { window.kind.id == SETTINGS_WINDOW } ?: MainShell
+        val shell = shells[window.kind.id] ?: plain
         val scope = this
         with(shell) { scope.Content() }
     }

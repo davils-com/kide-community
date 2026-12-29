@@ -66,9 +66,9 @@ private fun Candidate(candidate: PluginCandidate) {
     warningOf(candidate)?.let { warning ->
         Alert(variant = AlertVariant.Warning, icon = Lucide.Info) { AlertDescription(warning.text()) }
     }
-    candidate.publisher?.let { publisher ->
-        Detail(label = texts.publisher, hint = texts.fingerprint(publisher.fingerprint)) {
-            Text(publisher.name)
+    candidate.publisher?.let { (val name, val fingerprint) ->
+        Detail(label = texts.publisher, hint = texts.fingerprint(fingerprint)) {
+            Text(name)
         }
     }
     if (candidate.capabilities.isNotEmpty()) {
@@ -111,6 +111,6 @@ private fun warningOf(candidate: PluginCandidate): Message? {
 @Composable
 private fun nameOf(capability: String): String {
     val texts = EngineTexts.settings.plugins.capability
-    val names = mapOf(Capabilities.FILES.name to texts.files)
+    val names = mapOf(Capabilities.FILES.name to texts.files, Capabilities.PROJECTS.name to texts.projects)
     return names[capability]?.text() ?: capability
 }

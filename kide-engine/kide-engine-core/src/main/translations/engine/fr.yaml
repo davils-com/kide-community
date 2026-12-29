@@ -115,6 +115,7 @@ settings:
       failed: Ne fonctionne pas
     capability:
       files: Lit et écrit des fichiers de Kide
+      projects: Lit et écrit dans les projets ouverts
     offer:
       title: 'Installer {$plugin :string} {$version :string} ?'
       replace: 'Remplacer {$plugin :string} {$installed :string} par {$version :string} ?'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'Ces extensions en ont encore besoin : {$plugins :string}'
       failed: L’extension n’a pas pu être démarrée ou arrêtée. Le journal en dit plus.
       notSaved: La modification n’a pas pu être enregistrée.
+
+start:
+  onboarding:
+    title: Configurer Kide
+    back: Retour
+    next: Suivant
+    finish: Commencer
+    later: Tu peux le changer à tout moment dans les paramètres.
+    welcome:
+      step: Bienvenue
+      title: Bienvenue dans Kide
+      description: Choisis l’apparence et la langue de Kide. Cela ne prend qu’un instant.
+    theme:
+      step: Thème
+      title: Clair ou sombre ?
+      description: Essaie, Kide change tout de suite.
+    language:
+      step: Langue
+      title: Quelle langue veux-tu utiliser ?
+      description: Choisis-en une, Kide la parle tout de suite.
+  projects:
+    title: Projets
+    search: Rechercher des projets
+    nothing: Aucun projet trouvé
+    open: Ouvrir
+    new: Nouveau projet
+    missing: Dossier introuvable
+    now: À l’instant
+    remove: 'Retirer {$project :string} de la liste'
+    none:
+      title: Aucun projet pour le moment
+      description: Crée un nouveau projet ou ouvre un dossier existant.
+    path:
+      title: Ouvrir un projet
+      description: Ce système ne propose pas de boîte de dialogue pour choisir un dossier. Saisis son chemin complet.
+      label: Dossier
+  creation:
+    title: Nouveau projet
+    name: Nom
+    location: Emplacement
+    choose: Choisir un dossier
+    place: 'Sera créé dans {$path :string}'
+    kind:
+      label: Type de projet
+      empty: Projet vide
+      emptyHint: Un dossier qui ne contient que les paramètres du projet.
+    create: Créer
+  problem:
+    title: Cela n’a pas fonctionné
+    noName: Saisis un nom.
+    badName: 'Ce nom ne convient pas à un dossier sur tous les systèmes. Évite les caractères comme / : * ? et les noms comme CON.'
+    badLocation: Saisis le chemin complet d’un dossier.
+    occupied: Il y a déjà des fichiers à cet endroit. Choisis un autre nom ou un autre emplacement.
+    notWritable: Kide ne peut pas écrire dans ce dossier.
+    missing: Ce dossier n’existe pas.
+    unreadable: Kide ne peut pas lire le fichier .kide/project.yaml de ce projet. Il reste inchangé.
+    tooNew: Ce projet vient d’une version plus récente de Kide. Mets Kide à jour pour l’ouvrir.
+    templateFailed: Le plugin de ce type de projet a échoué. Rien n’a été créé.
+    failed: Kide n’a pas pu ouvrir ou créer le projet. Le journal en dit plus.
+
+project:
+  menu: 'Projet {$project :string}'
+  show: Afficher les projets
+  close: Fermer le projet
+  hint: Les plugins ajoutent leurs pages ici. Tu peux les installer dans les paramètres.

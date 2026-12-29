@@ -115,6 +115,7 @@ settings:
       failed: Läuft nicht
     capability:
       files: Liest und schreibt Dateien von Kide
+      projects: Liest und schreibt in geöffneten Projekten
     offer:
       title: '{$plugin :string} {$version :string} installieren?'
       replace: '{$plugin :string} {$installed :string} durch {$version :string} ersetzen?'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'Diese Plugins brauchen es noch: {$plugins :string}'
       failed: Das Plugin ließ sich nicht starten oder beenden. Mehr steht im Protokoll.
       notSaved: Die Änderung konnte nicht gespeichert werden.
+
+start:
+  onboarding:
+    title: Kide einrichten
+    back: Zurück
+    next: Weiter
+    finish: Loslegen
+    later: Du kannst das jederzeit in den Einstellungen ändern.
+    welcome:
+      step: Willkommen
+      title: Willkommen bei Kide
+      description: Wähle, wie Kide aussieht und welche Sprache es spricht. Das dauert nur einen Moment.
+    theme:
+      step: Theme
+      title: Hell oder dunkel?
+      description: Probier es aus, Kide wechselt sofort.
+    language:
+      step: Sprache
+      title: Welche Sprache möchtest du verwenden?
+      description: Wähle eine aus, Kide spricht sie sofort.
+  projects:
+    title: Projekte
+    search: Projekte durchsuchen
+    nothing: Kein Projekt gefunden
+    open: Öffnen
+    new: Neues Projekt
+    missing: Ordner nicht gefunden
+    now: Gerade eben
+    remove: '{$project :string} aus der Liste entfernen'
+    none:
+      title: Noch keine Projekte
+      description: Erstelle ein neues Projekt oder öffne einen vorhandenen Ordner.
+    path:
+      title: Projekt öffnen
+      description: Dieses System bietet keinen Dialog zur Ordnerauswahl. Gib den vollständigen Pfad ein.
+      label: Ordner
+  creation:
+    title: Neues Projekt
+    name: Name
+    location: Speicherort
+    choose: Ordner wählen
+    place: 'Wird erstellt in {$path :string}'
+    kind:
+      label: Projektart
+      empty: Leeres Projekt
+      emptyHint: Ein Ordner, der nur die Einstellungen des Projekts enthält.
+    create: Erstellen
+  problem:
+    title: Das hat nicht geklappt
+    noName: Gib einen Namen ein.
+    badName: 'Dieser Name eignet sich nicht auf jedem System als Ordnername. Vermeide Zeichen wie / : * ? und Namen wie CON.'
+    badLocation: Gib den vollständigen Pfad eines Ordners ein.
+    occupied: Hier liegen schon Dateien. Wähle einen anderen Namen oder Speicherort.
+    notWritable: Kide kann in diesen Ordner nicht schreiben.
+    missing: Diesen Ordner gibt es nicht.
+    unreadable: Kide kann die Datei .kide/project.yaml dieses Projekts nicht lesen. Sie bleibt unverändert.
+    tooNew: Dieses Projekt stammt aus einer neueren Version von Kide. Aktualisiere Kide, um es zu öffnen.
+    templateFailed: Das Plugin dieser Projektart ist gescheitert. Es wurde nichts erstellt.
+    failed: Kide konnte das Projekt nicht öffnen oder erstellen. Mehr steht im Protokoll.
+
+project:
+  menu: 'Projekt {$project :string}'
+  show: Projekte anzeigen
+  close: Projekt schließen
+  hint: Hier fügen Plugins ihre Seiten hinzu. Du kannst sie in den Einstellungen installieren.

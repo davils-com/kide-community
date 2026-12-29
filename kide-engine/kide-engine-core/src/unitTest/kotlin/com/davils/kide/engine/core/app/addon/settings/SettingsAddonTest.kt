@@ -16,6 +16,8 @@
 
 package com.davils.kide.engine.core.app.addon.settings
 
+import com.davils.kide.engine.core.fixture.project.createProject
+import com.davils.kide.engine.core.fixture.project.finishOnboarding
 import com.davils.kide.engine.core.fixture.running
 import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.settings.appearanceDestination
@@ -39,6 +41,7 @@ class SettingsAddonTest : FunSpec({
 
         test("are found by the navigation of the engine") {
             running(tempdir()) { application ->
+                val _ = application.createProject("Nori", tempdir(), application.finishOnboarding())
                 val addons = application.host.addons
                 val router = addons.find(Navigation).shouldNotBeNull()
                 val opened = listOf("appearance", "language", "log").map { page ->

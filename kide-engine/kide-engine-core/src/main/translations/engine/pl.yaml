@@ -115,6 +115,7 @@ settings:
       failed: Nie działa
     capability:
       files: Odczytuje i zapisuje pliki Kide
+      projects: Odczytuje i zapisuje w otwartych projektach
     offer:
       title: 'Zainstalować {$plugin :string} {$version :string}?'
       replace: 'Zastąpić {$plugin :string} {$installed :string} wersją {$version :string}?'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'Te wtyczki nadal jej potrzebują: {$plugins :string}'
       failed: Nie udało się uruchomić lub zatrzymać wtyczki. Więcej informacji zawiera dziennik.
       notSaved: Nie udało się zapisać zmiany.
+
+start:
+  onboarding:
+    title: Skonfiguruj Kide
+    back: Wstecz
+    next: Dalej
+    finish: Zaczynamy
+    later: Możesz to w każdej chwili zmienić w ustawieniach.
+    welcome:
+      step: Witaj
+      title: Witaj w Kide
+      description: Wybierz wygląd i język Kide. To zajmie tylko chwilę.
+    theme:
+      step: Motyw
+      title: Jasny czy ciemny?
+      description: Wypróbuj, Kide zmienia się od razu.
+    language:
+      step: Język
+      title: Jakiego języka chcesz używać?
+      description: Wybierz jeden, a Kide od razu się nim posłuży.
+  projects:
+    title: Projekty
+    search: Szukaj projektów
+    nothing: Nie znaleziono projektu
+    open: Otwórz
+    new: Nowy projekt
+    missing: Nie znaleziono folderu
+    now: Przed chwilą
+    remove: 'Usuń {$project :string} z listy'
+    none:
+      title: Brak projektów
+      description: Utwórz nowy projekt lub otwórz istniejący folder.
+    path:
+      title: Otwórz projekt
+      description: Ten system nie ma okna wyboru folderu. Podaj pełną ścieżkę.
+      label: Folder
+  creation:
+    title: Nowy projekt
+    name: Nazwa
+    location: Lokalizacja
+    choose: Wybierz folder
+    place: 'Zostanie utworzony w {$path :string}'
+    kind:
+      label: Rodzaj projektu
+      empty: Pusty projekt
+      emptyHint: Folder zawierający tylko ustawienia projektu.
+    create: Utwórz
+  problem:
+    title: Nie udało się
+    noName: Podaj nazwę.
+    badName: 'Ta nazwa nie nadaje się na folder w każdym systemie. Unikaj znaków takich jak / : * ? i nazw takich jak CON.'
+    badLocation: Podaj pełną ścieżkę folderu.
+    occupied: W tym miejscu są już pliki. Wybierz inną nazwę lub lokalizację.
+    notWritable: Kide nie może zapisywać w tym folderze.
+    missing: Ten folder nie istnieje.
+    unreadable: Kide nie może odczytać pliku .kide/project.yaml tego projektu. Plik pozostaje bez zmian.
+    tooNew: Ten projekt pochodzi z nowszej wersji Kide. Zaktualizuj Kide, aby go otworzyć.
+    templateFailed: Wtyczka tego rodzaju projektu zawiodła. Nic nie utworzono.
+    failed: Kide nie mógł otworzyć ani utworzyć projektu. Więcej informacji zawiera dziennik.
+
+project:
+  menu: 'Projekt {$project :string}'
+  show: Pokaż projekty
+  close: Zamknij projekt
+  hint: Tutaj wtyczki dodają swoje strony. Możesz je zainstalować w ustawieniach.

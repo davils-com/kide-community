@@ -115,6 +115,7 @@ settings:
       failed: لا تعمل
     capability:
       files: تقرأ ملفات Kide وتكتبها
+      projects: يقرأ ويكتب في المشاريع المفتوحة
     offer:
       title: 'هل تريد تثبيت {$plugin :string} {$version :string}؟'
       replace: 'هل تريد استبدال {$plugin :string} {$installed :string} بالإصدار {$version :string}؟'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'لا تزال هذه الإضافات بحاجة إليها: {$plugins :string}'
       failed: تعذر تشغيل الإضافة أو إيقافها. يوضح السجل المزيد.
       notSaved: تعذر حفظ التغيير.
+
+start:
+  onboarding:
+    title: إعداد Kide
+    back: رجوع
+    next: التالي
+    finish: ابدأ
+    later: يمكنك تغيير ذلك في أي وقت من الإعدادات.
+    welcome:
+      step: مرحبًا
+      title: مرحبًا بك في Kide
+      description: اختر مظهر Kide ولغته. لن يستغرق الأمر سوى لحظة.
+    theme:
+      step: السمة
+      title: فاتح أم داكن؟
+      description: جرّب ذلك، يتغيّر Kide على الفور.
+    language:
+      step: اللغة
+      title: ما اللغة التي تريد استخدامها؟
+      description: اختر لغة وسيتحدث بها Kide على الفور.
+  projects:
+    title: المشاريع
+    search: البحث في المشاريع
+    nothing: لم يتم العثور على مشروع
+    open: فتح
+    new: مشروع جديد
+    missing: لم يتم العثور على المجلد
+    now: الآن
+    remove: 'إزالة {$project :string} من القائمة'
+    none:
+      title: لا توجد مشاريع بعد
+      description: أنشئ مشروعًا جديدًا أو افتح مجلدًا موجودًا.
+    path:
+      title: فتح مشروع
+      description: لا يوفر هذا النظام نافذة لاختيار مجلد. أدخل المسار الكامل.
+      label: المجلد
+  creation:
+    title: مشروع جديد
+    name: الاسم
+    location: الموقع
+    choose: اختيار مجلد
+    place: 'سيتم إنشاؤه في {$path :string}'
+    kind:
+      label: نوع المشروع
+      empty: مشروع فارغ
+      emptyHint: مجلد لا يحتوي إلا على إعدادات المشروع.
+    create: إنشاء
+  problem:
+    title: لم ينجح ذلك
+    noName: أدخل اسمًا.
+    badName: 'لا يصلح هذا الاسم لمجلد على كل الأنظمة. تجنّب رموزًا مثل / : * ? وأسماء مثل CON.'
+    badLocation: أدخل المسار الكامل لمجلد.
+    occupied: توجد ملفات في هذا المكان بالفعل. اختر اسمًا أو موقعًا آخر.
+    notWritable: لا يمكن لـ Kide الكتابة في هذا المجلد.
+    missing: هذا المجلد غير موجود.
+    unreadable: لا يمكن لـ Kide قراءة الملف .kide/project.yaml لهذا المشروع. يبقى الملف دون تغيير.
+    tooNew: أُنشئ هذا المشروع بإصدار أحدث من Kide. حدّث Kide لفتحه.
+    templateFailed: فشلت الإضافة الخاصة بهذا النوع من المشاريع. لم يتم إنشاء أي شيء.
+    failed: تعذّر على Kide فتح المشروع أو إنشاؤه. يحتوي السجل على مزيد من التفاصيل.
+
+project:
+  menu: 'المشروع {$project :string}'
+  show: عرض المشاريع
+  close: إغلاق المشروع
+  hint: تضيف الإضافات صفحاتها هنا. يمكنك تثبيتها من الإعدادات.

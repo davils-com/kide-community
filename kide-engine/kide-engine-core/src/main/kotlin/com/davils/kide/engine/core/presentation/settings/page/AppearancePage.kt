@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.presentation.settings.page
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,13 +24,14 @@ import com.davils.kide.engine.core.domain.model.Setting
 import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
+import com.davils.kide.engine.core.presentation.icon
+import com.davils.kide.engine.core.presentation.label
 import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsField
 import com.davils.kide.engine.core.presentation.settings.page.form.SettingsForm
 import com.davils.kide.engine.core.presentation.settings.page.form.WholeNumberInput
 import com.davils.kide.engine.core.presentation.settings.page.search.Findable
 import com.davils.kide.engine.core.texts.EngineTexts
-import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.alertdialog.AlertDialog
@@ -47,11 +49,6 @@ import com.davils.kiro.ui.components.segmentgroup.SegmentGroup
 import com.davils.kiro.ui.components.select.Select
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.translation.text
-import com.davils.kiro.ui.icons.IconGraphic
-import com.davils.kiro.ui.icons.lucide.Lucide
-import com.davils.kiro.ui.icons.lucide.Monitor
-import com.davils.kiro.ui.icons.lucide.Moon
-import com.davils.kiro.ui.icons.lucide.Sun
 
 private const val PERCENT: Double = 100.0
 
@@ -59,11 +56,11 @@ private const val PERCENT: Double = 100.0
 internal fun AppearancePage(controller: AppearanceController) {
     val state by controller.state.collectAsState()
     val texts = EngineTexts.settings.appearance
-    val display = state.display
+    (val scheme, val fontSize, val interfaceScale) = state.display
     SettingsForm(title = texts.title, isFailed = state.isFailed) {
-        ColorSchemeField(scheme = display.scheme, onChange = controller::recolor)
-        FontSizeField(size = display.fontSize, onChange = controller::resize)
-        InterfaceScaleField(scale = display.interfaceScale, onChange = controller::rescale)
+        ColorSchemeField(scheme = scheme, onChange = controller::recolor)
+        FontSizeField(size = fontSize, onChange = controller::resize)
+        InterfaceScaleField(scale = interfaceScale, onChange = controller::rescale)
         Findable(texts.reset) {
             Field {
                 Button(onClick = controller::ask, variant = ButtonVariant.Destructive) { Text(texts.reset.text()) }
@@ -95,7 +92,7 @@ private fun ResetDialog(isOpen: Boolean, controller: AppearanceController) {
 @Composable
 private fun ColorSchemeField(scheme: Setting<ColorScheme>, onChange: (ColorScheme) -> Unit) {
     val texts = EngineTexts.settings.appearance.scheme
-    val options = ColorScheme.entries.map { entry -> Triple(entry, iconOf(entry), nameOf(entry)) }
+    val options = ColorScheme.entries.map { entry -> Triple(entry, entry.icon, entry.label) }
     SettingsField(label = texts.label, hint = texts.hint, isEnforced = scheme.isEnforced) {
         SegmentGroup(selected = scheme.value, onSelectedChange = onChange, enabled = !scheme.isEnforced) {
             options.forEach { [option, icon, name] ->
@@ -105,21 +102,6 @@ private fun ColorSchemeField(scheme: Setting<ColorScheme>, onChange: (ColorSchem
                 }
             }
         }
-    }
-}
-
-private fun iconOf(scheme: ColorScheme): IconGraphic = when (scheme) {
-    ColorScheme.System -> Lucide.Monitor
-    ColorScheme.Light -> Lucide.Sun
-    ColorScheme.Dark -> Lucide.Moon
-}
-
-private fun nameOf(scheme: ColorScheme): Message {
-    val texts = EngineTexts.settings.appearance.scheme
-    return when (scheme) {
-        ColorScheme.System -> texts.system
-        ColorScheme.Light -> texts.light
-        ColorScheme.Dark -> texts.dark
     }
 }
 

@@ -47,7 +47,7 @@ private val PATIENCE: Duration = 10.seconds
 
 private val PAUSE: Duration = 20.milliseconds
 
-private fun draftPage(decision: StateFlow<LeaveDecision>): Destination<DraftRoute, DraftController> =
+internal fun draftPage(decision: StateFlow<LeaveDecision>): Destination<DraftRoute, DraftController> =
     destination(id = DRAFT, path = DRAFT) {
         decode { DraftRoute }
         title { _ -> "Draft" }

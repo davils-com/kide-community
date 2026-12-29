@@ -115,6 +115,7 @@ settings:
       failed: Çalışmıyor
     capability:
       files: Kide dosyalarını okur ve yazar
+      projects: Açık projelerde okur ve yazar
     offer:
       title: '{$plugin :string} {$version :string} yüklensin mi?'
       replace: '{$plugin :string} {$installed :string}, {$version :string} ile değiştirilsin mi?'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'Şu eklentilerin ona hâlâ ihtiyacı var: {$plugins :string}'
       failed: Eklenti başlatılamadı veya durdurulamadı. Ayrıntılar günlükte yer alıyor.
       notSaved: Değişiklik kaydedilemedi.
+
+start:
+  onboarding:
+    title: Kide kurulumu
+    back: Geri
+    next: İleri
+    finish: Başla
+    later: Bunu istediğin zaman ayarlardan değiştirebilirsin.
+    welcome:
+      step: Hoş geldin
+      title: Kide’ye hoş geldin
+      description: Kide’nin görünümünü ve dilini seç. Yalnızca bir an sürer.
+    theme:
+      step: Tema
+      title: Açık mı, koyu mu?
+      description: Dene, Kide hemen değişir.
+    language:
+      step: Dil
+      title: Hangi dili kullanmak istersin?
+      description: Birini seç, Kide hemen o dilde konuşur.
+  projects:
+    title: Projeler
+    search: Projelerde ara
+    nothing: Proje bulunamadı
+    open: Aç
+    new: Yeni proje
+    missing: Klasör bulunamadı
+    now: Az önce
+    remove: '{$project :string} projesini listeden kaldır'
+    none:
+      title: Henüz proje yok
+      description: Yeni bir proje oluştur veya var olan bir klasörü aç.
+    path:
+      title: Proje aç
+      description: Bu sistemde klasör seçme penceresi yok. Tam yolu gir.
+      label: Klasör
+  creation:
+    title: Yeni proje
+    name: Ad
+    location: Konum
+    choose: Klasör seç
+    place: 'Şurada oluşturulacak: {$path :string}'
+    kind:
+      label: Proje türü
+      empty: Boş proje
+      emptyHint: Yalnızca proje ayarlarını içeren bir klasör.
+    create: Oluştur
+  problem:
+    title: Bu işe yaramadı
+    noName: Bir ad gir.
+    badName: 'Bu ad her sistemde klasör adı olarak kullanılamaz. / : * ? gibi karakterlerden ve CON gibi adlardan kaçın.'
+    badLocation: Bir klasörün tam yolunu gir.
+    occupied: Burada zaten dosyalar var. Başka bir ad veya konum seç.
+    notWritable: Kide bu klasöre yazamıyor.
+    missing: Bu klasör yok.
+    unreadable: Kide bu projenin .kide/project.yaml dosyasını okuyamıyor. Dosya değiştirilmez.
+    tooNew: Bu proje Kide’nin daha yeni bir sürümünden geliyor. Açmak için Kide’yi güncelle.
+    templateFailed: Bu proje türünün eklentisi başarısız oldu. Hiçbir şey oluşturulmadı.
+    failed: Kide projeyi açamadı veya oluşturamadı. Ayrıntılar günlükte.
+
+project:
+  menu: 'Proje {$project :string}'
+  show: Projeleri göster
+  close: Projeyi kapat
+  hint: Eklentiler sayfalarını buraya ekler. Onları ayarlardan yükleyebilirsin.

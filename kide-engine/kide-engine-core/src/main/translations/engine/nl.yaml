@@ -115,6 +115,7 @@ settings:
       failed: Werkt niet
     capability:
       files: Leest en schrijft bestanden van Kide
+      projects: Leest en schrijft in geopende projecten
     offer:
       title: '{$plugin :string} {$version :string} installeren?'
       replace: '{$plugin :string} {$installed :string} vervangen door {$version :string}?'
@@ -148,3 +149,68 @@ settings:
       stillNeeded: 'Deze plug-ins hebben hem nog nodig: {$plugins :string}'
       failed: De plug-in kon niet worden gestart of gestopt. Het logboek vertelt meer.
       notSaved: De wijziging kon niet worden opgeslagen.
+
+start:
+  onboarding:
+    title: Kide instellen
+    back: Terug
+    next: Volgende
+    finish: Aan de slag
+    later: Je kunt dit altijd wijzigen in de instellingen.
+    welcome:
+      step: Welkom
+      title: Welkom bij Kide
+      description: Kies hoe Kide eruitziet en welke taal het spreekt. Dat duurt maar even.
+    theme:
+      step: Thema
+      title: Licht of donker?
+      description: Probeer het uit, Kide verandert meteen.
+    language:
+      step: Taal
+      title: Welke taal wil je gebruiken?
+      description: Kies er een en Kide spreekt die meteen.
+  projects:
+    title: Projecten
+    search: Projecten zoeken
+    nothing: Geen project gevonden
+    open: Openen
+    new: Nieuw project
+    missing: Map niet gevonden
+    now: Zojuist
+    remove: '{$project :string} uit de lijst verwijderen'
+    none:
+      title: Nog geen projecten
+      description: Maak een nieuw project of open een bestaande map.
+    path:
+      title: Een project openen
+      description: Dit systeem heeft geen dialoogvenster om een map te kiezen. Voer het volledige pad in.
+      label: Map
+  creation:
+    title: Nieuw project
+    name: Naam
+    location: Locatie
+    choose: Een map kiezen
+    place: 'Wordt gemaakt in {$path :string}'
+    kind:
+      label: Soort project
+      empty: Leeg project
+      emptyHint: Een map met alleen de instellingen van het project.
+    create: Maken
+  problem:
+    title: Dat is niet gelukt
+    noName: Voer een naam in.
+    badName: 'Deze naam is niet op elk systeem geschikt als mapnaam. Vermijd tekens zoals / : * ? en namen zoals CON.'
+    badLocation: Voer het volledige pad van een map in.
+    occupied: Hier staan al bestanden. Kies een andere naam of locatie.
+    notWritable: Kide kan niet naar deze map schrijven.
+    missing: Deze map bestaat niet.
+    unreadable: Kide kan het bestand .kide/project.yaml van dit project niet lezen. Het blijft ongewijzigd.
+    tooNew: Dit project komt uit een nieuwere versie van Kide. Werk Kide bij om het te openen.
+    templateFailed: De plug-in van dit soort project is mislukt. Er is niets gemaakt.
+    failed: Kide kon het project niet openen of maken. In het logboek staat meer.
+
+project:
+  menu: 'Project {$project :string}'
+  show: Projecten tonen
+  close: Project sluiten
+  hint: Hier voegen plug-ins hun pagina’s toe. Je kunt ze installeren in de instellingen.
