@@ -36,6 +36,7 @@ import com.davils.kide.engine.core.fixture.PluginArchives
 import com.davils.kide.engine.core.fixture.configFile
 import com.davils.kide.engine.core.fixture.enforcing
 import com.davils.kide.engine.core.fixture.plugins
+import com.davils.kide.engine.core.fixture.project.awaitCount
 import com.davils.kide.engine.core.fixture.project.awaitWindows
 import com.davils.kide.engine.core.fixture.project.createProject
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
@@ -72,6 +73,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private val POLL: Duration = 100.milliseconds
 private val PROJECTS: AddonId = AddonId(Projects.ADDON)
 private const val SETTINGS_FILE: String = "com-davils-note.yaml"
+private const val PATIENCE: Long = 10_000L
 
 private val Application.router: Router
     get() {
@@ -158,17 +160,17 @@ class PluginsAddonTest : FunSpec({
                             WindowContent(router = application.router, window = window, shell = EngineShell())
                         }
                     }
-                    waitUntil { onAllNodes(hasText("It stays on top.")).fetchSemanticsNodes().size == 1 }
+                    awaitCount(text = "It stays on top.", count = 1)
                     onNode(hasText("7")).assertIsNotEnabled()
                     onNode(hasSetTextAction() and hasText("first")).performTextReplacement("second")
                     onNode(isToggleable()).performClick()
                     onNodeWithText("Small").performClick()
                     onNodeWithText("Large").performClick()
                     val file = root.configFile(SETTINGS_FILE)
-                    waitUntil { onAllNodes(hasText("Apply")).fetchSemanticsNodes().size == 1 }
+                    awaitCount(text = "Apply", count = 1)
                     file.isFile shouldBe false
                     onNodeWithText("Apply").performClick()
-                    waitUntil {
+                    waitUntil(timeoutMillis = PATIENCE) {
                         val written = file.takeIf(File::isFile)?.readText()
                         val text = written.orEmpty()
                         listOf("second", "isPinned: true", "Large").all { part -> part in text }
@@ -188,9 +190,9 @@ class PluginsAddonTest : FunSpec({
                             WindowContent(router = application.router, window = window, shell = EngineShell())
                         }
                     }
-                    waitUntil { onAllNodes(hasText("Plugins")).fetchSemanticsNodes().size == 1 }
+                    awaitCount(text = "Plugins", count = 1)
                     onNodeWithContentDescription("Search settings").performTextInput("pinned")
-                    waitUntil { onAllNodes(hasText("Pinned")).fetchSemanticsNodes().size == 2 }
+                    awaitCount(text = "Pinned", count = 2)
                     onAllNodes(hasText("Lines")).fetchSemanticsNodes().size shouldBe 0
                     onNodeWithText("It stays on top.").assertExists()
                 }

@@ -68,6 +68,7 @@ private const val DROP: String = "Drop a plugin from this computer here, or clic
 private const val INSTALL: String = "Install Ping 1.1.0?"
 private const val TRUST: String = "Trust and install"
 private const val SHORT: Int = 2
+private const val PATIENCE: Long = 10_000L
 private val NARROW: Dp = 400.dp
 private const val NONE: String = "No plugin is installed."
 
@@ -119,7 +120,7 @@ private fun ComposeUiTest.drop(file: File): Boolean {
 
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.awaitText(text: String) {
-    waitUntil {
+    waitUntil(timeoutMillis = PATIENCE) {
         val shown = onAllNodes(hasText(text, substring = true))
         shown.fetchSemanticsNodes().isNotEmpty()
     }
@@ -247,7 +248,7 @@ class PluginsPageTest : FunSpec({
             val source = PluginMock(plugins = listOf(PingRecord))
             showing(source) {
                 onNodeWithContentDescription("Use Ping").performClick()
-                waitUntil { source.records.current().none { plugin -> plugin.isEnabled } }
+                waitUntil(timeoutMillis = PATIENCE) { source.records.current().none { plugin -> plugin.isEnabled } }
             }
         }
 

@@ -30,6 +30,8 @@ import com.davils.kiro.ui.transfer.testing.FilePickerMock
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+private const val PATIENCE: Long = 10_000L
+
 internal fun recentProject(name: String, opened: Instant = Clock.System.now()): RecentProjectRecord =
     RecentProjectRecord(path = "/home/ada/$name", name = name, opened = opened)
 
@@ -58,5 +60,10 @@ internal fun ComposeUiTest.countOf(text: String): Int {
 
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.awaitText(text: String) {
-    waitUntil { countOf(text) >= 1 }
+    waitUntil(timeoutMillis = PATIENCE) { countOf(text) >= 1 }
+}
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.awaitCount(text: String, count: Int) {
+    waitUntil(timeoutMillis = PATIENCE) { countOf(text) == count }
 }

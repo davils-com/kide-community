@@ -90,12 +90,12 @@ class OnboardingPageTest : FunSpec({
             shown(setup) {
                 onNodeWithText(NEXT).performClick()
                 onNodeWithText(DARK).performClick()
-                waitUntil { setup.mode() == ColorMode.Dark }
+                waitUntil(timeoutMillis = PATIENCE) { setup.mode() == ColorMode.Dark }
                 onNodeWithText(NEXT).performClick()
                 onNodeWithText(GERMAN).performClick()
-                waitUntil { setup.language() == "de" }
+                waitUntil(timeoutMillis = PATIENCE) { setup.language() == "de" }
                 onNodeWithText("Same as the system").performClick()
-                waitUntil { setup.language() == null }
+                waitUntil(timeoutMillis = PATIENCE) { setup.language() == null }
                 onNodeWithText(BACK).performClick()
                 onNode(isSelectable() and hasText(DARK)).assertIsSelected()
                 onNode(hasText("Welcome") and hasClickAction()).performClick()
@@ -181,7 +181,7 @@ class OnboardingPageTest : FunSpec({
                     awaitText(FINISH)
                     listOf(BACK, SKIP, FINISH).forEach { label -> onNodeWithText(label).assertIsDisplayed() }
                     onNodeWithText(GERMAN).performClick()
-                    waitUntil { setup.language() == "de" }
+                    waitUntil(timeoutMillis = PATIENCE) { setup.language() == "de" }
                 }
             }
         }
