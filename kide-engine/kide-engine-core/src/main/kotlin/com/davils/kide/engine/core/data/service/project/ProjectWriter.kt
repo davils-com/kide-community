@@ -46,6 +46,8 @@ internal class ProjectWriter(
     private val project: ProjectFiles,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    private val states: ProjectStates = ProjectStates(files)
+
     suspend fun write(target: Directory, name: String, content: List<ProjectFile>): Boolean {
         val location = target.parent ?: return false
         val missing = withContext(dispatcher) { location.missingDirectories() }
@@ -83,7 +85,7 @@ internal class ProjectWriter(
         } finally {
             withContext(NonCancellable) {
                 val _ = files.delete(stage, isRecursive = true)
-                val _ = files.delete(stateOf(key), isRecursive = true)
+                states.drop(key)
             }
         }
     }

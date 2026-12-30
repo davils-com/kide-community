@@ -30,28 +30,45 @@ import com.davils.konfig.store.configStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-private val definition: ConfigDefinition<RecentProjectsRecord> = configuration(id = "projects")
+private const val ID: String = "projects"
+private val definition: ConfigDefinition<RecentProjectsRecord> = configuration(id = ID)
 private val ROOT: Path = Path.parse("state://")
-private val STATE: Path = Path.parse("state://projects/recent")
 
-internal class RecentProjectStore private constructor(private val config: Config<RecentProjectsRecord>?) {
+internal class RecentProjectStore private constructor(
+    private val config: Config<RecentProjectsRecord>?,
+    private val history: ProjectHistory,
+) {
+    val isKept: Boolean get() = config != null
+
+    private val turn: Mutex = Mutex()
     private val unkept: MutableStateFlow<RecentProjectsRecord> = MutableStateFlow(RecentProjectsRecord())
 
     val value: LiveValue<RecentProjectsRecord> = (config?.value ?: unkept).asLiveValue()
 
     suspend fun update(change: (RecentProjectsRecord) -> RecentProjectsRecord) {
-        val _ = config?.update(transform = change)
-        if (config == null) unkept.update(change)
+        if (config == null) return unkept.update(change)
+        turn.withLock {
+            val _ = config.update(transform = change)
+            history.forget()
+        }
     }
 
     companion object {
         suspend fun opened(files: FileSystem, scope: CoroutineScope, log: ProjectLog): RecentProjectStore {
-            val store = configStore(scope) { inFiles(fileSystem = files, root = ROOT, state = STATE) }
+            val recent = ProjectStates(files).recent
+            val store = configStore(scope) {
+                history { isEnabled = false }
+                inFiles(fileSystem = files, root = ROOT, state = recent)
+            }
             val opening = store.open(definition) { onCorrupt = OnCorrupt.Quarantine }
             val config = (opening as? Opening.Opened)?.config
             if (config == null) log.unlisted("$opening")
-            return RecentProjectStore(config)
+            val history = ProjectHistory(files = files, place = recent.child(ID))
+            if (config != null) history.forget()
+            return RecentProjectStore(config = config, history = history)
         }
     }
 }

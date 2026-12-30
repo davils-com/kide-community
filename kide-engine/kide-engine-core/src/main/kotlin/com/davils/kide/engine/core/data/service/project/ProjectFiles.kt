@@ -38,9 +38,9 @@ private val DIRECTIONS: List<CharRange> = listOf('\u202A'..'\u202E', '\u2066'..'
 
 internal val projectConfiguration: ConfigDefinition<ProjectFileRecord> = configuration(id = "project")
 
-internal fun stateOf(key: String): Path = Path.parse("state://projects/$key")
-
 internal class ProjectFiles(private val files: FileSystem, private val scope: CoroutineScope) {
+    private val states: ProjectStates = ProjectStates(files)
+
     suspend fun read(root: Path, key: String): Outcome<ProjectFileRecord, ProjectFault> =
         opening(root = root, key = key) { opening ->
             when (opening) {
@@ -67,7 +67,7 @@ internal class ProjectFiles(private val files: FileSystem, private val scope: Co
 
     private suspend fun <R> opening(root: Path, key: String, block: suspend (Opening<ProjectFileRecord>) -> R): R {
         val store = configStore(scope) {
-            inFiles(fileSystem = files, root = root.child(DIRECTORY), state = stateOf(key))
+            inFiles(fileSystem = files, root = root.child(DIRECTORY), state = states.placeOf(key))
             isWatching = false
             maxResourceSize = MAX_BYTES
         }

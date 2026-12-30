@@ -22,9 +22,11 @@ import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kide.engine.core.data.repository.project.RecentProjectRepository
 import com.davils.kide.engine.core.data.service.project.ProjectLog
+import com.davils.kide.engine.core.data.service.project.ProjectStates
 import com.davils.kide.engine.core.data.service.project.RecentProjectService
 import com.davils.kide.engine.core.data.service.project.RecentProjectStore
 import com.davils.kiro.application.addon.filesystem.FileSystem
+import kotlinx.coroutines.launch
 
 private const val ID: String = "com.davils.kide.projects.recent"
 
@@ -34,6 +36,8 @@ internal fun recentProjectsAddon(): RecentProjectsAddon = createAddon(id = ID) {
     val files = requires(FileSystem)
     start {
         val store = RecentProjectStore.opened(files = files.get(), scope = scope, log = ProjectLog(logger))
-        RecentProjectRepository(RecentProjectService(store))
+        val service = RecentProjectService(store = store, states = ProjectStates(files.get()))
+        scope.launch { service.sweep() }
+        RecentProjectRepository(service)
     }
 }

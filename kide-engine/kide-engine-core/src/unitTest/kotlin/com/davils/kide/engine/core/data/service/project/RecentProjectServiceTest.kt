@@ -17,7 +17,10 @@
 package com.davils.kide.engine.core.data.service.project
 
 import com.davils.kide.engine.core.fixture.fileOrNull
+import com.davils.kide.engine.core.fixture.project.projectsOf
+import com.davils.kide.engine.core.fixture.project.tree
 import com.davils.kide.engine.core.fixture.project.withFiles
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.kheck.Logger
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
@@ -29,6 +32,9 @@ import java.io.File
 private const val AGAIN: String = "Again"
 private const val LIST: String = "projects.yaml"
 
+private const val SECRET: String = "/work/secret"
+private const val STATES: String = "state/projects"
+private const val HISTORY: String = "$STATES/recent/projects"
 private const val FIFTY: Int = 50
 private const val NEWER: String = "\$version: 9"
 private const val BROKEN: String = "projects: ["
@@ -36,8 +42,13 @@ private const val BROKEN: String = "projects: ["
 private suspend fun recentIn(root: File, block: suspend (RecentProjectService) -> Unit) {
     withFiles(root) { files, scope ->
         val store = RecentProjectStore.opened(files = files, scope = scope, log = ProjectLog(Logger.None))
-        block(RecentProjectService(store))
+        block(RecentProjectService(store = store, states = ProjectStates(files)))
     }
+}
+
+private fun File.naming(text: String): List<String> {
+    val found = tree().filterValues { content -> text in content }
+    return found.keys.toList()
 }
 
 private fun RecentProjectService.names(): List<String> {
@@ -60,6 +71,49 @@ class RecentProjectServiceTest : FunSpec({
                 recent.records.current().location shouldBe "/work"
                 recent.remove("/a")
                 recent.names() shouldBe listOf("B")
+            }
+        }
+
+        test("leave nothing of a project behind when it is taken off the list") {
+            val root = tempdir()
+            recentIn(root) { recent ->
+                recent.put(path = SECRET, name = "Secret")
+                recent.put(path = "/b", name = "B")
+                recent.remove(SECRET)
+                recent.names() shouldBe listOf("B")
+                root.naming(SECRET) shouldBe emptyList()
+            }
+        }
+
+        test("lose the texts an earlier Kide kept of them") {
+            val root = tempdir()
+            recentIn(root) { recent -> recent.put(path = "/b", name = "B") }
+            val history = root.resolve(HISTORY)
+            val old = history.resolve("blobs/1-old")
+            listOf(old, history.resolve("manifest")).forEach { file ->
+                file.parentFile.mkdirs()
+                file.writeText(SECRET)
+            }
+            recentIn(root) { recent -> recent.names() shouldBe listOf("B") }
+            root.naming(SECRET) shouldBe emptyList()
+        }
+
+        test("take what Kide kept for a project with them, and nothing of the project itself") {
+            val root = tempdir()
+            val work = tempdir().resolve("work")
+            work.mkdir() shouldBe true
+            work.resolve("a.txt").writeText("a")
+            withFiles(root) { files, scope ->
+                val opening = projectsOf(files, scope).open(work.path)
+                val opened = opening.getOrNull().shouldNotBeNull()
+                val states = ProjectStates(files)
+                val store = RecentProjectStore.opened(files = files, scope = scope, log = ProjectLog(Logger.None))
+                val recent = RecentProjectService(store = store, states = states)
+                recent.put(path = opened.path, name = opened.name)
+                root.resolve("$STATES/${opened.key}").exists() shouldBe true
+                recent.remove(opened.path)
+                root.resolve("$STATES/${opened.key}").exists() shouldBe false
+                work.tree() shouldBe mapOf("a.txt" to "a")
             }
         }
 
