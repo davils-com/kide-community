@@ -17,15 +17,22 @@
 package com.davils.kide.sdk.testing
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.slot.Slot
 import com.davils.kide.sdk.testing.internal.PluginHost
+import com.davils.kide.sdk.testing.internal.WorkspaceShell
 import com.davils.kide.sdk.testing.internal.page.SlotScopes
 import com.davils.kide.sdk.testing.page.TestPages
 import com.davils.kiro.application.addon.desktop.testing.TestTray
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.shell.WindowContent
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.testing.TestNavigation
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.io.bytestring.encodeToByteString
 
 /**
@@ -62,6 +69,13 @@ public class PluginTest<S : Any> internal constructor(private val host: PluginHo
      */
     public val pages: TestPages = TestPages()
 
+    /**
+     * What the plugin told the user with `notices`, the oldest first.
+     *
+     * @since 1.0.0
+     */
+    public val notices: StateFlow<List<Notice>> get() = host.notices
+
     private val scopes: SlotScopes = SlotScopes(pages)
 
     /**
@@ -87,7 +101,27 @@ public class PluginTest<S : Any> internal constructor(private val host: PluginHo
     }
 
     /**
-     * Opens the page of [route] in the main window.
+     * Draws the main window as Kide draws that of a project: the pages of the plugin that are open as tabs, its tool
+     * windows with their icons at the edges, and every page [open] opened. It has no menu, which Kide draws itself.
+     *
+     * ```
+     * open(ProblemsRoute) shouldBe true
+     * runComposeUiTest {
+     *     setContent { Window() }
+     *     onNodeWithText("No problems").assertIsDisplayed()
+     * }
+     * ```
+     *
+     * @since 1.0.0
+     */
+    @Composable
+    public fun Window() {
+        val window by produceState<WindowHandle?>(initialValue = null) { value = host.window() }
+        window?.let { found -> WindowContent(router = navigation.router, window = found, shell = WorkspaceShell) }
+    }
+
+    /**
+     * Opens the page or the tool window of [route] in the main window.
      *
      * @param route the route.
      * @return whether there is such a page.

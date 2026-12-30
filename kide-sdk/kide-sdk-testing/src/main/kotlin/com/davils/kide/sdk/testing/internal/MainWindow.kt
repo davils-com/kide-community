@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kiro.application.core.controller.NoController
+import com.davils.kiro.ui.components.docking.layout.DockEdge
 
 internal val Start: Destination<StartRoute, NoController> = destination(id = "start", path = "start") {
     decode { StartRoute }
@@ -28,4 +29,7 @@ internal val Start: Destination<StartRoute, NoController> = destination(id = "st
     content { _ -> }
 }
 
-internal val MainWindow: WindowKind<NoController> = windowKind(id = "main") { start(Start) }
+internal val MainWindow: WindowKind<NoController> = windowKind(id = "main") {
+    start(Start)
+    workspace { edges = setOf(DockEdge.End, DockEdge.Bottom) }
+}

@@ -23,6 +23,7 @@ import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.write
 import com.davils.katalog.directories.HostPath
+import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.slot.Injection
@@ -36,12 +37,14 @@ import com.davils.kiro.application.addon.desktop.testing.TestTray
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.testing.TestNavigation
 import com.davils.kiro.application.testing.testNavigation
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import java.nio.file.Path
@@ -61,6 +64,8 @@ internal class PluginHost private constructor(
             return TestTray(session = session, entries = entries)
         }
 
+    val notices: StateFlow<List<Notice>> get() = part(CollectedNotices)
+
     @Suppress("UNCHECKED_CAST")
     fun injectionTo(slot: Slot<*>): Injection<Any>? {
         val extensions = part(CollectedInjections)
@@ -73,10 +78,9 @@ internal class PluginHost private constructor(
         return checkNotNull(found) { "The host runs without ${addon.id}" }
     }
 
-    suspend fun open(route: Route): Boolean {
-        val window = navigation.awaitWindow(MainWindow)
-        return window.pages.navigate(route).isSuccess
-    }
+    suspend fun window(): WindowHandle = navigation.awaitWindow(MainWindow)
+
+    suspend fun open(route: Route): Boolean = window().pages.navigate(route).isSuccess
 
     suspend fun openProject(name: String, files: Map<String, ByteString>): Project =
         projects.open(disk = part(FileSystem), name = name, files = files)
@@ -141,6 +145,7 @@ internal class PluginHost private constructor(
                     install(CollectedTray)
                     install(CollectedTemplates)
                     install(CollectedInjections)
+                    install(CollectedNotices)
                     install(openProjects(projects))
                 },
             ) {

@@ -24,9 +24,15 @@ import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.readText
 import com.davils.katalog.core.write
+import com.davils.kide.sdk.core.notice.Notice
+import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kiro.translation.core.message.Message
 import com.davils.konfig.store.Config
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.io.bytestring.encodeToByteString
 
 internal class Echo(
@@ -34,7 +40,12 @@ internal class Echo(
     private val files: FileSystem,
     private val note: Path,
     private val config: Config<EchoSettings>,
+    private val notices: Notices,
 ) {
+    private val counts: MutableStateFlow<Int> = MutableStateFlow(0)
+
+    val counted: StateFlow<Int> = counts.asStateFlow()
+
     var spoken: Int by mutableIntStateOf(0)
         private set
 
@@ -46,6 +57,8 @@ internal class Echo(
 
     fun speak() {
         spoken += 1
+        counts.value = spoken
+        notices.show(Notice(title = Message.of("Spoken"), route = EchoToolRoute))
     }
 
     suspend fun read(project: Project, file: String): String? {

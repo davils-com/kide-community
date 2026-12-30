@@ -30,9 +30,8 @@ internal class TestSession(private val navigation: TestNavigation, private val s
 
     override fun show() {
         val windows = router.windows
-        val window = windows.focused.value ?: windows.windows.value.firstOrNull()
-        if (window == null) return launch { val _ = windows.open(MainWindow) }
-        val _ = windows.focus(window)
+        val open = listOfNotNull(windows.focused.value) + windows.windows.value
+        if (open.none(windows::focus)) launch { val _ = windows.open(MainWindow) }
     }
 
     override fun quit() {

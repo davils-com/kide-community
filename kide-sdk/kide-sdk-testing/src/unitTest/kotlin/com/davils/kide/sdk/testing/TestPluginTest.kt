@@ -16,14 +16,22 @@
 
 package com.davils.kide.sdk.testing
 
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kide.sdk.testing.fixture.EchoPlugin
 import com.davils.kide.sdk.testing.fixture.EchoRoute
+import com.davils.kide.sdk.testing.fixture.EchoToolRoute
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -38,6 +46,13 @@ private const val SPEAK: String = "Speak"
 private val PATIENCE: Duration = 5.seconds
 private val PAUSE: Duration = 10.milliseconds
 
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.countOf(text: String): Int {
+    val found = onAllNodesWithText(text)
+    return found.fetchSemanticsNodes().size
+}
+
+@OptIn(ExperimentalTestApi::class)
 class TestPluginTest : FunSpec({
     context("a plugin in a test") {
         test("runs with its defaults, its page and its files") {
@@ -52,6 +67,30 @@ class TestPluginTest : FunSpec({
             testPlugin(EchoPlugin(), settings = "word: hello\n") {
                 state.word shouldBe HELLO
                 state.keep() shouldBe HELLO
+            }
+        }
+
+        test("shows its tool window with a badge and buttons of its own") {
+            testPlugin(EchoPlugin()) {
+                open(EchoToolRoute) shouldBe true
+                runComposeUiTest {
+                    setContent { Window() }
+                    waitUntil { countOf("0 so far") == 1 }
+                    onNodeWithText("Speak up").performClick()
+                    waitUntil { countOf("1 so far") == 1 }
+                    waitUntil { countOf("1") == 1 }
+                }
+                unload() shouldBe true
+            }
+        }
+
+        test("tells the user something") {
+            testPlugin(EchoPlugin()) {
+                state.speak()
+                val shown = withTimeout(PATIENCE) { notices.first { found -> found.isNotEmpty() } }
+                val [notice] = shown
+                notice.route shouldBe EchoToolRoute
+                "$notice" shouldBe "Notice(level=Info, hasRoute=true)"
             }
         }
 
