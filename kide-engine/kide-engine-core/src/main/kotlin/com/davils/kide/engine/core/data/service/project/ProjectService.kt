@@ -43,14 +43,21 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.nio.file.Path
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import com.davils.katalog.core.path.Path as StoragePath
 
 private fun recordOf(template: ProjectTemplate): TemplateRecord = TemplateRecord(
@@ -67,6 +74,8 @@ private suspend fun contentOf(offered: List<ProjectTemplate>, template: String?,
     return described.getOrNull()
 }
 
+private val PULSE: Duration = 2.seconds
+
 internal class ProjectService(
     private val files: FileSystem,
     private val project: ProjectFiles,
@@ -78,6 +87,7 @@ internal class ProjectService(
     Service {
     private val writer: ProjectWriter = ProjectWriter(files = files, project = project, dispatcher = dispatcher)
     private val turn: Mutex = Mutex()
+    private val looking: Mutex = Mutex()
     private val kept: MutableStateFlow<List<ProjectRecord>> = MutableStateFlow(emptyList())
     private val shared: MutableStateFlow<List<Project>> = MutableStateFlow(emptyList())
     private val worked: MutableStateFlow<Project?> = MutableStateFlow(null)
@@ -121,9 +131,61 @@ internal class ProjectService(
         }
     }
 
+    suspend fun follow() {
+        val watched = kept.map { records -> records.isNotEmpty() }
+        watched.distinctUntilChanged().collectLatest { isAny ->
+            while (isAny) {
+                delay(PULSE)
+                check()
+            }
+        }
+    }
+
+    suspend fun check() {
+        looking.withLock { kept.value.forEach { record -> check(record) } }
+    }
+
     fun focus(key: String?) {
         val record = kept.value.find { found -> found.key == key } ?: return
         worked.value = shared.value.find { project -> project.root == record.root }
+    }
+
+    private suspend fun check(record: ProjectRecord) {
+        val isReached = files.stat(record.root) is FileResult.Success
+        val lost = record.takeUnless { isReached }
+        val place = lost?.let { found -> directoryOfOpen(found) }
+        turn.withLock {
+            val known = kept.value.find { found -> found.key == record.key } ?: return
+            val isMissing = !isReached && !isMountedAgain(known, place)
+            if (isMissing == known.isMissing) return
+            kept.update { records -> records.map { found -> marked(found, record.key, isMissing) } }
+            log.found(key = record.key, isMissing = isMissing)
+        }
+    }
+
+    private suspend fun directoryOfOpen(record: ProjectRecord): Path? {
+        val place = withContext(dispatcher) { existingDirectoryOf(record.path) }
+        return place?.takeIf { found -> "$found" == record.path }
+    }
+
+    private suspend fun isMountedAgain(record: ProjectRecord, place: Path?): Boolean {
+        if (place == null) return false
+        return withContext(NonCancellable) {
+            val scheme = record.root.scheme
+            val _ = files.unmount(scheme)
+            isMounted(scheme, place) && files.stat(record.root) is FileResult.Success
+        }
+    }
+
+    private fun marked(record: ProjectRecord, key: String, isMissing: Boolean): ProjectRecord =
+        record.takeUnless { found -> found.key == key } ?: record.copy(isMissing = isMissing)
+
+    private suspend fun isMounted(scheme: Scheme, place: Path): Boolean {
+        val mounted = files.mount(scheme) {
+            isWatched = false
+            local { root = HostPath.parse("$place") }
+        }
+        return mounted is FileResult.Success
     }
 
     private suspend fun written(project: NewProjectRecord): Outcome<String, ProjectFault> {
@@ -149,11 +211,7 @@ internal class ProjectService(
 
     private suspend fun mount(place: Path, key: String): Outcome<ProjectRecord, ProjectFault> {
         val scheme = Scheme.of("project-$key")
-        val mounted = files.mount(scheme) {
-            isWatched = false
-            local { root = HostPath.parse("$place") }
-        }
-        if (mounted !is FileResult.Success) return Outcome.Failure(ProjectFault.Failed)
+        if (!isMounted(scheme, place)) return Outcome.Failure(ProjectFault.Failed)
         val root = StoragePath.root(scheme)
         val opened = named(place = place, key = key, root = root)
         opened.getOrNull()?.let(::show) ?: files.unmount(scheme)

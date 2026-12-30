@@ -31,6 +31,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,7 +39,8 @@ import kotlinx.coroutines.sync.withLock
 internal class EngineWindows(private val access: EngineAccess, onboardingDue: StateFlow<Boolean>) {
     private val turn: Mutex = Mutex()
     private val entered: Channel<Unit> = Channel(Channel.CONFLATED)
-    val pages: EngineDestinations = EngineDestinations(access = access, entrance = ::enter)
+    private val leaving: Channel<String> = Channel(Channel.UNLIMITED)
+    val pages: EngineDestinations = EngineDestinations(access = access, entrance = ::enter, leave = ::leave)
     val start: WindowKind<*> = startWindow(
         projects = pages.projects,
         onboarding = pages.onboarding,
@@ -46,8 +48,9 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
         onboardingDue = onboardingDue,
     )
     private val open: List<WindowHandle> get() = access.windows.windows.value
-    val project: WindowKind<ProjectController> =
-        projectWindow(pages.home) { key -> projectControllerOf(key = key, projects = access.projects) }
+    val project: WindowKind<ProjectController> = projectWindow(pages.home) { key ->
+        projectControllerOf(key = key, projects = access.projects, onClose = { leave(key) })
+    }
 
     fun isMain(window: WindowHandle): Boolean = window.kind == start || window.kind == project
 
@@ -55,8 +58,9 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
 
     suspend fun follow() {
         coroutineScope {
-            launch { access.windows.focused.collect { window -> access.service.focus(window?.let(::keyOf)) } }
+            launch { access.windows.focused.collectLatest(::focus) }
             launch { entered.consumeEach { leaveStart() } }
+            launch { leaving.consumeEach { key -> windowOf(key)?.let { window -> close(window) } } }
             access.windows.windows.collect { release() }
         }
     }
@@ -74,6 +78,15 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
         }
     }
 
+    private fun leave(key: String) {
+        val _ = leaving.trySend(key)
+    }
+
+    private suspend fun focus(window: WindowHandle?) {
+        access.service.focus(window?.let(::keyOf))
+        access.service.check()
+    }
+
     private suspend fun enter(find: suspend () -> Outcome<Project, ProjectProblem>): ProjectProblem? = turn.withLock {
         when (val found = find()) {
             is Outcome.Failure -> found.failure
@@ -82,8 +95,7 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
     }
 
     private suspend fun show(key: String): ProjectProblem? {
-        val known = open.find { window -> keyOf(window) == key }
-        val isShown = known?.let(access.windows::focus) ?: isOpened(key)
+        val isShown = windowOf(key)?.let(access.windows::focus) ?: isOpened(key)
         if (isShown) entered.send(Unit)
         return ProjectProblem.Failed.takeUnless { isShown }
     }
@@ -111,6 +123,8 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
             left.forEach { project -> access.projects.close(project.key) }
         }
     }
+
+    private fun windowOf(key: String): WindowHandle? = open.find { window -> keyOf(window) == key }
 
     private fun keyOf(window: WindowHandle): String? = controllerOf(window)?.key
 }

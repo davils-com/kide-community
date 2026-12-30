@@ -215,3 +215,6 @@ project:
   show: Mostra progetti
   close: Chiudi progetto
   hint: Qui i plugin aggiungono le loro pagine. Puoi installarli nelle impostazioni.
+  missing:
+    title: Cartella non trovata
+    text: Finché la cartella manca, Kide non può leggere né salvare nulla in questo progetto.

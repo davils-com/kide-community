@@ -215,3 +215,6 @@ project:
   show: Projecten tonen
   close: Project sluiten
   hint: Hier voegen plug-ins hun pagina’s toe. Je kunt ze installeren in de instellingen.
+  missing:
+    title: Map niet gevonden
+    text: Zolang de map ontbreekt, kan Kide in dit project niets lezen of opslaan.

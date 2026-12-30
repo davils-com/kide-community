@@ -62,6 +62,7 @@ import kotlin.time.Duration.Companion.seconds
 private const val PATIENCE: Long = 10_000L
 private const val NORI: String = "Nori"
 private const val SECOND: String = "Second"
+private const val GONE: String = "Directory not found"
 
 private fun WindowHandle.route(): Route? {
     val stack = pages.stack.value
@@ -141,6 +142,22 @@ class EngineWindowsTest : FunSpec({
                 val [last] = application.awaitWindows(START_WINDOW)
                 last.route() shouldBe ProjectsRoute
                 application.awaitProjects()
+            }
+        }
+
+        test("closes from the notice that its directory is gone, and leads back to the list, which says so too") {
+            val work = tempdir()
+            running(tempdir()) { application ->
+                val window = application.createProject(NORI, work, application.finishOnboarding())
+                work.resolve(NORI).deleteRecursively() shouldBe true
+                application.showWindow(window) {
+                    waitUntil(timeoutMillis = PATIENCE) { countOf(GONE) == 1 }
+                    onNodeWithText("Close project").performClick()
+                    waitUntil(timeoutMillis = PATIENCE) { window !in application.windowRouter.windows.value }
+                }
+                val [start] = application.awaitWindows(START_WINDOW)
+                application.showWindow(start) { waitUntil(timeoutMillis = PATIENCE) { countOf(GONE) == 1 } }
+                work.resolve(NORI).exists() shouldBe false
             }
         }
 

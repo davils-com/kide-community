@@ -374,3 +374,7 @@ project:
   close: Close project
   # Below the name and the path of an open project, on a page plugins do not fill yet.
   hint: Plugins add their pages here. You can install them in the settings.
+  # Above the pages of an open project while its directory is not there. The path stands below the title.
+  missing:
+    title: Directory not found
+    text: While the directory is missing, Kide cannot read or save anything in this project.

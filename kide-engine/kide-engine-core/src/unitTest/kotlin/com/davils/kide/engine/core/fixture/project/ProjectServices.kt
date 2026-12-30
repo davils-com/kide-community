@@ -16,24 +16,27 @@
 
 package com.davils.kide.engine.core.fixture.project
 
+import com.davils.katalog.core.FileSystem
 import com.davils.kide.engine.core.data.service.project.ProjectFiles
 import com.davils.kide.engine.core.data.service.project.ProjectLog
 import com.davils.kide.engine.core.data.service.project.ProjectService
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
 import com.davils.kiro.application.core.domain.asLiveValue
 import com.davils.kore.kheck.Logger
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 
 internal suspend fun projectsIn(root: File, block: suspend (ProjectService) -> Unit) {
-    withFiles(root) { files, scope ->
-        val templates = MutableStateFlow(emptyList<ProjectTemplate>())
-        val service = ProjectService(
-            files = files,
-            project = ProjectFiles(files = files, scope = scope),
-            offered = templates.asLiveValue(),
-            log = ProjectLog(Logger.None),
-        )
-        block(service)
-    }
+    withFiles(root) { files, scope -> block(projectsOf(files, scope)) }
+}
+
+internal fun projectsOf(files: FileSystem, scope: CoroutineScope): ProjectService {
+    val templates = MutableStateFlow(emptyList<ProjectTemplate>())
+    return ProjectService(
+        files = files,
+        project = ProjectFiles(files = files, scope = scope),
+        offered = templates.asLiveValue(),
+        log = ProjectLog(Logger.None),
+    )
 }

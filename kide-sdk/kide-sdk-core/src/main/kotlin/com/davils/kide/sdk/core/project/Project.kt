@@ -25,6 +25,9 @@ import com.davils.katalog.core.path.Path
  * [root], and no path below it leads out of the directory. Kide does not watch the directory: what another program
  * changes in it is not reported. Two projects are equal when they have the same root.
  *
+ * The project stays open while its directory is gone, for example because it was moved. Reading and writing below
+ * [root] fail until it is back, and nothing creates the directory again.
+ *
  * Immutable and thread-safe.
  *
  * @property name the name the user gave the project. Do not write it to the log.

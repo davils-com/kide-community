@@ -16,11 +16,16 @@
 
 package com.davils.kide.engine.core.data.service.project
 
+import com.davils.katalog.core.file.getOrNull
+import com.davils.katalog.core.readText
+import com.davils.katalog.core.writeText
 import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectRecord
 import com.davils.kide.engine.core.fixture.project.projectsIn
+import com.davils.kide.engine.core.fixture.project.projectsOf
 import com.davils.kide.engine.core.fixture.project.tree
+import com.davils.kide.engine.core.fixture.project.withFiles
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
@@ -29,11 +34,18 @@ import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import java.io.File
 import java.nio.file.Files
+import kotlin.time.Duration.Companion.seconds
 
 private const val NAME: String = "Nori"
 private const val EMPTY: String = "empty"
+private const val WORK: String = "work"
+private const val A_FILE: String = "a.txt"
+private const val NEW_FILE: String = "new.txt"
 private const val FULL: String = "full"
 private const val TAKEN: String = "taken"
 private const val VERSION: String = "\$version: 1"
@@ -67,6 +79,9 @@ private fun File.withProjectFile(text: String): File {
     resolve(FILE).writeText(text)
     return this
 }
+
+private fun ProjectService.missing(): Map<String, Boolean> =
+    records.current().associate { record -> record.name to record.isMissing }
 
 class ProjectServiceTest : FunSpec({
     context("a new project") {
@@ -132,19 +147,19 @@ class ProjectServiceTest : FunSpec({
         test("is opened without a change and named after itself") {
             val work = tempdir().resolve("plain")
             work.mkdir() shouldBe true
-            work.resolve("a.txt").writeText("a")
+            work.resolve(A_FILE).writeText("a")
             projectsIn(tempdir()) { projects ->
                 val opened = projects.opened(work)
                 opened.name shouldBe "plain"
                 projects.close(opened.key)
                 projects.records.current() shouldBe emptyList()
-                work.tree() shouldBe mapOf("a.txt" to "a")
+                work.tree() shouldBe mapOf(A_FILE to "a")
             }
         }
 
         test("is the same project through a link, and is open once") {
             val root = tempdir()
-            val work = root.resolve("work")
+            val work = root.resolve(WORK)
             work.mkdir() shouldBe true
             val link = Files.createSymbolicLink(root.toPath().resolve("link"), work.toPath())
             projectsIn(tempdir()) { projects ->
@@ -163,6 +178,87 @@ class ProjectServiceTest : FunSpec({
                     projects.open(work.resolve(name).path) shouldBe Outcome.Failure(ProjectFault.Missing)
                 }
                 projects.open("relative") shouldBe Outcome.Failure(ProjectFault.Missing)
+            }
+        }
+    }
+
+    context("the directory of an open project") {
+        test("is missed once it is gone, alone, and found once it is back") {
+            val root = tempdir()
+            val places = listOf("a", "b").map { name -> root.resolve(name).also(File::mkdir) }
+            projectsIn(tempdir()) { projects ->
+                places.forEach { place -> projects.opened(place) }
+                val aside = root.resolve("aside")
+                places.first().renameTo(aside) shouldBe true
+                projects.check()
+                projects.missing() shouldBe mapOf("a" to true, "b" to false)
+                aside.renameTo(places.first()) shouldBe true
+                projects.check()
+                projects.missing() shouldBe mapOf("a" to false, "b" to false)
+            }
+        }
+
+        test("is taken anew when another one lies in its place") {
+            val work = tempdir().resolve(WORK)
+            work.mkdir() shouldBe true
+            withFiles(tempdir()) { files, scope ->
+                val projects = projectsOf(files, scope)
+                val opened = projects.opened(work)
+                work.deleteRecursively() shouldBe true
+                projects.check()
+                projects.missing() shouldBe mapOf(WORK to true)
+                work.mkdir() shouldBe true
+                work.resolve(NEW_FILE).writeText("new")
+                files.readText(opened.root.child(NEW_FILE)).getOrNull() shouldBe null
+                projects.check()
+                projects.records.current() shouldBe listOf(opened)
+                files.readText(opened.root.child(NEW_FILE)).getOrNull() shouldBe "new"
+            }
+        }
+
+        test("is taken anew when it was replaced between two looks") {
+            val work = tempdir().resolve(WORK)
+            work.mkdir() shouldBe true
+            withFiles(tempdir()) { files, scope ->
+                val projects = projectsOf(files, scope)
+                val opened = projects.opened(work)
+                work.renameTo(work.resolveSibling("old")) shouldBe true
+                work.mkdir() shouldBe true
+                work.resolve(NEW_FILE).writeText("new")
+                projects.check()
+                projects.records.current() shouldBe listOf(opened)
+                files.readText(opened.root.child(NEW_FILE)).getOrNull() shouldBe "new"
+            }
+        }
+
+        test("is not created by Kide, and the project can still be closed") {
+            val work = tempdir().resolve(WORK)
+            work.mkdir() shouldBe true
+            withFiles(tempdir()) { files, scope ->
+                val projects = projectsOf(files, scope)
+                val opened = projects.opened(work)
+                work.deleteRecursively() shouldBe true
+                val _ = files.writeText(opened.root.child(A_FILE), "a")
+                projects.check()
+                work.exists() shouldBe false
+                projects.close(opened.key)
+                projects.check()
+                projects.records.current() shouldBe emptyList()
+            }
+        }
+
+        test("is looked for on its own while a project is open") {
+            val work = tempdir().resolve(WORK)
+            work.mkdir() shouldBe true
+            withFiles(tempdir()) { files, scope ->
+                val projects = projectsOf(files, scope)
+                val following = scope.launch { projects.follow() }
+                val _ = projects.opened(work)
+                work.deleteRecursively() shouldBe true
+                val _ = withTimeout(20.seconds) {
+                    projects.records.changes.first { records -> records.any(ProjectRecord::isMissing) }
+                }
+                following.cancel()
             }
         }
     }

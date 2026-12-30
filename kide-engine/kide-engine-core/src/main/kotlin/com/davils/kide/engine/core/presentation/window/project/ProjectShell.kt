@@ -17,11 +17,15 @@
 package com.davils.kide.engine.core.presentation.window.project
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.davils.kide.engine.core.presentation.window.project.composable.MissingNotice
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.project.ProjectContent
@@ -46,7 +50,12 @@ internal object ProjectShell : Shell {
         val controller = window.controllerOf(window.kind) as? ProjectController
         val project = controller?.run { state.collectAsState().value.project }
         if (project == null) return with(plain) { scope.Content() }
-        ProjectContent(SharedProject(name = project.name, root = project.root)) { scope.Pages(plain) }
+        ProjectContent(SharedProject(name = project.name, root = project.root)) {
+            Column(modifier = Modifier.fillMaxSize().background(shellStyle().background)) {
+                MissingNotice(controller)
+                Box(modifier = Modifier.weight(1f), propagateMinConstraints = true) { scope.Pages(plain) }
+            }
+        }
     }
 
     override fun toString(): String = "ProjectShell"

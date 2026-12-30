@@ -35,6 +35,11 @@ internal class ProjectLog(private val logger: Logger) {
         write(message = "A project was closed", key = key, fault = null)
     }
 
+    fun found(key: String, isMissing: Boolean) {
+        val fault = ProjectFault.Missing.takeIf { isMissing }
+        write(message = "The directory of an open project was looked for", key = key, fault = fault)
+    }
+
     fun unlisted(reason: String) {
         logger.warn {
             field(name = "reason", value = reason)

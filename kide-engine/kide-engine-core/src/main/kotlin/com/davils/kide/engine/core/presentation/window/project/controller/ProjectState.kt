@@ -19,4 +19,6 @@ package com.davils.kide.engine.core.presentation.window.project.controller
 import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kiro.application.core.controller.ControllerState
 
-internal data class ProjectState(val project: Project?) : ControllerState
+internal data class ProjectState(val project: Project?) : ControllerState {
+    val isMissing: Boolean get() = project?.isMissing == true
+}

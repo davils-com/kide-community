@@ -32,8 +32,11 @@ import com.davils.kide.engine.core.presentation.window.start.controller.project.
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectEntrance
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectsController
 
-internal fun projectControllerOf(key: String, projects: ProjectRepository): ProjectController =
-    ProjectController(key = key, watchProject = WatchProject(projects))
+internal fun projectControllerOf(
+    key: String,
+    projects: ProjectRepository,
+    onClose: () -> Unit = {},
+): ProjectController = ProjectController(key = key, watchProject = WatchProject(projects), onClose = onClose)
 
 internal fun projectsControllerOf(
     projects: ProjectRepository,

@@ -16,15 +16,20 @@
 
 package com.davils.kide.engine.core.presentation.window.project
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kide.engine.core.app.EngineShell
 import com.davils.kide.engine.core.app.addon.project.projectControllerOf
@@ -37,6 +42,7 @@ import com.davils.kide.engine.core.fixture.draft.DRAFT
 import com.davils.kide.engine.core.fixture.draft.DraftRoute
 import com.davils.kide.engine.core.fixture.draft.draftPage
 import com.davils.kide.engine.core.fixture.plugin.NoteRoute
+import com.davils.kide.engine.core.fixture.project.countOf
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kide.engine.core.presentation.window.project.composable.ProjectMenu
@@ -62,29 +68,46 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val PAGE: String = "the page of the note in Nori"
+private const val GONE: String = "Directory not found"
+private const val PLACE: String = "/home/ada/Nori"
+private const val NOTE: String = "Note"
+private const val CLOSE: String = "Close project"
+private const val TYPED: String = "not saved yet"
 
 private suspend fun openedIn(projects: ProjectRepository): String {
-    val opened = projects.open("/home/ada/Nori")
+    val opened = projects.open(PLACE)
     return opened.getOrNull().shouldNotBeNull().key
 }
 
 private val note = destination<NoteRoute, PluginsController>(id = "note", path = "note") {
     decode { NoteRoute }
-    title { _ -> "Note" }
+    title { _ -> NOTE }
     controller { _ -> pluginsControllerOf(PluginRepository(PluginMock())) }
-    content { _ -> BasicText("the page of the note in ${currentProject()?.name.orEmpty()}") }
+    content { _ ->
+        Column {
+            BasicText("the page of the note in ${currentProject()?.name.orEmpty()}")
+            BasicTextField(rememberTextFieldState())
+        }
+    }
 }
 
 @OptIn(ExperimentalTestApi::class)
-private suspend fun shown(hasNote: Boolean, test: ComposeUiTest.() -> Unit) {
+private suspend fun shown(
+    hasNote: Boolean,
+    source: ProjectMock = ProjectMock(),
+    onClose: () -> Unit = {},
+    test: ComposeUiTest.() -> Unit,
+) {
     scoped { scope ->
-        val projects = ProjectRepository(ProjectMock())
+        val projects = ProjectRepository(source)
         val key = openedIn(projects)
         val waiting = draftPage(MutableStateFlow(LeaveDecision.Leave))
         val home = homeDestination(titleOf = { "Nori" }) { context ->
             projectControllerOf(key = context.route.project, projects = projects)
         }
-        val kind = projectWindow(home) { found -> projectControllerOf(key = found, projects = projects) }
+        val kind = projectWindow(home) { found ->
+            projectControllerOf(key = found, projects = projects, onClose = onClose)
+        }
         val navigation = testNavigation(scope) {
             windows(windowKind<NoController>(id = DRAFT) { start(waiting, DraftRoute) }, kind)
             destinations(waiting, home, note)
@@ -110,7 +133,7 @@ class ProjectShellTest : FunSpec({
     context("the window of a project") {
         test("shows a menu as soon as a plugin adds a page, which knows its project") {
             shown(hasNote = true) {
-                onNode(hasText("Note") and hasClickAction()).performClick()
+                onNode(hasText(NOTE) and hasClickAction()).performClick()
                 waitUntil { onAllNodes(hasText(PAGE)).fetchSemanticsNodes().size == 1 }
             }
         }
@@ -118,7 +141,35 @@ class ProjectShellTest : FunSpec({
         test("says which project it is while no plugin adds a page") {
             shown(hasNote = false) {
                 onNodeWithText("Nori").assertIsDisplayed()
-                onNodeWithText("/home/ada/Nori").assertIsDisplayed()
+                onNodeWithText(PLACE).assertIsDisplayed()
+            }
+        }
+    }
+
+    context("a directory that is gone") {
+        test("is told above the page, which keeps what was typed into it, until it is back") {
+            val source = ProjectMock()
+            shown(hasNote = true, source = source) {
+                onNode(hasText(NOTE) and hasClickAction()).performClick()
+                onNode(hasSetTextAction()).performTextInput(TYPED)
+                source.lose(isMissing = true)
+                waitUntil { countOf(GONE) == 1 }
+                onNodeWithText(PLACE).assertIsDisplayed()
+                onNodeWithText(TYPED).assertIsDisplayed()
+                source.lose(isMissing = false)
+                waitUntil { countOf(GONE) == 0 }
+                onNodeWithText(TYPED).assertIsDisplayed()
+            }
+        }
+
+        test("lets the user close the project") {
+            val source = ProjectMock()
+            val closes = AtomicInteger()
+            shown(hasNote = false, source = source, onClose = { val _ = closes.incrementAndGet() }) {
+                source.lose(isMissing = true)
+                waitUntil { countOf(GONE) == 1 }
+                onNodeWithText(CLOSE).performClick()
+                waitUntil { closes.get() == 1 }
             }
         }
     }
@@ -141,7 +192,7 @@ class ProjectShellTest : FunSpec({
                             )
                         }
                     }
-                    listOf("Show projects", "Close project").forEach { entry ->
+                    listOf("Show projects", CLOSE).forEach { entry ->
                         onNodeWithContentDescription("Project Nori").performClick()
                         onNodeWithText(entry).performClick()
                     }

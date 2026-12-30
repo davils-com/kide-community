@@ -215,3 +215,6 @@ project:
   show: Projekte anzeigen
   close: Projekt schließen
   hint: Hier fügen Plugins ihre Seiten hinzu. Du kannst sie in den Einstellungen installieren.
+  missing:
+    title: Ordner nicht gefunden
+    text: Solange der Ordner fehlt, kann Kide in diesem Projekt nichts lesen oder speichern.

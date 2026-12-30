@@ -63,5 +63,9 @@ internal class ProjectMock(templates: List<TemplateRecord> = emptyList()) : Proj
         kept.update { known -> known.filterNot { record -> record.key == key } }
     }
 
+    fun lose(isMissing: Boolean) {
+        kept.update { known -> known.map { record -> record.copy(isMissing = isMissing) } }
+    }
+
     private fun pathOf(project: NewProjectRecord): String = "${project.location}/${project.name}"
 }

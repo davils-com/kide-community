@@ -215,3 +215,6 @@ project:
   show: Mostrar proyectos
   close: Cerrar proyecto
   hint: Aquí añaden sus páginas los complementos. Puedes instalarlos en los ajustes.
+  missing:
+    title: Carpeta no encontrada
+    text: Mientras falte la carpeta, Kide no puede leer ni guardar nada en este proyecto.

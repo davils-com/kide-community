@@ -215,3 +215,6 @@ project:
   show: Projeleri göster
   close: Projeyi kapat
   hint: Eklentiler sayfalarını buraya ekler. Onları ayarlardan yükleyebilirsin.
+  missing:
+    title: Klasör bulunamadı
+    text: Klasör eksik olduğu sürece Kide bu projede hiçbir şeyi okuyamaz veya kaydedemez.

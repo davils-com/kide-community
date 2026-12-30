@@ -215,3 +215,6 @@ project:
   show: Afficher les projets
   close: Fermer le projet
   hint: Les plugins ajoutent leurs pages ici. Tu peux les installer dans les paramètres.
+  missing:
+    title: Dossier introuvable
+    text: Tant que le dossier est absent, Kide ne peut rien lire ni enregistrer dans ce projet.

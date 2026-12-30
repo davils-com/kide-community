@@ -21,6 +21,11 @@ import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kiro.application.core.data.ToDomainMapper
 
 internal class ProjectMapper : ToDomainMapper<ProjectRecord, Project> {
-    override fun toDomain(dto: ProjectRecord): Project =
-        Project(key = dto.key, name = dto.name, path = dto.path, root = dto.root)
+    override fun toDomain(dto: ProjectRecord): Project = Project(
+        key = dto.key,
+        name = dto.name,
+        path = dto.path,
+        root = dto.root,
+        isMissing = dto.isMissing,
+    )
 }

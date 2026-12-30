@@ -23,8 +23,13 @@ import com.davils.kiro.application.core.controller.StatefulController
 internal class ProjectController(
     val key: String,
     private val watchProject: WatchProject,
+    private val onClose: () -> Unit,
 ) : StatefulController<ProjectState>(initial = ProjectState(watchProject(key).current())) {
     override suspend fun onStart() {
         observe(watchProject(key).changes) { state, project -> state.copy(project = project ?: state.project) }
+    }
+
+    fun close() {
+        onClose()
     }
 }

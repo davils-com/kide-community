@@ -28,6 +28,7 @@ import com.davils.kide.sdk.core.project.template.ProjectTemplates
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.core.domain.asLiveValue
 import com.davils.kiro.application.core.domain.map
+import kotlinx.coroutines.launch
 
 internal typealias ProjectsAddon = Addon<UnconfiguredBuilder, Unconfigured, ProjectService>
 
@@ -36,11 +37,13 @@ internal fun projectsAddon(): ProjectsAddon = createAddon(id = Projects.ADDON) {
     val templates = declare(ProjectTemplates)
     start {
         val offered = templates.values.asLiveValue()
-        ProjectService(
+        val service = ProjectService(
             files = files.get(),
             project = ProjectFiles(files = files.get(), scope = scope),
             offered = offered.map { extensions -> extensions.map { extension -> extension.value } },
             log = ProjectLog(logger),
         )
+        scope.launch { service.follow() }
+        service
     }
 }

@@ -215,3 +215,6 @@ project:
   show: Pokaż projekty
   close: Zamknij projekt
   hint: Tutaj wtyczki dodają swoje strony. Możesz je zainstalować w ustawieniach.
+  missing:
+    title: Nie znaleziono folderu
+    text: Dopóki brakuje folderu, Kide nie może niczego odczytać ani zapisać w tym projekcie.

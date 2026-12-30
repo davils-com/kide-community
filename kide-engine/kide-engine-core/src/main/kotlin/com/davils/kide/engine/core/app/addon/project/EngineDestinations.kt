@@ -37,9 +37,14 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 
 private val SINGLE: NavigationOptions = NavigationOptions(launch = Launch.SingleTop)
 
-internal class EngineDestinations(private val access: EngineAccess, entrance: ProjectEntrance) {
+internal class EngineDestinations(
+    private val access: EngineAccess,
+    entrance: ProjectEntrance,
+    leave: (key: String) -> Unit,
+) {
     val home: Destination<HomeRoute, ProjectController> = homeDestination(titleOf = ::titleOf) { context ->
-        projectControllerOf(key = context.route.project, projects = access.projects)
+        val key = context.route.project
+        projectControllerOf(key = key, projects = access.projects, onClose = { leave(key) })
     }
 
     val projects: Destination<ProjectsRoute, ProjectsController> = projectsDestination { context ->
