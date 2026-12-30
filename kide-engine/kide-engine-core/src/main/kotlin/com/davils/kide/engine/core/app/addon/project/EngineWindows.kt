@@ -19,13 +19,16 @@ package com.davils.kide.engine.core.app.addon.project
 import androidx.compose.runtime.key
 import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kide.engine.core.domain.model.project.ProjectProblem
+import com.davils.kide.engine.core.domain.usecase.project.OpenProject
 import com.davils.kide.engine.core.presentation.window.project.HomeRoute
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.controller.ProjectLinks
 import com.davils.kide.engine.core.presentation.window.project.projectWindow
 import com.davils.kide.engine.core.presentation.window.start.startWindow
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.workspace.part
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
@@ -36,21 +39,38 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal class EngineWindows(private val access: EngineAccess, onboardingDue: StateFlow<Boolean>) {
+internal class EngineWindows(
+    private val access: EngineAccess,
+    onboardingDue: StateFlow<Boolean>,
+) {
     private val turn: Mutex = Mutex()
     private val entered: Channel<Unit> = Channel(Channel.CONFLATED)
     private val leaving: Channel<String> = Channel(Channel.UNLIMITED)
-    val pages: EngineDestinations = EngineDestinations(access = access, entrance = ::enter, leave = ::leave)
+    val pages: EngineDestinations = EngineDestinations(
+        access = access,
+        entrance = ::enter,
+        leave = ::leave,
+    )
     val start: WindowKind<*> = startWindow(
         projects = pages.projects,
         onboardingDue = onboardingDue,
     )
     private val open: List<WindowHandle> get() = access.windows.windows.value
-    val project: WindowKind<ProjectController> = projectWindow(pages.home) { key ->
-        projectControllerOf(key = key, projects = access.projects, onClose = { leave(key) })
+    val project: WindowKind<ProjectController> = projectWindow(
+        home = pages.home,
+        layoutOf = { key -> access.service.layoutOf(key) },
+    ) { key, window ->
+        projectControllerOf(
+            key = key,
+            projects = access.projects,
+            notices = access.notices,
+            headings = access.settings.headings,
+            recent = access.recent,
+            links = linksOf(key = key, window = window),
+        )
     }
 
-    fun isMain(window: WindowHandle): Boolean = window.kind == start || window.kind == project
+    fun isMain(window: WindowHandle): Boolean = window.part == null && (window.kind == start || window.kind == project)
 
     fun controllerOf(window: WindowHandle): ProjectController? = window.controllerOf(project)
 
@@ -74,6 +94,18 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
             val closed = access.windows.close(window)
             if (isOnly && closed is WindowCloseResult.Refused) closeStart()
         }
+    }
+
+    private fun linksOf(key: String, window: WindowHandle): ProjectLinks = ProjectLinks(
+        onClose = { leave(key) },
+        onOpen = { route -> val _ = window.workspace?.open(route) },
+        onSettings = { route -> access.settings.open(route) },
+        onProject = ::change,
+    )
+
+    private suspend fun change(path: String) {
+        val open = OpenProject(projects = access.projects, recent = access.recent)
+        if (enter { open(path) } != null) showStart()
     }
 
     private fun leave(key: String) {
@@ -122,7 +154,7 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
         }
     }
 
-    private fun windowOf(key: String): WindowHandle? = open.find { window -> keyOf(window) == key }
+    private fun windowOf(key: String): WindowHandle? = open.find { window -> isMain(window) && keyOf(window) == key }
 
     private fun keyOf(window: WindowHandle): String? = controllerOf(window)?.key
 }

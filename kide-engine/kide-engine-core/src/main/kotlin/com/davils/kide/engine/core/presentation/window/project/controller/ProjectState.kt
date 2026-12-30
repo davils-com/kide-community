@@ -16,9 +16,25 @@
 
 package com.davils.kide.engine.core.presentation.window.project.controller
 
+import com.davils.kide.engine.core.domain.model.Heading
+import com.davils.kide.engine.core.domain.model.notice.ShownNotice
 import com.davils.kide.engine.core.domain.model.project.Project
+import com.davils.kide.engine.core.domain.model.project.RecentProject
 import com.davils.kiro.application.core.controller.ControllerState
 
-internal data class ProjectState(val project: Project?) : ControllerState {
+internal data class ProjectState(
+    val project: Project?,
+    val notices: List<ShownNotice> = emptyList(),
+    val headings: List<Heading> = emptyList(),
+    val recent: List<RecentProject> = emptyList(),
+    val isWide: Boolean = true,
+    val isMenuShown: Boolean = true,
+    val isPaletteShown: Boolean = false,
+) : ControllerState {
     val isMissing: Boolean get() = project?.isMissing == true
+
+    val unread: Int get() = notices.count { notice -> !notice.isRead }
+
+    val others: List<RecentProject>
+        get() = recent.filterNot { found -> found.isMissing || found.path == project?.path }
 }

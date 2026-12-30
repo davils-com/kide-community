@@ -1,0 +1,103 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kide.engine.core.app.addon.notice
+
+import com.davils.kide.engine.core.data.dto.plugin.FaultKind
+import com.davils.kide.engine.core.data.dto.plugin.PluginFault
+import com.davils.kide.engine.core.data.dto.project.LayoutFault
+import com.davils.kide.engine.core.data.mock.plugin.PluginMock
+import com.davils.kide.engine.core.data.mock.project.ProjectMock
+import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
+import com.davils.kide.engine.core.data.repository.project.ProjectRepository
+import com.davils.kide.engine.core.data.service.notice.NoticeLog
+import com.davils.kide.engine.core.data.service.notice.NoticeService
+import com.davils.kide.engine.core.fixture.PingRecord
+import com.davils.kide.sdk.core.notice.NoticeLevel
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
+import com.davils.kore.kheck.Logger
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.seconds
+
+private suspend fun following(
+    projects: ProjectMock = ProjectMock(),
+    plugins: PluginMock = PluginMock(),
+    block: suspend (NoticeService) -> Unit,
+) {
+    val service = NoticeService(NoticeLog(Logger.None))
+    val notices = EngineNotices(
+        service = service,
+        projects = ProjectRepository(projects),
+        plugins = PluginRepository(plugins),
+    )
+    coroutineScope {
+        val following = launch { notices.follow() }
+        block(service)
+        following.cancel()
+    }
+}
+
+private suspend fun NoticeService.await(count: Int): List<Pair<String, NoticeLevel>> {
+    val formats = Formats(Language.Root)
+    val found = withTimeout(5.seconds) { records.changes.first { shown -> shown.size == count } }
+    return found.map { notice -> notice.title.text(formats) to notice.level }
+}
+
+class EngineNoticesTest : FunSpec({
+    context("what Kide tells by itself") {
+        test("is a plugin that is refused or crashed, once each") {
+            val refused = PingRecord.copy(isRunning = false, fault = PluginFault(FaultKind.Expired))
+            val plugins = PluginMock(plugins = listOf(refused))
+            following(plugins = plugins) { service ->
+                service.await(count = 1) shouldBe listOf("Ping" to NoticeLevel.Warning)
+                plugins.enable(id = "com.acme.ping", isEnabled = true) shouldBe null
+                plugins.crashed(id = "com.acme.ping", failure = "IllegalStateException")
+                service.await(count = 2).first() shouldBe ("Ping" to NoticeLevel.Error)
+            }
+        }
+
+        test("is a directory that is missing, again when it goes a second time") {
+            val projects = ProjectMock()
+            val _ = projects.open("/work/nori")
+            following(projects = projects) { service ->
+                projects.lose(isMissing = true)
+                service.await(count = 1) shouldBe listOf("Directory not found" to NoticeLevel.Warning)
+                val [notice] = service.records.current()
+                notice.source shouldBe "nori"
+            }
+        }
+
+        test("is an arrangement that could not be read, used or saved") {
+            val projects = ProjectMock()
+            val _ = projects.open("/work/nori")
+            following(projects = projects) { service ->
+                val titles = LayoutFault.entries.mapIndexed { index, fault ->
+                    projects.spoil(fault)
+                    val [title, _] = service.await(count = index + 1).first()
+                    title
+                }
+                val anew = "The arrangement starts anew"
+                titles shouldBe listOf(anew, anew, "The arrangement was not saved")
+            }
+        }
+    }
+})

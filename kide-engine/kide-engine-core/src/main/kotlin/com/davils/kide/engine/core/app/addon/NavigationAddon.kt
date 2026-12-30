@@ -23,9 +23,7 @@ import com.davils.kide.engine.core.app.addon.plugin.PluginPages
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
-import com.davils.kide.engine.core.presentation.composable.SettingsButton
 import com.davils.kide.engine.core.presentation.window.engineWindowOptions
-import com.davils.kide.engine.core.presentation.window.project.composable.ProjectMenu
 import com.davils.kide.engine.core.presentation.window.project.rememberProjectWindowState
 import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.window.settings.composable.DiscardDialog
@@ -37,10 +35,13 @@ import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.ui.desktop
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.workspace.part
 import com.davils.kiro.ui.window.ChromeWindowState
-import com.davils.kiro.ui.window.titlebar.WindowTitle
+
+private const val MOST_REBUILDS: Int = 16
 
 internal fun HostBuilder.navigation(settings: SettingsAddon, windows: EngineWindows, plugins: PluginPages) {
+    val bars = EngineTitleBar(windows = windows, onSettings = { openSettings(settings) })
     install(Navigation) {
         windows(windows.start, windows.project)
         windows.pages.run { destinations(projects, onboarding, creation, home) }
@@ -53,24 +54,12 @@ internal fun HostBuilder.navigation(settings: SettingsAddon, windows: EngineWind
                 options { _ -> engineWindowOptions() }
                 state { window -> rememberStateOf(window) }
                 titleBar { session, window, title ->
-                    val project = windows.controllerOf(window)
-                    val name = project?.run { state.value.project?.name }
-                    project?.let { controller ->
-                        start {
-                            ProjectMenu(
-                                controller = controller,
-                                onShow = { session.launch { windows.showStart() } },
-                                onClose = { session.launch { windows.close(window) } },
-                            )
-                        }
-                    }
-                    if (title != name) center { WindowTitle(title) }
-                    if (project != null) {
-                        end { SettingsButton(onClick = { session.launch { openSettings(settings) } }) }
-                    }
+                    bars.fill(bar = this, session = session, window = window, title = title)
                 }
                 settings { openSettings(settings) }
-                failure { _, failure -> plugins.recover(failure) }
+                failure(rebuilds = MOST_REBUILDS) { window, failure ->
+                    plugins.recover(window = window, failure = failure)
+                }
             }
         }
     }
@@ -85,11 +74,11 @@ internal suspend fun DesktopSession.openSettings(settings: SettingsAddon) {
 private fun rememberStateOf(window: WindowHandle): ChromeWindowState {
     val id = window.kind.id
     if (id == SETTINGS_WINDOW) return rememberSettingsWindowState()
-    return rememberMainWindowStateOf(id)
+    return rememberMainWindowStateOf(id = id, isPopped = window.part != null)
 }
 
 @Composable
-private fun rememberMainWindowStateOf(id: String): ChromeWindowState {
+private fun rememberMainWindowStateOf(id: String, isPopped: Boolean): ChromeWindowState {
     if (id == START_WINDOW) return rememberStartWindowState()
-    return rememberProjectWindowState()
+    return rememberProjectWindowState(isPopped)
 }

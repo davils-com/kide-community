@@ -20,12 +20,15 @@ import com.davils.kide.engine.core.data.dto.project.ProjectRecord
 import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kiro.application.core.data.ToDomainMapper
 
-internal class ProjectMapper : ToDomainMapper<ProjectRecord, Project> {
+internal class ProjectMapper(
+    private val layouts: LayoutProblemMapper = LayoutProblemMapper(),
+) : ToDomainMapper<ProjectRecord, Project> {
     override fun toDomain(dto: ProjectRecord): Project = Project(
         key = dto.key,
         name = dto.name,
         path = dto.path,
         root = dto.root,
         isMissing = dto.isMissing,
+        layoutProblem = dto.layoutFault?.let(layouts::toDomain),
     )
 }

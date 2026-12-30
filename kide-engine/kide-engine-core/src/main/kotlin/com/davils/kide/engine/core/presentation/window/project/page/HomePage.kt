@@ -30,7 +30,8 @@ import com.davils.kide.engine.core.presentation.composable.frame.PageColumn
 import com.davils.kide.engine.core.presentation.composable.slot.ActionSlot
 import com.davils.kide.engine.core.presentation.composable.slot.SectionArea
 import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
-import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.composable.LocalHasPages
+import com.davils.kide.engine.core.presentation.window.project.controller.home.HomeController
 import com.davils.kide.engine.core.presentation.window.project.slot.PluginHomePage
 import com.davils.kide.engine.core.presentation.window.project.slot.sharedOf
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -49,13 +50,13 @@ import com.davils.kiro.ui.icons.lucide.Folder
 import com.davils.kiro.ui.icons.lucide.Lucide
 
 @Composable
-internal fun HomePage(controller: ProjectController) {
+internal fun HomePage(controller: HomeController) {
     val state by controller.state.collectAsState()
     state.project?.let { project -> Home(project = project, controller = controller) }
 }
 
 @Composable
-private fun Home(project: Project, controller: ProjectController) {
+private fun Home(project: Project, controller: HomeController) {
     val link = rememberPageLink(controller) { state -> sharedOf(state.project ?: project) }
     val pageOf = { access: PageAccess -> PluginHomePage(link = link, access = access, controller = controller) }
     PageColumn(modifier = Modifier.fillMaxSize(), alignment = Alignment.End) {
@@ -67,6 +68,8 @@ private fun Home(project: Project, controller: ProjectController) {
 
 @Composable
 private fun Greeting(project: Project, modifier: Modifier = Modifier) {
+    val texts = EngineTexts.project
+    val hint = texts.choose.takeIf { LocalHasPages.current } ?: texts.hint
     (val name, val path) = project
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Empty {
@@ -74,7 +77,7 @@ private fun Greeting(project: Project, modifier: Modifier = Modifier) {
                 EmptyMedia(variant = EmptyMediaVariant.Icon) { Icon(icon = Lucide.Folder, contentDescription = null) }
                 EmptyTitle(name)
                 EmptyDescription(path)
-                EmptyDescription(EngineTexts.project.hint.text())
+                EmptyDescription(hint.text())
             }
         }
     }

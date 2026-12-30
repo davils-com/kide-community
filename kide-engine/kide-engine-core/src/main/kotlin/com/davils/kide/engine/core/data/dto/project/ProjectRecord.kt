@@ -25,4 +25,5 @@ internal data class ProjectRecord(
     val path: String,
     val root: Path,
     val isMissing: Boolean = false,
+    val layoutFault: LayoutFault? = null,
 ) : DataTransferObject

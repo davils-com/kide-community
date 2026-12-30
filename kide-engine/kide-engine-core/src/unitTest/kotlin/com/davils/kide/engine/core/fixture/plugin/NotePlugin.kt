@@ -19,10 +19,14 @@ package com.davils.kide.engine.core.fixture.plugin
 import androidx.compose.foundation.text.BasicText
 import com.davils.katalog.core.write
 import com.davils.kide.sdk.core.Menus
+import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kide.sdk.core.settings.SettingsOption
 import com.davils.kide.sdk.core.slot.Slots
+import com.davils.kiro.application.addon.navigation.menu.Badge
+import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.translation.core.message.Message
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.io.bytestring.encodeToByteString
 
 private val Sizes: List<SettingsOption<NoteSize>> =
@@ -40,10 +44,18 @@ internal class NotePlugin : Plugin<Note>({
     start {
         val config = settings.get()
         val _ = files.write(data.resolve("note.txt"), manifest.id.value.encodeToByteString())
+        notices.show(Notice(title = Message.of("The note is there"), route = NoteRoute))
         Note(config.value.value.text)
     }
 
     val page = page(NoteRoute, id = "note", title = Message.of("Note")) { note -> BasicText(note.text) }
+    val _ = toolWindow(
+        route = PinsRoute,
+        id = "pins",
+        title = Message.of("Pinboard"),
+        icon = IconKey("activity"),
+        badge = { flowOf(Badge.Dot) },
+    ) { note -> BasicText("${note.text} pin") }
     menu(Menus.Main) { item(page) }
     projectTemplate(id = "notes", title = Message.of("Notes")) { note ->
         text(path = "notes/$name.md", text = note.text)

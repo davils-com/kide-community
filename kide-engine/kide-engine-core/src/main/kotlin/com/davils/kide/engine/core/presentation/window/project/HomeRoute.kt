@@ -16,7 +16,7 @@
 
 package com.davils.kide.engine.core.presentation.window.project
 
-import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.controller.home.HomeController
 import com.davils.kide.engine.core.presentation.window.project.page.HomePage
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.ParameterTypes
@@ -28,8 +28,8 @@ internal data class HomeRoute(val project: String) : Route
 
 internal fun homeDestination(
     titleOf: (HomeRoute) -> String,
-    create: (EntryContext<HomeRoute>) -> ProjectController,
-): Destination<HomeRoute, ProjectController> = destination(id = "project.home", path = "projects/{project}") {
+    create: (EntryContext<HomeRoute>) -> HomeController,
+): Destination<HomeRoute, HomeController> = destination(id = "project.home", path = "projects/{project}") {
     val project = parameter(name = "project", type = ParameterTypes.Text)
     encode { route -> this[project] = route.project }
     decode { HomeRoute(this[project]) }

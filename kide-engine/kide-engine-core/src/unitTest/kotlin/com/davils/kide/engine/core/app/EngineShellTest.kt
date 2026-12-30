@@ -69,7 +69,6 @@ import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
 import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.fixture.EnglishHeadings
 import com.davils.kide.engine.core.fixture.scoped
-import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW_SIZE
 import com.davils.kide.engine.core.presentation.window.settings.SettingsWindowController
 import com.davils.kide.engine.core.presentation.window.settings.appearanceDestination
 import com.davils.kide.engine.core.presentation.window.settings.composable.DiscardDialog
@@ -77,7 +76,6 @@ import com.davils.kide.engine.core.presentation.window.settings.guardDraft
 import com.davils.kide.engine.core.presentation.window.settings.languageDestination
 import com.davils.kide.engine.core.presentation.window.settings.logDestination
 import com.davils.kide.engine.core.presentation.window.settings.pluginsDestination
-import com.davils.kide.engine.core.presentation.window.settings.rememberSettingsWindowState
 import com.davils.kide.engine.core.presentation.window.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.window.settings.settingsWindow
 import com.davils.kide.engine.core.texts.EngineLanguages
@@ -376,14 +374,6 @@ class EngineShellTest : FunSpec({
                 countOf(QUESTION) shouldBe 0
                 onNode(isFocused()).performKeyInput { pressKey(Key.Enter) }
                 waitUntil { countOf(QUESTION) == 1 }
-            }
-        }
-    }
-
-    context("the window of the settings") {
-        test("opens in its size") {
-            runComposeUiTest {
-                setContent { rememberSettingsWindowState().window.size shouldBe SETTINGS_WINDOW_SIZE }
             }
         }
     }

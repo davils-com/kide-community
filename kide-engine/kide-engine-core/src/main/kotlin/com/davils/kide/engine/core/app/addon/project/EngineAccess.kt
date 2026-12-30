@@ -17,10 +17,14 @@
 package com.davils.kide.engine.core.app.addon.project
 
 import com.davils.kide.engine.core.app.addon.RunningAddons
+import com.davils.kide.engine.core.app.addon.notice.NoticesAddon
 import com.davils.kide.engine.core.app.addon.onboarding.OnboardingAddon
+import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
+import com.davils.kide.engine.core.app.addon.settings.SettingsEntrance
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.OnboardingRepository
+import com.davils.kide.engine.core.data.repository.notice.NoticeRepository
 import com.davils.kide.engine.core.data.repository.project.ProjectRepository
 import com.davils.kide.engine.core.data.repository.project.RecentProjectRepository
 import com.davils.kide.engine.core.data.service.AppearanceService
@@ -35,6 +39,8 @@ internal class EngineAccess(
     private val projectsAddon: ProjectsAddon,
     private val recentAddon: RecentProjectsAddon,
     private val onboardingAddon: OnboardingAddon,
+    private val noticesAddon: NoticesAddon,
+    private val settingsAddon: SettingsAddon,
 ) {
     val service: ProjectService by lazy { running.of(projectsAddon) }
 
@@ -42,6 +48,9 @@ internal class EngineAccess(
 
     val recent: RecentProjectRepository by lazy { running.of(recentAddon) }
 
+    val notices: NoticeRepository by lazy { NoticeRepository(running.of(noticesAddon).service) }
+
+    val settings: SettingsEntrance by lazy { running.of(settingsAddon) }
     val onboarding: OnboardingRepository by lazy { running.of(onboardingAddon) }
 
     val appearance: AppearanceRepository by lazy {

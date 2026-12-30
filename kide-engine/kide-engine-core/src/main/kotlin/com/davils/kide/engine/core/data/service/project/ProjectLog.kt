@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.service.project
 
+import com.davils.kide.engine.core.data.dto.project.LayoutFault
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.Logger
@@ -38,6 +39,15 @@ internal class ProjectLog(private val logger: Logger) {
     fun found(key: String, isMissing: Boolean) {
         val fault = ProjectFault.Missing.takeIf { isMissing }
         write(message = "The directory of an open project was looked for", key = key, fault = fault)
+    }
+
+    fun arranged(key: String, fault: LayoutFault?) {
+        val level = LogLevel.Warn.takeIf { fault != null } ?: LogLevel.Info
+        logger.log(level) {
+            field(name = "project", value = key)
+            field(name = "fault", value = fault?.name)
+            "The layout of a project was to be kept"
+        }
     }
 
     fun unlisted(reason: String) {

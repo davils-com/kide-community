@@ -18,7 +18,7 @@ package com.davils.kide.engine.core.presentation.window.project.slot
 
 import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kide.engine.core.presentation.composable.slot.PageLink
-import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.controller.home.HomeController
 import com.davils.kide.sdk.core.page.PageAccess
 import com.davils.kide.sdk.core.page.home.HomePage
 import com.davils.kide.sdk.core.page.home.HomePageState
@@ -28,7 +28,7 @@ import com.davils.kide.sdk.core.project.Project as SharedProject
 internal class PluginHomePage(
     private val link: PageLink<HomePageState>,
     private val access: PageAccess,
-    private val controller: ProjectController,
+    private val controller: HomeController,
 ) : HomePage {
     override val state: StateFlow<HomePageState> get() = link.state
 

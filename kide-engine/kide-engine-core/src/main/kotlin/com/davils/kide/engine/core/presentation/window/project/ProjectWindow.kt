@@ -23,13 +23,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberWindowState
+import com.davils.kide.engine.core.presentation.window.SUB_WINDOW_SIZE
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.sdk.core.Menus
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.window.WindowClosing
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowOrigin
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
+import com.davils.kiro.ui.components.docking.layout.DockEdge
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.rememberChromeWindowState
 
@@ -39,18 +44,29 @@ internal val PROJECT_WINDOW_SIZE: DpSize = DpSize(width = 1280.dp, height = 860.
 
 internal fun projectWindow(
     home: Destination<HomeRoute, *>,
-    create: (key: String) -> ProjectController,
+    layoutOf: (key: String) -> WorkspaceStore?,
+    create: (key: String, window: WindowHandle) -> ProjectController,
 ): WindowKind<ProjectController> = windowKind(id = PROJECT_WINDOW) {
     closing = WindowClosing.Children
     origin = WindowOrigin.State
     memory = WindowMemory.Forget
     start(home)
+    menus(Menus.Main)
+    workspace {
+        edges = setOf(DockEdge.End, DockEdge.Bottom)
+        isActionRowShown = false
+        windowWidth = SUB_WINDOW_SIZE.width.value.toInt()
+        windowHeight = SUB_WINDOW_SIZE.height.value.toInt()
+        store { controller -> layoutOf(controller.key) }
+    }
     controller { context ->
         val route = context.routes.filterIsInstance<HomeRoute>().first()
-        create(route.project)
+        create(route.project, context.window)
     }
 }
 
 @Composable
-internal fun rememberProjectWindowState(): ChromeWindowState =
-    rememberChromeWindowState(window = rememberWindowState(size = PROJECT_WINDOW_SIZE))
+internal fun rememberProjectWindowState(isPopped: Boolean): ChromeWindowState {
+    val size = SUB_WINDOW_SIZE.takeIf { isPopped } ?: PROJECT_WINDOW_SIZE
+    return rememberChromeWindowState(window = rememberWindowState(size = size))
+}

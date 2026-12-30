@@ -17,29 +17,50 @@
 package com.davils.kide.engine.core.presentation.window.project
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.davils.kide.engine.core.presentation.composable.frame.LocalIsFramed
+import com.davils.kide.engine.core.presentation.window.project.composable.LocalHasPages
 import com.davils.kide.engine.core.presentation.window.project.composable.MissingNotice
+import com.davils.kide.engine.core.presentation.window.project.composable.ProjectSidebar
+import com.davils.kide.engine.core.presentation.window.project.composable.palette.CommandPalette
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.project.ProjectContent
+import com.davils.kiro.application.addon.navigation.menu.MenuNode
+import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.shell.PlainShell
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.ShellScope
 import com.davils.kiro.application.addon.navigation.shell.shellStyle
-import com.davils.kiro.application.addon.navigation.widget.MenuSidebar
-import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
-import com.davils.kiro.ui.components.sidebar.SidebarInset
+import com.davils.kiro.application.addon.navigation.workspace.area.WorkspaceArea
+import com.davils.kiro.application.addon.navigation.workspace.part
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.action.shortcutAction
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHandler
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.shortcut
 import com.davils.kiro.ui.components.sidebar.SidebarProvider
 import com.davils.kiro.ui.components.sidebar.SidebarState
-import com.davils.kiro.ui.core.focus.focusRegion
 import com.davils.kide.sdk.core.project.Project as SharedProject
+
+private val WIDE: Dp = 800.dp
+
+private val ToggleMenu: ShortcutAction =
+    shortcutAction(id = "kide.project.menu", title = EngineTexts.project.sidebar.toggle) {
+        binding(shortcut("1", KeyModifier.Alt))
+    }
 
 internal object ProjectShell : Shell {
     private val plain: Shell = PlainShell()
@@ -52,8 +73,7 @@ internal object ProjectShell : Shell {
         if (project == null) return with(plain) { scope.Content() }
         ProjectContent(SharedProject(name = project.name, root = project.root)) {
             Column(modifier = Modifier.fillMaxSize().background(shellStyle().background)) {
-                MissingNotice(controller)
-                Box(modifier = Modifier.weight(1f), propagateMinConstraints = true) { scope.Pages(plain) }
+                scope.Surface(controller)
             }
         }
     }
@@ -62,14 +82,35 @@ internal object ProjectShell : Shell {
 }
 
 @Composable
-private fun ShellScope.Pages(plain: Shell) {
+private fun ShellScope.Surface(controller: ProjectController) {
     val scope = this
+    if (window.part != null) return CompositionLocalProvider(LocalIsFramed provides false) { scope.WorkspaceArea() }
     val tree = menu(Menus.Main)
     val nodes = tree?.run { nodes.collectAsState().value }.orEmpty()
-    if (tree == null || nodes.isEmpty()) return with(plain) { scope.Content() }
-    val state = remember { SidebarState() }
-    SidebarProvider(state = state, modifier = Modifier.background(shellStyle().background)) {
-        MenuSidebar(menu = tree, modifier = Modifier.focusRegion(), collapsible = SidebarCollapsible.Icon)
-        SidebarInset { Outlet(modifier = Modifier.fillMaxWidth().weight(1f).focusRegion()) }
+    MissingNotice(controller)
+    BoxWithConstraints {
+        val isWide = maxWidth >= WIDE
+        LaunchedEffect(isWide) { controller.fit(isWide) }
+        CompositionLocalProvider(LocalHasPages provides nodes.isNotEmpty()) {
+            scope.Workplace(controller = controller, tree = tree, nodes = nodes)
+        }
+    }
+    CommandPalette(controller = controller, workspace = window.workspace, tree = tree)
+}
+
+@Composable
+private fun ShellScope.Workplace(controller: ProjectController, tree: MenuTree?, nodes: List<MenuNode>) {
+    val scope = this
+    val state by controller.state.collectAsState()
+    val sidebar = remember { SidebarState(isInitiallyOpen = state.isMenuShown) }
+    LaunchedEffect(state.isMenuShown) { sidebar.show(state.isMenuShown) }
+    ShortcutHandler(ToggleMenu) { controller.toggleMenu() }
+    SidebarProvider(state = sidebar, isShortcutEnabled = false) {
+        scope.WorkspaceArea(
+            modifier = Modifier.weight(1f),
+            sidebar = tree?.takeIf { nodes.isNotEmpty() }?.let { menu ->
+                { ProjectSidebar(menu = menu, nodes = nodes, onSearch = { controller.showMenu(isShown = true) }) }
+            },
+        )
     }
 }

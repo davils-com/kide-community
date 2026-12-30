@@ -23,7 +23,7 @@ import com.davils.kide.engine.core.fixture.PluginArchives
 import com.davils.kide.engine.core.fixture.installed
 import com.davils.kide.engine.core.fixture.plugin.AddingPlugin
 import com.davils.kide.engine.core.fixture.plugin.CrashingPlugin
-import com.davils.kide.engine.core.fixture.pluginSource
+import com.davils.kide.engine.core.fixture.pluginPages
 import com.davils.kide.engine.core.fixture.plugins
 import com.davils.kide.engine.core.fixture.project.contributions
 import com.davils.kide.engine.core.fixture.project.countOf
@@ -39,9 +39,6 @@ import io.kotest.matchers.shouldBe
 
 private const val ADDING: String = "com.davils.adding"
 private const val CRASHING: String = "com.davils.crashing"
-
-private val Application.pages: PluginPages
-    get() = PluginPages(findContributions = { contributions }, findPlugins = { pluginSource })
 
 private fun Application.adding(): List<String> {
     val shown = contributions.current().map { contribution -> contribution.injection.plugin }
@@ -65,7 +62,7 @@ class PluginPagesTest : FunSpec({
                 val start = application.finishOnboarding()
                 application.addBoth(archives)
                 val failure = shouldThrow<IllegalStateException> { application.showWindow(start) { waitForIdle() } }
-                application.pages.recover(failure) shouldBe WindowRecovery.Rebuild
+                application.pluginPages.recover(start, failure) shouldBe WindowRecovery.Rebuild
                 application.adding() shouldBe listOf(ADDING)
                 application.showWindow(start) { waitUntil { countOf("0 of 0") == 1 } }
                 val crashed = application.plugins.installed.first { plugin -> plugin.id == CRASHING }
@@ -83,11 +80,12 @@ class PluginPagesTest : FunSpec({
         test("comes back once without what the plugins add, and fails then") {
             val archives = PluginArchives.create()
             running(tempdir()) { application ->
+                val start = application.finishOnboarding()
                 application.addBoth(archives)
                 val failure = IllegalStateException("Unknown")
-                application.pages.recover(failure) shouldBe WindowRecovery.Rebuild
+                application.pluginPages.recover(start, failure) shouldBe WindowRecovery.Rebuild
                 application.adding() shouldBe emptyList()
-                application.pages.recover(failure) shouldBe WindowRecovery.Fail
+                application.pluginPages.recover(start, failure) shouldBe WindowRecovery.Fail
             }
         }
     }

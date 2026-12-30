@@ -37,12 +37,17 @@ import com.davils.kide.engine.core.fixture.configFile
 import com.davils.kide.engine.core.fixture.enforcing
 import com.davils.kide.engine.core.fixture.plugins
 import com.davils.kide.engine.core.fixture.project.awaitCount
+import com.davils.kide.engine.core.fixture.project.awaitText
 import com.davils.kide.engine.core.fixture.project.awaitWindows
 import com.davils.kide.engine.core.fixture.project.createProject
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
+import com.davils.kide.engine.core.fixture.project.links
 import com.davils.kide.engine.core.fixture.project.settingsEntrance
+import com.davils.kide.engine.core.fixture.project.showWindow
+import com.davils.kide.engine.core.fixture.project.stateOf
 import com.davils.kide.engine.core.fixture.project.tree
 import com.davils.kide.engine.core.fixture.running
+import com.davils.kide.engine.core.fixture.told
 import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
 import com.davils.kide.sdk.core.project.Projects
@@ -51,6 +56,7 @@ import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceViewState
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
@@ -74,6 +80,8 @@ private val POLL: Duration = 100.milliseconds
 private val PROJECTS: AddonId = AddonId(Projects.ADDON)
 private const val SETTINGS_FILE: String = "com-davils-note.yaml"
 private const val PATIENCE: Long = 10_000L
+private const val NOTE_LINK: String = "/plugins/com.davils.note/note"
+private const val PINS_LINK: String = "/plugins/com.davils.note/pins"
 
 private val Application.router: Router
     get() {
@@ -83,6 +91,18 @@ private val Application.router: Router
 
 private suspend fun Application.installed(archives: PluginArchives) {
     plugins.install(archive = archives.signed(), isTrusting = true) shouldBe null
+}
+
+@OptIn(ExperimentalTestApi::class)
+private suspend fun Application.showNote(window: WindowHandle) {
+    listOf(NOTE_LINK, PINS_LINK).forEach { link ->
+        val opened = router.links.open(text = link, target = LinkTarget.Window(window.id))
+        opened.isSuccess shouldBe true
+    }
+    showWindow(window) {
+        awaitText("first")
+        awaitText("first pin")
+    }
 }
 
 private suspend fun Application.settingsWindow(): WindowHandle {
@@ -99,7 +119,7 @@ class PluginsAddonTest : FunSpec({
             val archives = PluginArchives.create()
             running(tempdir()) { application ->
                 val links = application.router.links
-                val places = listOf("/plugins/com.davils.note/note", "/settings/plugins/com.davils.note")
+                val places = listOf(NOTE_LINK, "/settings/plugins/com.davils.note")
                 application.installed(archives)
                 val _ = application.createProject("Nori", tempdir(), application.finishOnboarding())
                 places.filterNot { place -> links.open(place).isSuccess } shouldBe emptyList()
@@ -115,7 +135,8 @@ class PluginsAddonTest : FunSpec({
                 application.installed(archives)
                 val work = tempdir()
                 val start = application.finishOnboarding()
-                val _ = application.createProject(name = "Nori", location = work, start = start, kind = "Notes")
+                val project = application.createProject(name = "Nori", location = work, start = start, kind = "Notes")
+                application.showNote(project)
                 work.resolve("Nori").tree().keys shouldBe setOf(".kide/project.yaml", "notes/Nori.md")
                 coroutineScope {
                     val topic = application.host.events[LoaderEvent.TOPIC]
@@ -131,6 +152,10 @@ class PluginsAddonTest : FunSpec({
                         memory.gc()
                         delay(POLL)
                     }
+                    project.stateOf(NOTE_LINK) shouldBe WorkspaceViewState.Missing
+                    project.links() shouldBe listOf(NOTE_LINK)
+                    val told = application.told.map { notice -> notice.plugin to notice.route }
+                    told shouldBe listOf(PluginArchives.NOTE to null)
                     val last = gone.await()
                     val _ = last.payload.shouldBeInstanceOf<LoaderEvent.Collected>()
                     val addons = application.host.addons

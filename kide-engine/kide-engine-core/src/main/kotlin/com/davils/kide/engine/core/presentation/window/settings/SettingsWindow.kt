@@ -17,9 +17,8 @@
 package com.davils.kide.engine.core.presentation.window.settings
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberWindowState
+import com.davils.kide.engine.core.presentation.window.SUB_WINDOW_SIZE
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowKind
@@ -30,8 +29,6 @@ import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.rememberChromeWindowState
 
 internal const val SETTINGS_WINDOW: String = "settings"
-
-internal val SETTINGS_WINDOW_SIZE: DpSize = DpSize(width = 900.dp, height = 640.dp)
 
 internal fun settingsWindow(
     start: Destination<*, *>,
@@ -46,4 +43,4 @@ internal fun settingsWindow(
 
 @Composable
 internal fun rememberSettingsWindowState(): ChromeWindowState =
-    rememberChromeWindowState(window = rememberWindowState(size = SETTINGS_WINDOW_SIZE))
+    rememberChromeWindowState(window = rememberWindowState(size = SUB_WINDOW_SIZE))

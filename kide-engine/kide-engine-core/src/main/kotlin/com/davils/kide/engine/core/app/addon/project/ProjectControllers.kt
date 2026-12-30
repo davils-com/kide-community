@@ -17,8 +17,15 @@
 package com.davils.kide.engine.core.app.addon.project
 
 import androidx.compose.runtime.key
+import com.davils.kide.engine.core.data.repository.HeadingRepository
+import com.davils.kide.engine.core.data.repository.notice.NoticeRepository
 import com.davils.kide.engine.core.data.repository.project.ProjectRepository
 import com.davils.kide.engine.core.data.repository.project.RecentProjectRepository
+import com.davils.kide.engine.core.domain.usecase.WatchHeadings
+import com.davils.kide.engine.core.domain.usecase.notice.ClearNotices
+import com.davils.kide.engine.core.domain.usecase.notice.ReadNotices
+import com.davils.kide.engine.core.domain.usecase.notice.RemoveNotice
+import com.davils.kide.engine.core.domain.usecase.notice.WatchNotices
 import com.davils.kide.engine.core.domain.usecase.project.CreateProject
 import com.davils.kide.engine.core.domain.usecase.project.ForgetProject
 import com.davils.kide.engine.core.domain.usecase.project.OpenProject
@@ -28,6 +35,8 @@ import com.davils.kide.engine.core.domain.usecase.project.WatchProject
 import com.davils.kide.engine.core.domain.usecase.project.WatchProjectKinds
 import com.davils.kide.engine.core.domain.usecase.project.WatchRecentProjects
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.controller.ProjectLinks
+import com.davils.kide.engine.core.presentation.window.project.controller.home.HomeController
 import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectController
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectEntrance
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectsController
@@ -35,8 +44,24 @@ import com.davils.kide.engine.core.presentation.window.start.controller.project.
 internal fun projectControllerOf(
     key: String,
     projects: ProjectRepository,
-    onClose: () -> Unit = {},
-): ProjectController = ProjectController(key = key, watchProject = WatchProject(projects), onClose = onClose)
+    notices: NoticeRepository,
+    headings: HeadingRepository,
+    recent: RecentProjectRepository,
+    links: ProjectLinks = ProjectLinks(),
+): ProjectController = ProjectController(
+    key = key,
+    watchProject = WatchProject(projects),
+    watchNotices = WatchNotices(notices),
+    readNotices = ReadNotices(notices),
+    removeNotice = RemoveNotice(notices),
+    clearNotices = ClearNotices(notices),
+    watchHeadings = WatchHeadings(headings),
+    watchRecent = WatchRecentProjects(recent),
+    links = links,
+)
+
+internal fun homeControllerOf(key: String, projects: ProjectRepository, onClose: () -> Unit = {}): HomeController =
+    HomeController(key = key, watchProject = WatchProject(projects), onClose = onClose)
 
 internal fun projectsControllerOf(
     projects: ProjectRepository,

@@ -22,6 +22,7 @@ import com.davils.kaddon.core.service.Capability
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
 import com.davils.kide.engine.core.app.addon.log.logging
+import com.davils.kide.engine.core.app.addon.notice.noticesAddon
 import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.onboarding.onboardingAddon
 import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
@@ -62,26 +63,34 @@ internal fun HostBuilder.engineAddons(
     val recent = recentProjectsAddon()
     val onboarding = onboardingAddon(gate)
     val running = RunningAddons(host)
+    val plugins = pluginsAddon(host = host, options = options)
+    val notices = noticesAddon(projects = projects, plugins = plugins)
+    val settings = settingsAddon(directories = places, plugins = plugins, gate = gate)
     val access = EngineAccess(
         running = running,
         projectsAddon = projects,
         recentAddon = recent,
         onboardingAddon = onboarding,
+        noticesAddon = notices,
+        settingsAddon = settings,
     )
     val windows = EngineWindows(access = access, onboardingDue = gate.due)
     install(projects)
     install(recent)
     install(onboarding)
-    val plugins = pluginsAddon(host = host, options = options)
-    val settings = settingsAddon(directories = places, plugins = plugins, gate = gate)
     val contributions = contributionsAddon(plugins)
     val pages = PluginPages(
         findContributions = { running.of(contributions) },
         findPlugins = { running.of(plugins) },
+        findHandles = { running.of(notices).plugins },
+        onNotice = { notice, plugin ->
+            running.of(notices).service.show(notice = notice, source = plugin?.name, plugin = plugin?.id)
+        },
     )
     navigation(settings = settings, windows = windows, plugins = pages)
     install(plugins)
     install(contributions)
+    install(notices)
     install(settings)
     install(mainWindowAddon(host = host, windows = windows))
     desktop(settings = settings, gate = gate)

@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 
+private const val EDGE: Float = 8f
+
 @Composable
 internal fun PageColumn(
     modifier: Modifier = Modifier,
@@ -33,8 +35,9 @@ internal fun PageColumn(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val spacing = Theme.current.spacing
+    val edge = EDGE.takeIf { LocalIsFramed.current } ?: 0f
     Column(
-        modifier = modifier.then(pageFrame()).padding(vertical = spacing(steps = 8f)),
+        modifier = modifier.then(pageFrame()).padding(vertical = spacing(steps = edge)),
         verticalArrangement = Arrangement.spacedBy(spacing(steps = 6f)),
         horizontalAlignment = alignment,
         content = content,

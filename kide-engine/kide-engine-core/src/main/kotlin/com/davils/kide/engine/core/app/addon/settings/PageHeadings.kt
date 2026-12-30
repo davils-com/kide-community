@@ -18,18 +18,32 @@ package com.davils.kide.engine.core.app.addon.settings
 
 import com.davils.kaddon.core.extension.Extension
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kide.engine.core.data.repository.HeadingRepository
+import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
+import com.davils.kide.engine.core.data.service.HeadingService
+import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.domain.model.plugin.PluginOverview
 import com.davils.kide.engine.core.presentation.window.settings.PluginsRoute
 import com.davils.kide.engine.core.presentation.window.settings.SettingsHeadings
 import com.davils.kide.sdk.core.settings.SettingsPage
 import com.davils.kide.sdk.core.settings.SettingsRoute
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.translation.Translator
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.application.core.domain.liveValueOf
 import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.combine
 
 internal fun headingsOf(
+    pages: Extensions<SettingsPage<*>>,
+    plugins: PluginSource,
+    translator: Translator,
+): HeadingRepository {
+    val labels = labelsOf(pages = pages, plugins = PluginRepository(plugins).overview)
+    return HeadingRepository(HeadingService(pages = labels, formats = translator.formats))
+}
+
+private fun labelsOf(
     pages: Extensions<SettingsPage<*>>,
     plugins: LiveValue<PluginOverview>,
 ): LiveValue<Map<Route, List<Message>>> = liveValueOf(changes = combine(pages.values, plugins.changes, ::joined)) {

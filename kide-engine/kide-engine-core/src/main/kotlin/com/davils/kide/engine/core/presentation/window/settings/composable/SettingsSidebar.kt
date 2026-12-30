@@ -20,8 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
 import com.davils.kide.engine.core.domain.model.Heading
+import com.davils.kide.engine.core.presentation.composable.sidebar.SearchedSidebar
+import com.davils.kide.engine.core.presentation.composable.sidebar.SidebarSearch
 import com.davils.kide.engine.core.presentation.window.settings.SettingsWindowController
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
@@ -31,22 +32,14 @@ import com.davils.kiro.application.addon.navigation.stack.Launch
 import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
-import com.davils.kiro.application.addon.navigation.widget.MenuSidebar
-import com.davils.kiro.application.addon.navigation.widget.MenuSidebarGroups
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.action.shortcutAction
-import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHandler
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.shortcut
 import com.davils.kiro.translation.core.message.Message
-import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
-import com.davils.kiro.ui.components.sidebar.search.SidebarSearchField
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchFilter
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchHit
-import com.davils.kiro.ui.components.sidebar.search.SidebarSearchHits
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchOptions
-import com.davils.kiro.ui.components.sidebar.search.rememberSidebarSearchState
-import com.davils.kiro.ui.core.focus.focusRegion
 import com.davils.kiro.ui.core.translation.text
 import kotlinx.coroutines.launch
 
@@ -63,41 +56,23 @@ internal fun SettingsSidebar(menu: MenuTree, pages: PageRouter, controller: Sett
     val state = window.search
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
-    val search = rememberSidebarSearchState<Heading>()
     val texts = EngineTexts.settings.search
-    val options = SidebarSearchOptions<Heading>(
-        filter = SidebarSearchFilter.none(),
-        placeholder = texts.placeholder.text(),
-        emptyText = texts.nothing.text(),
-    )
-    ShortcutHandler(SearchSettings) { search.focus() }
-    MenuSidebar(
-        menu = menu,
-        modifier = Modifier.focusRegion(),
-        collapsible = SidebarCollapsible.Icon,
-        groups = MenuSidebarGroups.Collapsible,
-        filter = { _: MenuNode -> false }.takeIf { state.isSearching },
-        header = {
-            SidebarSearchField(
-                query = state.query,
-                onQueryChange = controller::search,
-                state = search,
-                options = options,
-            )
-        },
-        empty = {
-            SidebarSearchHits(
-                hits = state.hits.map { heading -> hitOf(heading = heading, nodes = nodes) },
-                query = state.query,
-                state = search,
-                onSelect = { heading ->
-                    controller.choose(heading)
-                    scope.launch { val _ = pages.navigate(heading.route, SINGLE) }
-                },
-                options = options,
-            )
+    val search = SidebarSearch(
+        query = state.query,
+        hits = state.hits.map { heading -> hitOf(heading = heading, nodes = nodes) },
+        options = SidebarSearchOptions<Heading>(
+            filter = SidebarSearchFilter.none(),
+            placeholder = texts.placeholder.text(),
+            emptyText = texts.nothing.text(),
+        ),
+        shortcut = SearchSettings,
+        onQueryChange = controller::search,
+        onSelect = { heading ->
+            controller.choose(heading)
+            scope.launch { val _ = pages.navigate(heading.route, SINGLE) }
         },
     )
+    SearchedSidebar(menu = menu, search = search)
 }
 
 @Composable

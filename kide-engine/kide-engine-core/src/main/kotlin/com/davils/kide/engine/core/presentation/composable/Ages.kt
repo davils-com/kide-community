@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.presentation.window.start.composable.project
+package com.davils.kide.engine.core.presentation.composable
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,7 +50,7 @@ internal fun ageOf(opened: Instant, now: Instant): String {
     val age = now - opened
     val texts = EngineTexts.start.projects
     if (age < MINUTE) return texts.now.text()
-    val [amount, unit] = agesOf(age).first { (amount) -> amount > 0 }
+    val [amount, unit] = agesOf(age).first { [amount] -> amount > 0 }
     return LocalFormats.current.relative(amount = -amount, unit = unit)
 }
 

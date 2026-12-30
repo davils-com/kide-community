@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -42,13 +43,15 @@ private const val TAG: String = "content"
 private val EDGE: Dp = 32.dp
 
 @OptIn(ExperimentalTestApi::class)
-private fun boundsIn(width: Int): DpRect {
+private fun boundsIn(width: Int, isFramed: Boolean = true): DpRect {
     var bounds = DpRect(left = 0.dp, top = 0.dp, right = 0.dp, bottom = 0.dp)
     runDesktopComposeUiTest(width = width, height = HEIGHT) {
         setContent {
             ThemeProvider(Theme.dark()) {
-                PageColumn(modifier = Modifier.fillMaxSize()) {
-                    Box(Modifier.testTag(TAG).fillMaxWidth().height(EDGE))
+                CompositionLocalProvider(LocalIsFramed provides isFramed) {
+                    PageColumn(modifier = Modifier.fillMaxSize()) {
+                        Box(Modifier.testTag(TAG).fillMaxWidth().height(EDGE))
+                    }
                 }
             }
         }
@@ -72,6 +75,13 @@ class PageColumnTest : FunSpec({
             bounds.left shouldBe EDGE
             bounds.right shouldBe NARROW.dp - EDGE
             bounds.top shouldBe EDGE
+        }
+
+        test("is gone in a window that shows the page alone, which gets all the room") {
+            val bounds = boundsIn(width = LARGE, isFramed = false)
+            bounds.left shouldBe 0.dp
+            bounds.right shouldBe LARGE.dp
+            bounds.top shouldBe 0.dp
         }
     }
 })

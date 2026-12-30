@@ -92,6 +92,7 @@ internal suspend fun Application.finishOnboarding(): WindowHandle {
     val [start] = awaitWindows(START_WINDOW)
     start.awaitPage { route -> route == OnboardingRoute }
     val onboarding = addons.find(ONBOARDING, OnboardingRepository::class).shouldNotBeNull()
+    onboarding.keep()
     onboarding.complete()
     start.awaitPage { route -> route == ProjectsRoute }
     return start

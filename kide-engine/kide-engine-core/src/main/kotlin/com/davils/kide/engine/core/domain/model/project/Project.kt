@@ -25,4 +25,5 @@ internal data class Project(
     val path: String,
     val root: Path,
     val isMissing: Boolean = false,
+    val layoutProblem: LayoutProblem? = null,
 ) : DomainModel

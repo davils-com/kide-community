@@ -31,13 +31,16 @@ import com.davils.kiro.ui.core.spacing.invoke
 
 internal val PAGE_WIDTH: Dp = 960.dp
 
+private const val SIDE: Float = 8f
+
 @Composable
-internal fun pageFrame(): Modifier {
-    val side = Theme.current.spacing(steps = 8f)
+internal fun pageFrame(side: Float = SIDE): Modifier {
+    if (!LocalIsFramed.current) return Modifier.fillMaxWidth()
+    val padding = Theme.current.spacing(steps = side)
     return Modifier
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
-        .widthIn(max = PAGE_WIDTH.scaledWithText() + side * 2)
+        .widthIn(max = PAGE_WIDTH.scaledWithText() + padding * 2)
         .fillMaxWidth()
-        .padding(horizontal = side)
+        .padding(horizontal = padding)
 }

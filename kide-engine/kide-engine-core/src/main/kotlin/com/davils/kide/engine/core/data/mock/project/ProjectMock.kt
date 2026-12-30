@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.data.mock.project
 
 import com.davils.katalog.core.path.Path
+import com.davils.kide.engine.core.data.dto.project.LayoutFault
 import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectPlanRecord
@@ -65,6 +66,10 @@ internal class ProjectMock(templates: List<TemplateRecord> = emptyList()) : Proj
 
     fun lose(isMissing: Boolean) {
         kept.update { known -> known.map { record -> record.copy(isMissing = isMissing) } }
+    }
+
+    fun spoil(fault: LayoutFault?) {
+        kept.update { known -> known.map { record -> record.copy(layoutFault = fault) } }
     }
 
     private fun pathOf(project: NewProjectRecord): String = "${project.location}/${project.name}"

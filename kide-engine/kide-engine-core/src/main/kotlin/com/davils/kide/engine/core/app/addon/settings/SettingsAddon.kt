@@ -26,12 +26,10 @@ import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.plugin.PluginsAddon
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.DraftRepository
-import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.service.AppearanceService
-import com.davils.kide.engine.core.data.service.HeadingService
 import com.davils.kide.engine.core.data.service.LanguageService
 import com.davils.kide.engine.core.data.service.draft.AppearanceDraftService
 import com.davils.kide.engine.core.data.service.draft.DraftService
@@ -114,11 +112,8 @@ internal fun settingsAddon(
         guard(context)
         pluginsControllerOf(PluginRepository(PluginDraftService(source = installed.get(), draft = draft)))
     }
-    val window = settingsWindow(start = appearance) {
-        val headings = headingsOf(pages = pages, plugins = PluginRepository(installed.get()).overview)
-        val service = HeadingService(pages = headings, formats = translator.get().formats)
-        windowControllerOf(headings = HeadingRepository(service), draft = drafts)
-    }
+    val headings = { headingsOf(pages = pages, plugins = installed.get(), translator = translator.get()) }
+    val window = settingsWindow(start = appearance) { windowControllerOf(headings = headings(), draft = drafts) }
     listOf(appearance, language, log, plugin).forEach { page -> extend(Destinations, page) }
     val finder = PluginSettingsFinder(
         pages = pages,
@@ -133,7 +128,12 @@ internal fun settingsAddon(
     }
     extend(Destinations, settings)
     extend(MenuEntries, settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin))
-    val entrance = SettingsEntrance(gate = gate, window = window) { router.get().windows }
+    val entrance = SettingsEntrance(
+        gate = gate,
+        window = window,
+        windows = { router.get().windows },
+        findHeadings = headings,
+    )
     extend(MenuEntries, pluginsEntry { entrance.open(PluginsRoute) })
     extend(MenuEntries, settingsEntry { entrance.open() })
     extend(WindowKinds, window)

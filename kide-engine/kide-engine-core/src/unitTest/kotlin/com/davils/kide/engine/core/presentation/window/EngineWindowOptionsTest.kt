@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.presentation.window.project.PROJECT_WINDOW_SIZE
 import com.davils.kide.engine.core.presentation.window.project.rememberProjectWindowState
+import com.davils.kide.engine.core.presentation.window.settings.rememberSettingsWindowState
 import com.davils.kide.engine.core.presentation.window.start.START_WINDOW_SIZE
 import com.davils.kide.engine.core.presentation.window.start.rememberStartWindowState
 import io.kotest.core.spec.style.FunSpec
@@ -34,9 +35,12 @@ class EngineWindowOptionsTest : FunSpec({
         test("open in their size with the phoenix as their icon") {
             runComposeUiTest {
                 setContent {
-                    rememberProjectWindowState().window.size shouldBe PROJECT_WINDOW_SIZE
+                    rememberProjectWindowState(isPopped = false).window.size shouldBe PROJECT_WINDOW_SIZE
+                    rememberProjectWindowState(isPopped = true).window.size shouldBe SUB_WINDOW_SIZE
                     rememberStartWindowState().window.size shouldBe START_WINDOW_SIZE
-                    START_WINDOW_SIZE shouldBe DpSize(width = 1280.dp, height = 720.dp)
+                    rememberSettingsWindowState().window.size shouldBe SUB_WINDOW_SIZE
+                    val least = DpSize(width = 1280.dp, height = 720.dp)
+                    listOf(START_WINDOW_SIZE, SUB_WINDOW_SIZE).distinct() shouldBe listOf(least)
                     val _ = engineWindowOptions().icon.shouldNotBeNull()
                 }
             }

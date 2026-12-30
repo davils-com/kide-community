@@ -19,7 +19,7 @@ package com.davils.kide.engine.core.app.addon.project
 import androidx.compose.runtime.key
 import com.davils.kide.engine.core.app.addon.onboarding.onboardingControllerOf
 import com.davils.kide.engine.core.presentation.window.project.HomeRoute
-import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.controller.home.HomeController
 import com.davils.kide.engine.core.presentation.window.project.homeDestination
 import com.davils.kide.engine.core.presentation.window.start.NewProjectRoute
 import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
@@ -42,9 +42,9 @@ internal class EngineDestinations(
     entrance: ProjectEntrance,
     leave: (key: String) -> Unit,
 ) {
-    val home: Destination<HomeRoute, ProjectController> = homeDestination(titleOf = ::titleOf) { context ->
+    val home: Destination<HomeRoute, HomeController> = homeDestination(titleOf = ::titleOf) { context ->
         val key = context.route.project
-        projectControllerOf(key = key, projects = access.projects, onClose = { leave(key) })
+        homeControllerOf(key = key, projects = access.projects, onClose = { leave(key) })
     }
 
     val projects: Destination<ProjectsRoute, ProjectsController> = projectsDestination { context ->

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.domain.model.project.RecentProject
+import com.davils.kide.engine.core.presentation.composable.ageOf
 import com.davils.kide.engine.core.presentation.composable.slot.ActionSlot
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectColumn
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectsController

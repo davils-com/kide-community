@@ -21,6 +21,7 @@ import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.local.local
+import com.davils.kide.engine.core.data.dto.project.LayoutFault
 import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectPlanRecord
@@ -86,6 +87,7 @@ internal class ProjectService(
     Projects,
     Service {
     private val writer: ProjectWriter = ProjectWriter(files = files, project = project, dispatcher = dispatcher)
+    private val states: ProjectStates = ProjectStates(files)
     private val turn: Mutex = Mutex()
     private val looking: Mutex = Mutex()
     private val kept: MutableStateFlow<List<ProjectRecord>> = MutableStateFlow(emptyList())
@@ -145,6 +147,11 @@ internal class ProjectService(
         looking.withLock { kept.value.forEach { record -> check(record) } }
     }
 
+    fun layoutOf(key: String): ProjectLayout = ProjectLayout(files = files, directory = states.placeOf(key)) { fault ->
+        kept.update { records -> records.map { found -> arranged(found, key, fault) } }
+        log.arranged(key = key, fault = fault)
+    }
+
     fun focus(key: String?) {
         val record = kept.value.find { found -> found.key == key } ?: return
         worked.value = shared.value.find { project -> project.root == record.root }
@@ -176,6 +183,9 @@ internal class ProjectService(
             isMounted(scheme, place) && files.stat(record.root) is FileResult.Success
         }
     }
+
+    private fun arranged(record: ProjectRecord, key: String, fault: LayoutFault?): ProjectRecord =
+        record.takeUnless { found -> found.key == key } ?: record.copy(layoutFault = fault)
 
     private fun marked(record: ProjectRecord, key: String, isMissing: Boolean): ProjectRecord =
         record.takeUnless { found -> found.key == key } ?: record.copy(isMissing = isMissing)
