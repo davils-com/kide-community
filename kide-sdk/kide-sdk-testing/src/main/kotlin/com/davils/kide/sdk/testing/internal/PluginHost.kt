@@ -25,6 +25,9 @@ import com.davils.katalog.core.write
 import com.davils.katalog.directories.HostPath
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.slot.Injection
+import com.davils.kide.sdk.core.slot.Slot
+import com.davils.kide.sdk.testing.internal.page.CollectedInjections
 import com.davils.kide.sdk.testing.internal.project.CollectedTemplates
 import com.davils.kide.sdk.testing.internal.project.TestProjects
 import com.davils.kide.sdk.testing.internal.project.openProjects
@@ -57,6 +60,13 @@ internal class PluginHost private constructor(
             val entries = extensions.values.value.map { extension -> extension.value }
             return TestTray(session = session, entries = entries)
         }
+
+    @Suppress("UNCHECKED_CAST")
+    fun injectionTo(slot: Slot<*>): Injection<Any>? {
+        val extensions = part(CollectedInjections)
+        val added = extensions.values.value.map { extension -> extension.value }
+        return added.find { injection -> injection.slot === slot } as Injection<Any>?
+    }
 
     private fun <T : Any> part(addon: Addon<*, *, T>): T {
         val found = navigation.host.addons.find(addon)
@@ -130,6 +140,7 @@ internal class PluginHost private constructor(
                     install(CollectedSettings)
                     install(CollectedTray)
                     install(CollectedTemplates)
+                    install(CollectedInjections)
                     install(openProjects(projects))
                 },
             ) {

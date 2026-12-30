@@ -32,9 +32,9 @@ import kotlin.io.path.deleteRecursively
  * Loads [plugin] into a host that offers what Kide offers, runs [block] and takes the plugin back.
  *
  * ```
- * testPlugin(PingPlugin(), settings = "answer: hello") {
- *     state.ping().text shouldBe "hello"
- *     open(PingRoute) shouldBe true
+ * testPlugin(HelloPlugin(), settings = "name: Ada") {
+ *     state.greet() shouldBe "Hello Ada"
+ *     open(HelloRoute) shouldBe true
  * }
  * ```
  *

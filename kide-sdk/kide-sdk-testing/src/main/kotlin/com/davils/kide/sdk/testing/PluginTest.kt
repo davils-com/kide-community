@@ -16,8 +16,13 @@
 
 package com.davils.kide.sdk.testing
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.slot.Slot
 import com.davils.kide.sdk.testing.internal.PluginHost
+import com.davils.kide.sdk.testing.internal.page.SlotScopes
+import com.davils.kide.sdk.testing.page.TestPages
 import com.davils.kiro.application.addon.desktop.testing.TestTray
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.testing.TestNavigation
@@ -49,6 +54,37 @@ public class PluginTest<S : Any> internal constructor(private val host: PluginHo
      * @since 1.0.0
      */
     public val tray: TestTray get() = host.tray
+
+    /**
+     * The pages of Kide the plugin adds to with `inject`: what they show, and what the plugin did there.
+     *
+     * @since 1.0.0
+     */
+    public val pages: TestPages = TestPages()
+
+    private val scopes: SlotScopes = SlotScopes(pages)
+
+    /**
+     * Draws what the plugin adds to a page of Kide with `inject`, and nothing if it adds nothing or was unloaded. At
+     * [com.davils.kide.sdk.core.slot.Slots.Projects.Row] it draws one for each project that [pages] shows now.
+     *
+     * ```
+     * runComposeUiTest {
+     *     setContent { Added(Slots.Projects.Toolbar) }
+     *     onNodeWithText("Notes").performClick()
+     *     pages.projects.calls shouldBe listOf(PageCall("search", "notes"))
+     * }
+     * ```
+     *
+     * @param slot the place on the page.
+     * @since 1.0.0
+     */
+    @Composable
+    public fun Added(slot: Slot<*>) {
+        val injection = remember(slot) { host.injectionTo(slot) } ?: return
+        val drawn = remember(injection) { scopes.of(slot = slot, access = injection.access) }
+        if (injection.isShown) drawn.forEach { scope -> injection.Content(scope) }
+    }
 
     /**
      * Opens the page of [route] in the main window.

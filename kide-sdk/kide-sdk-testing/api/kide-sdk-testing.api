@@ -1,8 +1,10 @@
 public final class com/davils/kide/sdk/testing/PluginTest {
 	public static final field $stable I
+	public final fun Added (Lcom/davils/kide/sdk/core/slot/Slot;Landroidx/compose/runtime/Composer;I)V
 	public final fun closeProject (Lcom/davils/kide/sdk/core/project/Project;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun createProject (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getNavigation ()Lcom/davils/kiro/application/testing/TestNavigation;
+	public final fun getPages ()Lcom/davils/kide/sdk/testing/page/TestPages;
 	public final fun getState ()Ljava/lang/Object;
 	public final fun getTray ()Lcom/davils/kiro/application/addon/desktop/testing/TestTray;
 	public final fun open (Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -14,5 +16,32 @@ public final class com/davils/kide/sdk/testing/PluginTest {
 public final class com/davils/kide/sdk/testing/TestPluginKt {
 	public static final fun testPlugin (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun testPlugin$default (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kide/sdk/testing/page/PageCall {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;[Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Ljava/lang/String;
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/testing/page/TestPage {
+	public static final field $stable I
+	public final fun getCalls ()Ljava/util/List;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun show (Ljava/lang/Object;)V
+}
+
+public final class com/davils/kide/sdk/testing/page/TestPages {
+	public static final field $stable I
+	public final fun getAppearance ()Lcom/davils/kide/sdk/testing/page/TestPage;
+	public final fun getHome ()Lcom/davils/kide/sdk/testing/page/TestPage;
+	public final fun getLanguage ()Lcom/davils/kide/sdk/testing/page/TestPage;
+	public final fun getLog ()Lcom/davils/kide/sdk/testing/page/TestPage;
+	public final fun getNewProject ()Lcom/davils/kide/sdk/testing/page/TestPage;
+	public final fun getProjects ()Lcom/davils/kide/sdk/testing/page/TestPage;
 }
 
