@@ -32,7 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   region of the language, and where the system asks for less motion everything stands there at once.
 - **Projects.** The start window lists the last ones with their place and their age, finds and opens them and creates
   new ones, completely or not at all. Each opens in a window of its own. What Kide keeps in a project,
-  `.kide/project.yaml`, can be checked in; opening a directory changes nothing in it.
+  `.kide/project.yaml`, can be checked in; opening a directory changes nothing in it. When the directory of an open
+  project is gone, a notice above its pages says so until it is back. A project taken off the list leaves nothing of it
+  in the files of Kide.
 - **Projects for plugins.** `projects` and `currentProject()` of the SDK name the open ones, `projectTemplate` adds a
   kind of project and `kide.projects` asks for the access. `testPlugin` opens and creates projects.
 - **Layers the build enforces.** Every class of the engine has the type of its layer from Kiro, the controllers start

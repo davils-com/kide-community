@@ -286,8 +286,8 @@ window of the settings changes them when the user applies the changes, and so do
   the next start.
 - **A choice applies at once.** This is the one place where a setting has no draft: the user is meant to see it. Every
   page of the settings keeps [its rule](#settings).
-- **Whoever skips it takes the defaults.** The step on the screen and every later one follow the system again; what a step
-  before settled stays, and so does an enforced value.
+- **Whoever skips it takes the defaults.** The step on the screen and every later one follow the system again; what a
+  step before settled stays, and so does an enforced value.
 - **An administrator can skip it** with `isCompleted: true` in `onboarding.yaml`, and enforced values are locked.
 - A step is a value of `OnboardingStep` with a part in `composable/onboarding`. Ask only for what everybody has to
   decide.
@@ -312,6 +312,10 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
   appears with a new project or with the first change to it.
 - **The directory of a project is not watched**, as nothing in Kide needs it yet. Whoever turns it on checks first that
   the watcher survives Git, which creates and deletes directories in it faster than they can be registered.
+- **Whether the directory is there is asked, not watched.** `ProjectService.check` looks every two seconds while a
+  project is open and whenever a window gets the focus. A project whose directory is gone stays open under a notice,
+  and Kide never creates the directory again. A new directory at the same place is mounted anew. The
+  look at the disk needs no lock; only mounting takes the one that opening and closing share.
 - **Kide runs no Git** and nothing else out of a project when it opens one. The files of a project come from strangers:
   their size is limited, a name with control characters is refused, and a broken or newer file is reported and left
   alone.
@@ -319,6 +323,9 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
   at the end. A directory with content is never written into.
 - **The list of the last projects belongs to the user**, in `state://projects.yaml`, as it holds paths. Paths and names
   of projects never go into the log; `ProjectLog` knows only the key.
+- **What is taken off the list leaves nothing behind.** The list has no history. What Kide keeps for a project outside
+  of it lies in `state://projects/<key>`, which only `ProjectStates` names, and goes with the entry. What belongs to no
+  entry goes at the next start once it is a day old. The directory of the project itself is never touched.
 - **A plugin sees projects through `projects` of the SDK** and brings its own kind with `projectTemplate`: it describes
   files, Kide writes them.
 
