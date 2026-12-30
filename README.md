@@ -17,6 +17,8 @@ for its look, its language and its log, and runs plugins. What the window holds 
 | `kide-sdk/kide-sdk-testing` | `testPlugin`, which runs a plugin in a test |
 | `kide-engine/kide-engine-core` | The engine: the application on [Kiro](https://github.com/davils-com/kiro), its splash screen and its window |
 | `kide-engine/kide-engine-desktop` | The program for the desktop |
+| `kide-plugin/kide-plugin-git` | The plugin Git, a tool window at the right with an entry in the menu; empty so far |
+| `kide-plugin/kide-plugin-terminal` | The plugin Terminal, a tool window at the bottom; empty so far |
 
 A plugin compiles against the SDK and never against the engine.
 
@@ -48,7 +50,19 @@ without a restart, and can be switched off, updated with a newer file and remove
 | Start Kide with | To |
 |---|---|
 | `--safe-mode` | Start without plugins, such as after one that causes trouble |
-| `--allow-unsigned-plugins` | Take plugins nobody signed, while you develop one |
+| `--allow-unsigned-plugins` | Take plugins nobody signed for this one start, while you develop one |
+
+"Allow unsigned plugins" on the same page does that for good. It is off until you turn it on. Once you turn it off, the
+plugins nobody signed stop, and the page says why.
+
+Kide comes without plugins, also without those in this repository. Build them, turn on "Allow unsigned plugins" and
+install the two files on the same page:
+
+```bash
+./gradlew :kide-plugin:kide-plugin-git:packPlugin :kide-plugin:kide-plugin-terminal:packPlugin
+```
+
+They lie in `build/kide` of each plugin and end in `-unsigned.jar`.
 
 ### Your first plugin
 
@@ -87,7 +101,18 @@ class HelloPlugin : Plugin<Hello>({
     stop { hello -> hello.close() }
 
     val page = page(HelloRoute, id = "hello", title = Message.of("Hello")) { hello -> HelloPage(hello) }
-    menu(Menus.Main) { item(page, icon = IconKey("activity")) }
+    val greetings = toolWindow(
+        route = GreetingsRoute,
+        id = "greetings",
+        title = Message.of("Greetings"),
+        icon = IconKey("message-square"),
+        place = ToolWindowPlace.Bottom,
+        badge = { hello -> hello.unread.map { count -> Badge.Count(count) } },
+    ) { hello -> GreetingsPage(hello) }
+    menu(Menus.Main) {
+        item(page, icon = IconKey("activity"))
+        item(greetings)
+    }
     tray { hello -> item(label = "Hello", onClick = hello::greet) }
 
     inject(Slots.Projects.Toolbar) { hello ->
@@ -103,13 +128,29 @@ The settings of a plugin stand under "Plugins" and are found by the search. Plug
 submenu with the name of the plugin.
 
 `inject` adds something to a page of Kide, beside what stands there. `Slots` names the places: the toolbar, the rows and
-the section of the page with the projects, the page "New project", the first page of a project and the pages of the
+the section of the page with the projects, the page "New project", what a project shows without a tab and the pages of the
 appearance, the language and the log. `page` reads what the page shows in `state` and does there what the user can do,
 such as to search or to open a project. Every such change needs `kide.pages` among the `capabilities` and passes the
 same checks as a click; in the settings it waits until the user applies it. Kide limits the room and shows the name of
-the plugin above each section. If the content throws, Kide builds the window again without it.
+the plugin above each section. If the content throws, Kide builds the window again without it. A tab or a tool window
+that throws is taken out alone: a message with "Reload" stands in its place, and everything else keeps its state.
 
-`Menus.Main` is the menu in the window of a project and `Menus.Start` the one beside the list of the projects.
+`Menus.Main` is the menu in the window of a project and `Menus.Start` the one beside the list of the projects. In a
+project every `page` opens as a tab.
+
+`toolWindow` adds a tool window, an icon in the strip at the right or at the bottom of a project that opens beside the
+tabs. Its content is free, and so are the buttons in its head with `actions`. `badge` marks the icon. `place` says where
+it stands first and where the user may move it: `Right` and `Bottom` allow both strips, `RightOnly` and `BottomOnly` keep
+it at theirs. Every tool window can go into a window of its own and its icon can be hidden, but it never becomes a tab.
+Keep what must survive that in the state of the plugin or in `rememberSaveable`: a plain `remember` begins anew in
+another window.
+
+`notices` in `start` tells the user something, with a page to open if there is one. It stands behind the bell in the
+title bar until the user removes it or Kide ends:
+
+```kotlin
+notices.show(Notice(title = Message.of("The build failed"), level = NoticeLevel.Error, route = ReportRoute))
+```
 
 `start` runs once and creates the state of the plugin, here `Hello`. Every page, menu, shortcut and entry of the tray
 gets that same object until the plugin is unloaded. In `start` everything Kide offers is at hand: `files`, `data`,
@@ -135,6 +176,7 @@ testPlugin(HelloPlugin(), settings = "name: Ada") {
 }
 ```
 
+`Window` draws the page or the tool window that `open` opened, `notices` holds what the plugin told the user, and
 `Added` draws what the plugin adds to a page within `runComposeUiTest`, and `pages` says what the page shows and what
 the plugin did there:
 
@@ -171,8 +213,8 @@ policy:
   blockedPlugins: [com.acme.hello]
 ```
 
-`userTrust` says whether a user may accept a publisher that is not named here, and `unsigned` whether
-`--allow-unsigned-plugins` has an effect.
+`userTrust` says whether a user may accept a publisher that is not named here. `unsigned: false` forbids unsigned plugins:
+the setting is locked and `--allow-unsigned-plugins` has no effect.
 
 ## Projects
 
@@ -186,6 +228,42 @@ no path of your computer, no time and no secret. An existing directory opens as 
 the last projects stays with you, in `~/.local/state/kide` on Linux, and removing an entry never touches the directory.
 
 An administrator skips the questions of the first start with `isCompleted: true` in `onboarding.yaml`.
+
+### Tabs and tool windows
+
+The menu at the left of a project opens a page as a tab, or brings it to the front when it is open. Ctrl and a click open
+it beside the others. The icons at the right and at the bottom open the tool windows of the plugins.
+
+The title bar holds three buttons. The magnifier opens the command palette, which finds the pages, the tool windows, the
+commands, the settings and the recent projects. The bell shows what Kide and its plugins have to say, with the number of
+what is unread, and the gear opens the settings.
+
+Drag a tab onto another group, onto an edge, onto a strip or out of the window; areas show where it lands. A tool window
+goes to the other strip, if its plugin allows that, or out of the window, and never becomes a tab. Outside, both become a
+window of their own that shows just that one page or tool window, without tabs and without a margin around it. "Back to
+the project" in its title bar puts it back, and what opens from there becomes a tab of the project. The menu of a tab or
+an icon, on a right click, does the same without dragging.
+
+The three dots at the end of a strip list its tool windows and hide or show the icon of each. A tool window whose icon is
+hidden still opens from the menu and from the command palette, which brings the icon back.
+
+| Shortcut | Does |
+|---|---|
+| Alt+1 | Show or hide the menu |
+| Ctrl+P | Search the menu |
+| Ctrl+Shift+P | Open the command palette |
+| Ctrl+W | Close the tab |
+| Ctrl+Tab, Ctrl+Shift+Tab | Next and previous tab |
+| Ctrl+K, then an arrow to the right or down | Put the tab beside or below the others |
+| Ctrl+K, then O | Open the tab in its own window |
+| Ctrl+K, then I | Put a window back into the project |
+| Ctrl+Shift+F12 | Hide the tool windows |
+
+On macOS Cmd stands for Ctrl, except with Tab. Each of them can be changed in `shortcuts.yaml`.
+Kide keeps the arrangement of each project on this computer, never in the directory of the project. The next start brings
+it back, with every window at its place, or in the middle of the project when its screen is gone. A tab of a plugin that
+is not there keeps its place until the plugin is back. If the file with the arrangement is damaged, Kide puts it aside,
+begins with an empty one and says so.
 
 ## Tray
 

@@ -27,6 +27,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   limits the room and names the plugin above each section. `testPlugin` draws it and remembers what it does.
 - **Windows that survive a plugin.** If what a plugin adds to a page fails, Kide builds the window again without it, and
   the page "Installed plugins" says so until the plugin is switched off and on.
+- **Tabs, splits and windows in a project.** The menu opens every page as a tab. Tabs can be split in every direction,
+  dragged into another group, onto an edge or out of the window, where each becomes a window of its own that holds just
+  its content, without tabs and without a margin.
+  All of it works with the keyboard and the menu of a tab as well. The menu at the side has a search and its groups
+  as dropdowns, and gives way completely in a narrow window or with Alt+1.
+- **Tool windows.** Icons at the right and at the bottom open them. `toolWindow` of the SDK registers one, with a badge
+  and buttons in its head if it likes, and `testPlugin` shows it. A tool window moves to the other strip or into a window
+  of its own, and never becomes a tab. With `ToolWindowPlace.RightOnly` and `BottomOnly` a plugin keeps it at one strip.
+  The three dots at the end of a strip hide its icons and bring them back.
+- **A command palette** behind the magnifier in the title bar of a project and Ctrl+Shift+P. It finds the pages, the tool
+  windows, the commands, the settings and the recent projects.
+- **The plugins Git and Terminal** in `kide-plugin`, not delivered with Kide. Git has a tool window at the right and an
+  entry in the menu, Terminal one at the bottom; both are empty so far. `packPlugin` writes their archives.
+- **The arrangement of a project comes back** with the next start: its tabs, splits, tool windows and windows, each on
+  its screen. What a missing plugin showed keeps its place until the plugin is back. A damaged file never keeps a
+  project from opening.
+- **Notices.** The bell in the title bar of a project holds what went wrong and what plugins say with `notices` of the
+  SDK, counts what is unread and opens the page a notice is about.
+- **A crash that stays in its place.** A tab or a tool window that fails is replaced by a message with "Reload". Every
+  other one keeps its state, in every window.
+- **Unsigned plugins as a setting.** "Allow unsigned plugins" is off at first and asks before it is turned on. Turning it
+  off stops them. An administrator can forbid it.
 - **The engine in `kide-engine-core` and `kide-engine-desktop`**, a desktop program that shows a splash screen and then
   the start window. It ends in order when its last project or the start window closes, whatever else is open, or the
   process is asked to end.

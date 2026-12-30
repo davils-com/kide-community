@@ -19,11 +19,17 @@ Davils will be licensed; they never live in this repository.
 | `kide-engine` | - | The parent folder of the modules of the engine, without a build file of its own |
 | `kide-engine/kide-engine-core` | - | The engine: the application and its addons, the splash screen and the window; never published |
 | `kide-engine/kide-engine-desktop` | - | The program: `main` and nothing else; never published |
+| `kide-plugin` | - | The parent folder of the plugins of Kide itself, without a build file of its own |
+| `kide-plugin/kide-plugin-git` | - | The plugin Git: a tool window at the right and an entry in the menu; never published |
+| `kide-plugin/kide-plugin-terminal` | - | The plugin Terminal: a tool window at the bottom; never published |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by the plugins below |
 
 The dependencies run one way: `kide-engine-desktop` → `kide-engine-core` → `kide-sdk-core` → `kide-sdk-manifest`. The
 SDK hands on the public API of Kaddon, Kiro and Compose, so a plugin can do what the engine can. It never depends on the
 engine, and a plugin never compiles against the engine.
+
+The plugins below `kide-plugin` are plugins like every other one: they use the SDK only, no module depends on them, and
+Kide is not delivered with them. The build packs each into an archive the user installs.
 
 The root package of a module is `com.davils.kide.<module name without kide- and with dots>`, such as
 `com.davils.kide.sdk.core`. The parent folder plays no part in it. `kide-sdk-manifest` has a `module-info.java` with the
@@ -342,11 +348,45 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
   it back when no other project is open.
 - **Every project has a window of its own.** A project that is open already comes to the front. Its pages are
   `Menus.Main`, so a page of a plugin is seen only within a project. `currentProject()` names the one of its window.
+- **A project shows a workspace of Kiro.** `projectWindow` declares it: tabs in the middle, tool windows at the right
+  and at the bottom, never at the left, where the menu stands. A plugin narrows that with `RightOnly` and `BottomOnly`.
+  Without a tab it shows `HomePage`. Kide builds nothing of this itself: what is missing goes into `docking` or
+  `workspace` of Kiro.
+- **A tool window never becomes a tab, and a popped-out window holds one view without tabs.** These are the `DockRules` of
+  Kiro, which are its defaults; Kide checks neither by itself. An arrangement that was kept before is changed to follow
+  them when it is loaded.
+- **A popped-out window holds its content and nothing around it**: no margin, no head and no tab bar. What a tool window
+  has in its head stands in the title bar there, through `ViewActions` of Kiro. Space within the content is up to the
+  plugin.
+- **A window opened from another one starts with `SUB_WINDOW_SIZE`**, 1280 by 720, the settings and every popped-out
+  window included. The user can make it larger and smaller.
+- **The title bar of a project ends with the command palette, the bell and the gear**, in this order, in
+  `EngineTitleBar`. `CommandPalette` lists what is there already: the menu, the tool windows, the shortcuts, the index
+  of the settings and the recent projects. It has no entries of its own, so nothing is registered twice.
+- **A popped-out window belongs to its project.** `EngineWindows` finds the project through its owner, so it is never a
+  main window, takes the focus for its project and closes with it. It is the only window besides the start window and
+  those of the projects whose place is kept.
+- **The arrangement lies in `state://projects/<key>/workspace.layout`**, written by `ProjectLayout`. It is no file for
+  people, so it is no YAML. A text Kiro refuses goes to `workspace.refused`, and the window opens with the default. Nothing
+  that goes wrong there keeps a project from opening; `LayoutProblem` says what it was, and a notice tells the user.
 - **Every page stands in the same frame, in the middle.** `PageColumn` gives it the width of `PAGE_WIDTH` at most, its
   edges and its gaps, and what stands outside of a page, such as the breadcrumb or a notice, takes `pageFrame()`. A
   larger window adds room at both sides and changes no size; the title is a `PageHeading` everywhere. No page has a
-  width of its own. The onboarding keeps the size of the start window, `STAGE`, for its text and its figure.
+  width of its own. This holds for the pages of Kide; a popped-out window has no frame. The onboarding keeps the size of
+  the start window, `STAGE`, for its text and its figure.
 - **`EngineWindows` alone opens and closes both kinds**, one change at a time. No window knows another one.
+
+## Notices
+
+- **The bell in the title bar holds them**, in every window of a project. The engine has no tool window; all of them come
+  from plugins.
+- **`NoticeService` keeps them for this run**, at most 200, newest first. Nothing writes them to the disk, and the log
+  names the plugin and the level only.
+- **The engine tells what the user would otherwise miss**: a refused or crashed plugin, a missing directory, an
+  arrangement that was not read or saved, a view that failed. `EngineNotices` watches the sources for that; no service
+  shows a notice itself.
+- **A plugin tells with `notices` of the SDK**, which goes through `PluginHandles`. When it is unloaded, its notices become
+  plain text without a page, or they would hold its classes.
 
 ## Plugins
 
@@ -378,10 +418,21 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 - **The installed plugins and the onboarding have no slot and no functions**, or a plugin could install others, trust a
   publisher or answer for the user. Never add one.
 - **What a plugin adds may crash the window, not Kide.** Compose cannot contain a failure within a page. `PluginPages`
-  finds the plugin through the classes in the failure, takes out what it adds to pages and lets Kiro build the window
-  again. If no plugin is found there, all of them are taken out once. Switching the plugin off and on tries again. The
-  log names the plugin and the class of the failure, never its message, which may hold data of the user. A plugin that
-  hangs still blocks Kide; only `--safe-mode` helps then.
+  asks the workspace first which view was drawn: only that one fails and shows "Reload". Otherwise it finds the plugin
+  through the classes in the failure, puts its shown views aside, and only without one of them takes out what it adds to
+  pages; then Kiro builds the window again. If no plugin is found there, the same goes for all of them once. Switching
+  the plugin off and on tries again. The log names the plugin and the class of the failure, never its message, which may
+  hold data of the user. A plugin that hangs still blocks Kide; only `--safe-mode` helps then.
+- **A page is a tab and a tool window is a page.** `toolWindow` takes a route, as `page` does, and `place` is where it
+  stands first and where it may go. A page can go to a strip and into a window of its own, a tool window to the strips
+  its place allows and into a window, but never among the tabs.
+- **The plugins of Kide live below `kide-plugin`**, one module each, with `META-INF/kide/plugin.yaml`, an `icon.svg` and
+  its texts in the languages of Kide. `kide.plugin` packs and checks them with `kide-sdk-archive`, as a plugin outside of
+  this repository does with `com.davils.kide.plugin`. A tool window without a feature yet says so and pretends nothing.
+- **Unsigned plugins need a decision.** `PluginRegister.unsigned` joins the setting, the start and the policy, and the
+  policy wins. When it ends, `PluginRunner.halt` stops what runs without a signature and what needs it.
+- **What the manifest of a running plugin needs is not unloaded.** `PluginRunner` checks it, because Kaddon does not yet:
+  davils-com/kaddon#1 and davils-com/kide-community#6.
 - **Shared packages are named once**, in `SdkPackages`. The engine shares them and the Gradle plugin leaves them out.
 - **Only local files.** Kide downloads no plugin. A plugin comes through the file dialog or by drag and drop.
 - **Virtual time.** The deadlines of Kaddon run on the clock of the caller. A test loads and unloads a plugin on a real
@@ -462,6 +513,7 @@ the settings or a window of a plugin would keep it running.
   | `kide.gradle-plugin` | The Gradle plugin of the SDK |
   | `kide.engine-library` | A module of the engine, with Compose and without publishing |
   | `kide.application` | The program, with its main class |
+  | `kide.plugin` | A plugin of Kide, packed into an archive by `packPlugin` and checked by `checkPlugin` |
 
 - Every other plugin in `build-logic` configures one concern and applies `kide.base`. A new concern gets a plugin of its
   own, never a block in a composing plugin.
@@ -482,10 +534,10 @@ the settings or a window of a plugin would keep it running.
   the release of Kiro, because `build-logic` holds its plugin and Kreate writes no locks from a local build:
 
   ```bash
-  ./gradlew -Pkreate.local=false :kide-sdk:kide-sdk-core:dependencies :kide-engine:kide-engine-core:dependencies :kide-engine:kide-engine-desktop:dependencies :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache
+  ./gradlew -Pkreate.local=false :kide-sdk:kide-sdk-core:dependencies :kide-engine:kide-engine-core:dependencies :kide-engine:kide-engine-desktop:dependencies :kide-plugin:kide-plugin-git:dependencies :kide-plugin:kide-plugin-terminal:dependencies :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache
   ```
 
-  `kreateResolveAndLockAll` can then take the place of the three `dependencies` tasks of the modules.
+  `kreateResolveAndLockAll` can then take the place of the `dependencies` tasks of the modules.
 
 ## Public API
 
