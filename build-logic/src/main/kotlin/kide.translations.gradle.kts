@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import com.davils.kide.build.moduleBundle
 import com.davils.kide.build.modulePackage
 import com.davils.kiro.application.gradle.translation.Visibility
 
@@ -30,13 +31,13 @@ kiroApplication {
         packageName = "$modulePackage.texts"
         visibility = Visibility.Internal
         runtime = false
-        languagesName = "EngineLanguages"
+        languagesName = "${moduleBundle.replaceFirstChar(Char::uppercase)}Languages"
         languages(*reviewed.toTypedArray())
         drafts.forEach { tag ->
             language(tag) {
                 draft = true
             }
         }
-        bundle("engine")
+        bundle(moduleBundle)
     }
 }

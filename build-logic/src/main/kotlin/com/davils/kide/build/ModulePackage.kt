@@ -20,3 +20,9 @@ import org.gradle.api.Project
 
 val Project.modulePackage: String
     get() = "com.davils.kide.${name.removePrefix("kide-").replace(oldChar = '-', newChar = '.')}"
+
+val Project.moduleBundle: String
+    get() {
+        val words = name.removePrefix("kide-").removePrefix("plugin-").removeSuffix("-core").split("-")
+        return words.first() + words.drop(1).joinToString("") { word -> word.replaceFirstChar(Char::uppercase) }
+    }

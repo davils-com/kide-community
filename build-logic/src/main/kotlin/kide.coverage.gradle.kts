@@ -35,6 +35,7 @@ kreate {
             filters {
                 excludes {
                     classes.add("$modulePackage.resources.*")
+                    classes.add("$modulePackage.texts.*")
                     annotatedBy.add("$annotationPackage.DavilsPlatformBinding")
                     annotatedBy.add("$annotationPackage.DavilsGenerated")
                 }
