@@ -37,6 +37,11 @@ class TrayMenuTest : FunSpec({
             session.calls shouldBe listOf("show", "launch", "quit")
         }
 
+        test("has no entry for the settings while they are not available") {
+            val tray = TestTray(RecordingSession()) { engineMenu(onSettings = null) }
+            tray.labels shouldBe listOf(OPEN, RULE, QUIT)
+        }
+
         test("holds the entries of the plugins between them") {
             val entry = TrayEntry { item(label = "Ping", onClick = {}) }
             val tray = TestTray(session = RecordingSession(), entries = listOf(entry)) { engineMenu(onSettings = {}) }

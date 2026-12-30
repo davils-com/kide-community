@@ -63,19 +63,18 @@ internal fun HostBuilder.navigation(settings: SettingsAddon, windows: EngineWind
                     }
                     if (title != name) center { WindowTitle(title) }
                     if (windows.isMain(window)) {
-                        end { SettingsButton(onClick = { session.launch { show(settings) } }) }
+                        end { SettingsButton(onClick = { session.launch { openSettings(settings) } }) }
                     }
                 }
-                settings { show(settings) }
+                settings { openSettings(settings) }
             }
         }
     }
 }
 
-internal suspend fun DesktopSession.show(settings: SettingsAddon) {
+internal suspend fun DesktopSession.openSettings(settings: SettingsAddon) {
     val addons = application.host.addons
-    val window = addons.find(settings) ?: return
-    val _ = router.windows.open(window)
+    addons.find(settings)?.open()
 }
 
 @Composable

@@ -19,10 +19,10 @@ package com.davils.kide.engine.core.presentation.tray
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.desktop.tray.TrayMenuScope
 
-internal fun TrayMenuScope.engineMenu(onSettings: () -> Unit) {
+internal fun TrayMenuScope.engineMenu(onSettings: (() -> Unit)?) {
     val texts = EngineTexts.tray
     show(texts.open)
-    item(label = EngineTexts.settings.title.text(), onClick = onSettings)
+    onSettings?.let { open -> item(label = EngineTexts.settings.title.text(), onClick = open) }
     separator()
     contributions()
     separator()

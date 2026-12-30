@@ -26,21 +26,20 @@ import com.davils.kide.engine.core.data.service.onboardingConfiguration
 import com.davils.kide.engine.core.domain.usecase.onboarding.WatchOnboarding
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.core.domain.invoke
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 private const val ID: String = "com.davils.kide.onboarding"
 
 internal typealias OnboardingAddon = Addon<UnconfiguredBuilder, Unconfigured, OnboardingRepository>
 
-internal fun onboardingAddon(onboardingDue: MutableStateFlow<Boolean>): OnboardingAddon = createAddon(id = ID) {
+internal fun onboardingAddon(gate: OnboardingGate): OnboardingAddon = createAddon(id = ID) {
     val configs = requires(Config)
     start {
         val config = configs.get().await(onboardingConfiguration)
         val repository = OnboardingRepository(OnboardingService(config))
         val due = WatchOnboarding(repository)()
-        onboardingDue.value = due.current()
-        scope.launch { due.changes.collect { isWanted -> onboardingDue.value = isWanted } }
+        gate.tell(due.current())
+        scope.launch { due.changes.collect(gate::tell) }
         repository
     }
 }

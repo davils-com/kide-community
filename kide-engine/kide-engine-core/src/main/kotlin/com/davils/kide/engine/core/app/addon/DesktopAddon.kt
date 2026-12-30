@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.app.addon
 
 import com.davils.kaddon.core.HostBuilder
+import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.presentation.tray.engineMenu
@@ -41,13 +42,16 @@ import kotlin.time.Duration.Companion.seconds
 
 private val MINIMUM_DURATION: Duration = 4.seconds
 
-internal fun HostBuilder.desktop(settings: SettingsAddon) {
+internal fun HostBuilder.desktop(settings: SettingsAddon, gate: OnboardingGate) {
     install(Desktop) {
         splash { engineSplash() }
         tray {
             tooltip = Product.NAME
             icon { TrayIcon(light = painterResource(Res.drawable.phoenix)) }
-            menu { engineMenu(onSettings = { session.launch { show(settings) } }) }
+            menu {
+                val onSettings = { session.launch { openSettings(settings) } }
+                engineMenu(onSettings.takeIf { gate.isPassed })
+            }
         }
     }
 }

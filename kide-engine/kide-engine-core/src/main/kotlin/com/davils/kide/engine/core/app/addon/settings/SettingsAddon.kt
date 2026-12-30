@@ -22,6 +22,7 @@ import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.kheck.konfig.loggingConfiguration
+import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.plugin.PluginsAddon
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.DraftRepository
@@ -57,7 +58,6 @@ import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.WindowKinds
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
-import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.shortcut.ShortcutHandlings
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
@@ -69,68 +69,69 @@ import com.davils.kiro.application.addon.translation.Translation
 
 private const val ID: String = "com.davils.kide.settings"
 
-internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, WindowKind<*>>
+internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, SettingsEntrance>
 
 private val ShowSettings: ShortcutAction = shortcutAction(id = "kide.settings", title = EngineTexts.settings.title) {
     binding(shortcut("S", KeyModifier.Primary, KeyModifier.Alt))
 }
 
-internal fun settingsAddon(directories: StorageDirectories, plugins: PluginsAddon): SettingsAddon =
-    createAddon(id = ID) {
-        val pages = declare(SettingsPages)
-        val installed = requires(plugins)
-        val configs = requires(Config)
-        val translator = requires(Translation)
-        val router = requires(Navigation)
-        val _ = requires(Shortcuts)
-        val draft = DraftService()
-        val drafts = DraftRepository(draft)
-        val guard = { context: EntryContext<*> ->
-            context.guardDraft(watchDraft = WatchDraft(drafts), discardDraft = DiscardDraft(drafts))
-        }
-        val appearance = appearanceDestination { context ->
-            guard(context)
-            val service = AppearanceService(router.get().appearance)
-            appearanceControllerOf(AppearanceRepository(AppearanceDraftService(source = service, draft = draft)))
-        }
-        val language = languageDestination { context ->
-            guard(context)
-            val service = LanguageService(translator.get())
-            languageControllerOf(LanguageRepository(LanguageDraftService(source = service, draft = draft)))
-        }
-        val log = logDestination { context ->
-            guard(context)
-            val config = checkNotNull(configs.get().find(loggingConfiguration)) { "The logging has no configuration" }
-            val service = LogService(config = config, locate = directories::hostLocationOf)
-            logControllerOf(LogRepository(LogDraftService(source = service, draft = draft)))
-        }
-        val plugin = pluginsDestination { context ->
-            guard(context)
-            pluginsControllerOf(PluginRepository(PluginDraftService(source = installed.get(), draft = draft)))
-        }
-        val window = settingsWindow(start = appearance) {
-            val headings = headingsOf(pages = pages, plugins = PluginRepository(installed.get()).overview)
-            val service = HeadingService(pages = headings, formats = translator.get().formats)
-            windowControllerOf(headings = HeadingRepository(service), draft = drafts)
-        }
-        extend(Destinations, appearance)
-        extend(Destinations, language)
-        extend(Destinations, log)
-        extend(Destinations, plugin)
-        val finder = PluginSettingsFinder(
-            pages = pages,
-            configs = configs::get,
-            plugins = { PluginRepository(installed.get()) },
-            draft = draft,
-        )
-        val settings = pluginSettingsDestination(titleOf = finder::titleOf) { context ->
-            guard(context)
-            val found = checkNotNull(finder.find(context.route.plugin)) { "The plugin has no settings" }
-            pluginSettingsControllerOf(found)
-        }
-        extend(Destinations, settings)
-        extend(MenuEntries, settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin))
-        extend(WindowKinds, window)
-        extend(ShortcutHandlings, shortcutHandling(ShowSettings) { val _ = router.get().windows.open(window) })
-        start { window }
+internal fun settingsAddon(
+    directories: StorageDirectories,
+    plugins: PluginsAddon,
+    gate: OnboardingGate,
+): SettingsAddon = createAddon(id = ID) {
+    val pages = declare(SettingsPages)
+    val installed = requires(plugins)
+    val configs = requires(Config)
+    val translator = requires(Translation)
+    val router = requires(Navigation)
+    val _ = requires(Shortcuts)
+    val draft = DraftService()
+    val drafts = DraftRepository(draft)
+    val guard = { context: EntryContext<*> ->
+        context.guardDraft(watchDraft = WatchDraft(drafts), discardDraft = DiscardDraft(drafts))
     }
+    val appearance = appearanceDestination { context ->
+        guard(context)
+        val service = AppearanceService(router.get().appearance)
+        appearanceControllerOf(AppearanceRepository(AppearanceDraftService(source = service, draft = draft)))
+    }
+    val language = languageDestination { context ->
+        guard(context)
+        val service = LanguageService(translator.get())
+        languageControllerOf(LanguageRepository(LanguageDraftService(source = service, draft = draft)))
+    }
+    val log = logDestination { context ->
+        guard(context)
+        val config = checkNotNull(configs.get().find(loggingConfiguration)) { "The logging has no configuration" }
+        val service = LogService(config = config, locate = directories::hostLocationOf)
+        logControllerOf(LogRepository(LogDraftService(source = service, draft = draft)))
+    }
+    val plugin = pluginsDestination { context ->
+        guard(context)
+        pluginsControllerOf(PluginRepository(PluginDraftService(source = installed.get(), draft = draft)))
+    }
+    val window = settingsWindow(start = appearance) {
+        val headings = headingsOf(pages = pages, plugins = PluginRepository(installed.get()).overview)
+        val service = HeadingService(pages = headings, formats = translator.get().formats)
+        windowControllerOf(headings = HeadingRepository(service), draft = drafts)
+    }
+    listOf(appearance, language, log, plugin).forEach { page -> extend(Destinations, page) }
+    val finder = PluginSettingsFinder(
+        pages = pages,
+        configs = configs::get,
+        plugins = { PluginRepository(installed.get()) },
+        draft = draft,
+    )
+    val settings = pluginSettingsDestination(titleOf = finder::titleOf) { context ->
+        guard(context)
+        val found = checkNotNull(finder.find(context.route.plugin)) { "The plugin has no settings" }
+        pluginSettingsControllerOf(found)
+    }
+    extend(Destinations, settings)
+    extend(MenuEntries, settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin))
+    val entrance = SettingsEntrance(gate = gate, window = window) { router.get().windows }
+    extend(WindowKinds, window)
+    extend(ShortcutHandlings, shortcutHandling(ShowSettings) { entrance.open() })
+    start { entrance }
+}

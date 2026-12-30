@@ -22,6 +22,7 @@ import com.davils.kaddon.core.service.Capability
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
 import com.davils.kide.engine.core.app.addon.log.logging
+import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.onboarding.onboardingAddon
 import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
 import com.davils.kide.engine.core.app.addon.plugin.pluginsAddon
@@ -37,7 +38,6 @@ import com.davils.kiro.application.addon.filesystem.FileSystemBuilder
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.ProcessBuilder
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.flow.MutableStateFlow
 
 private val GRANTED: Set<Capability> = setOf(Capabilities.FILES, Capabilities.PROJECTS)
 
@@ -55,25 +55,25 @@ internal fun HostBuilder.engineAddons(
     config()
     translation()
     shortcuts()
-    val onboardingDue = MutableStateFlow(false)
+    val gate = OnboardingGate()
     val projects = projectsAddon()
     val recent = recentProjectsAddon()
-    val onboarding = onboardingAddon(onboardingDue)
+    val onboarding = onboardingAddon(gate)
     val access = EngineAccess(
         running = RunningAddons(host),
         projectsAddon = projects,
         recentAddon = recent,
         onboardingAddon = onboarding,
     )
-    val windows = EngineWindows(access = access, onboardingDue = onboardingDue)
+    val windows = EngineWindows(access = access, onboardingDue = gate.due)
     install(projects)
     install(recent)
     install(onboarding)
     val plugins = pluginsAddon(host = host, options = options)
-    val settings = settingsAddon(directories = places, plugins = plugins)
+    val settings = settingsAddon(directories = places, plugins = plugins, gate = gate)
     navigation(settings = settings, windows = windows)
     install(plugins)
     install(settings)
     install(mainWindowAddon(host = host, windows = windows))
-    desktop(settings)
+    desktop(settings = settings, gate = gate)
 }
