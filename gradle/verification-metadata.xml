@@ -94,7 +94,7 @@
          <trusted-key id="C37EDB6DB4369618DBD842533CE545DEFBD228AF" group="io.sellmair"/>
          <trusted-key id="C5D9B9B0683DBD130CA4B8C7BF3FE5E70418D06D">
             <trusting group="at.yawk.lz4" name="lz4-java" version="1.16.0"/>
-            <trusting group="at.yawk.lz4" name="lz4-java" version="1.17.0"/>
+            <trusting group="at.yawk.lz4" name="lz4-java" version="1.17.1"/>
          </trusted-key>
          <trusted-key id="C7BE5BCC9FEC15518CFDA882B0F3710FA64900E7">
             <trusting group="com.google.auto.value"/>

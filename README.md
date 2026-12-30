@@ -32,8 +32,7 @@ Kide needs JDK 25.
 ./gradlew :kide-engine:kide-engine-desktop:run
 ```
 
-Kiro 1.0.0 and Kaddon 1.2.0 have no release yet. Until then, publish both from their own repositories to this machine
-first:
+Kiro 1.0.0 has no release yet. Until then, publish it from its own repository to this machine first:
 
 ```bash
 ./gradlew kreateLocalPublish -Pkreate.local=false

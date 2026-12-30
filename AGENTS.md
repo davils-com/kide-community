@@ -138,12 +138,12 @@ Kreate rule set and `allRules`, the tests, Kover verification, the API and semve
 changelog check, every Trivy scan and the Kreate assurance gate, which blocks on every finding. It needs the network.
 The build runs on JDK 25; toolchains are never downloaded.
 
-**Until Kiro 1.0.0 and Kaddon 1.2.0 are released** the modules resolve their local builds, which `kreateLocalPublish`
-puts there, and `kreate.local.only=kiro,kaddon` in `gradle.properties` keeps every other library on its release. Gradle
-writes no lock state for a configuration that resolves a local build, so those class paths are not locked yet. Their
-advisories are audited all the same, from the resolved graph; the scan of the lockfiles by Trivy does not see them. With
-both releases, write the locks and remove `kreate.local.only`. Every build needs that local build of Kiro, also one of
-the SDK alone, because `build-logic` holds its Gradle plugin; `-Pkreate.local=false` works again with the release.
+**Until Kiro 1.0.0 is released** the modules resolve its local build, which `kreateLocalPublish` puts there, and
+`kreate.local.only=kiro` in `gradle.properties` keeps every other library on its release. Gradle writes no lock state for
+a configuration that resolves a local build, so those class paths are not locked yet. Their advisories are audited all
+the same, from the resolved graph; the scan of the lockfiles by Trivy does not see them. With the release, write the
+locks and remove `kreate.local.only`. Every build needs that local build of Kiro, also one of the SDK alone, because
+`build-logic` holds its Gradle plugin; `-Pkreate.local=false` works again with the release.
 
 ## Code rules
 
@@ -447,7 +447,7 @@ the settings or a window of a plugin would keep it running.
 - Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; `androidx` comes from Google and everything
   else from Maven Central.
 - After a dependency changes, refresh the locks and the verification metadata and review what changed. The command needs
-  the releases of Kiro and Kaddon, because `build-logic` holds its plugin and Kreate writes no locks from a local build:
+  the release of Kiro, because `build-logic` holds its plugin and Kreate writes no locks from a local build:
 
   ```bash
   ./gradlew -Pkreate.local=false :kide-sdk:kide-sdk-core:dependencies :kide-engine:kide-engine-core:dependencies :kide-engine:kide-engine-desktop:dependencies :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache

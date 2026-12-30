@@ -1,17 +1,17 @@
 [versions]
 # build
 kotlin = "2.5.0"
-kreate = "5.12.1"
+kreate = "5.12.2"
 
 # davils
-kore = "3.4.1"
+kore = "3.5.0"
 kaddon = "1.2.0"
-kaml = "1.2.1"
+kaml = "1.3.0"
 kiro = "1.0.0"
-konnect = "2.2.0"
-krypt = "2.1.0"
+konnect = "2.3.0"
+krypt = "2.1.1"
 annotations = "23.0.0"
-knot = "4.0.0"
+knot = "4.0.1"
 
 # compose
 compose = "1.13.0"
@@ -30,7 +30,7 @@ tooling-opentelemetry = "1.69.1"
 #noinspection UnusedVersionCatalogEntry
 tooling-guava = "33.8.0-jre"
 #noinspection UnusedVersionCatalogEntry
-tooling-lz4 = "1.17.0"
+tooling-lz4 = "1.17.1"
 
 [libraries]
 # kore: the versions of the SDK and of the engine
