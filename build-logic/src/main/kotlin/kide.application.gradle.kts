@@ -20,7 +20,12 @@ plugins {
     id("kide.engine")
 }
 
-tasks.withType<JavaExec>().configureEach { environment("FORCE_COLOR", "1") }
+tasks.withType<JavaExec>().configureEach {
+    doFirst {
+        val program = this as JavaExec
+        program.environment(System.getenv() + ("FORCE_COLOR" to "1"))
+    }
+}
 
 compose {
     desktop {
