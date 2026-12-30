@@ -20,6 +20,7 @@ import com.davils.kaddon.core.addon.AddonLookup
 import com.davils.kaddon.manifest.AddonManifest
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
+import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
@@ -72,6 +73,13 @@ public interface PluginScope {
      * @since 1.0.0
      */
     public val projects: Projects
+
+    /**
+     * Tells the user something in the tool window "Notices".
+     *
+     * @since 1.0.0
+     */
+    public val notices: Notices
 
     /**
      * The log of the plugin.

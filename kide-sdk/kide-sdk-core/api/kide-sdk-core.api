@@ -20,6 +20,40 @@ public final class com/davils/kide/sdk/core/Sdk {
 	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
 }
 
+public final class com/davils/kide/sdk/core/ToolWindowPlace : java/lang/Enum {
+	public static final field Bottom Lcom/davils/kide/sdk/core/ToolWindowPlace;
+	public static final field BottomOnly Lcom/davils/kide/sdk/core/ToolWindowPlace;
+	public static final field Right Lcom/davils/kide/sdk/core/ToolWindowPlace;
+	public static final field RightOnly Lcom/davils/kide/sdk/core/ToolWindowPlace;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kide/sdk/core/ToolWindowPlace;
+	public static fun values ()[Lcom/davils/kide/sdk/core/ToolWindowPlace;
+}
+
+public final class com/davils/kide/sdk/core/notice/Notice {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kide/sdk/core/notice/NoticeLevel;Lcom/davils/kiro/application/addon/navigation/route/Route;)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kide/sdk/core/notice/NoticeLevel;Lcom/davils/kiro/application/addon/navigation/route/Route;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLevel ()Lcom/davils/kide/sdk/core/notice/NoticeLevel;
+	public final fun getRoute ()Lcom/davils/kiro/application/addon/navigation/route/Route;
+	public final fun getText ()Lcom/davils/kiro/translation/core/message/Message;
+	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/notice/NoticeLevel : java/lang/Enum {
+	public static final field Error Lcom/davils/kide/sdk/core/notice/NoticeLevel;
+	public static final field Info Lcom/davils/kide/sdk/core/notice/NoticeLevel;
+	public static final field Warning Lcom/davils/kide/sdk/core/notice/NoticeLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kide/sdk/core/notice/NoticeLevel;
+	public static fun values ()[Lcom/davils/kide/sdk/core/notice/NoticeLevel;
+}
+
+public abstract interface class com/davils/kide/sdk/core/notice/Notices {
+	public abstract fun show (Lcom/davils/kide/sdk/core/notice/Notice;)V
+}
+
 public abstract interface class com/davils/kide/sdk/core/page/Page {
 	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 }
@@ -193,11 +227,14 @@ public class com/davils/kide/sdk/core/plugin/Plugin : com/davils/kaddon/core/add
 public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public static final field $stable I
 	public final fun describedPage (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lkotlin/jvm/functions/Function1;
+	public final fun describedTool (Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/ToolWindowPlace;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;)Lkotlin/jvm/functions/Function1;
 	public final fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
+	public final fun idOf (Ljava/lang/String;)Ljava/lang/String;
 	public final fun inject (Lcom/davils/kide/sdk/core/slot/Slot;Lkotlin/jvm/functions/Function4;)V
 	public final fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)V
 	public final fun page (Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final synthetic fun page (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
+	public final fun pathOf (Ljava/lang/String;)Ljava/lang/String;
 	public final fun projectTemplate (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function3;)V
 	public static synthetic fun projectTemplate$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
 	public final fun requires (Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kaddon/core/addon/Dependency;
@@ -208,7 +245,22 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public final fun shortcut (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lkotlin/jvm/functions/Function2;)V
 	public final fun start (Lkotlin/jvm/functions/Function2;)V
 	public final fun stop (Lkotlin/jvm/functions/Function2;)V
+	public final synthetic fun toolWindow (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/ToolWindowPlace;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
+	public static synthetic fun toolWindow$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/ToolWindowPlace;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
 	public final fun tray (Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/davils/kide/sdk/core/plugin/PluginHandle {
+	public static final field $stable I
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNotices ()Lkotlinx/coroutines/flow/Flow;
+	public final fun isInvolvedIn (Ljava/lang/Throwable;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/plugin/PluginHandlesKt {
+	public static final fun getPluginHandles ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 
 public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope {
@@ -217,6 +269,7 @@ public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope {
 	public abstract fun getFiles ()Lcom/davils/katalog/core/FileSystem;
 	public abstract fun getLog ()Lcom/davils/kore/kheck/Logger;
 	public abstract fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
+	public abstract fun getNotices ()Lcom/davils/kide/sdk/core/notice/Notices;
 	public abstract fun getPlugins ()Lcom/davils/kaddon/core/addon/AddonLookup;
 	public abstract fun getProjects ()Lcom/davils/kide/sdk/core/project/Projects;
 	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;

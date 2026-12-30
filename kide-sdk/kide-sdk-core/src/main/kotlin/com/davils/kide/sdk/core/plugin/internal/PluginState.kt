@@ -19,6 +19,7 @@ package com.davils.kide.sdk.core.plugin.internal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +28,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 internal class PluginState<S : Any> {
     private val states: MutableStateFlow<S?> = MutableStateFlow(null)
 
-    var visible: S? by mutableStateOf(null)
+    var visible: S? by Snapshot.withMutableSnapshot { mutableStateOf(null) }
         private set
 
     val current: StateFlow<S?> = states.asStateFlow()

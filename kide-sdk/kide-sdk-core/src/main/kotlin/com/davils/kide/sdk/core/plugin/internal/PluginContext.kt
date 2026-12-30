@@ -24,6 +24,7 @@ import com.davils.kaddon.manifest.AddonManifest
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
 import com.davils.kide.sdk.core.Capabilities
+import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.plugin.PluginScope
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
@@ -35,6 +36,7 @@ internal class PluginContext(
     private val addon: AddonContext,
     override val manifest: AddonManifest,
     override val windows: WindowRouter,
+    override val notices: Notices,
     private val shared: Dependency<FileSystem>,
     private val opened: Dependency<Projects>?,
 ) : PluginScope {

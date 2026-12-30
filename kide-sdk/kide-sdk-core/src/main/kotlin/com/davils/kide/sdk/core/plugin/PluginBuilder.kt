@@ -16,9 +16,8 @@
 
 package com.davils.kide.sdk.core.plugin
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.Dependency
@@ -26,9 +25,12 @@ import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.manifest.AddonManifest
 import com.davils.kide.sdk.core.Capabilities
 import com.davils.kide.sdk.core.Menus
+import com.davils.kide.sdk.core.ToolWindowPlace
+import com.davils.kide.sdk.core.plugin.internal.NoticeChannel
 import com.davils.kide.sdk.core.plugin.internal.PluginContext
 import com.davils.kide.sdk.core.plugin.internal.PluginResources
 import com.davils.kide.sdk.core.plugin.internal.PluginState
+import com.davils.kide.sdk.core.plugin.internal.ToolBadge
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
 import com.davils.kide.sdk.core.project.template.ProjectTemplateBuilder
@@ -52,6 +54,7 @@ import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuBuilder
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
@@ -59,6 +62,7 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.DestinationBuilder
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.workspace.ToolBuilder
 import com.davils.kiro.application.addon.shortcut.ShortcutHandlings
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
@@ -68,6 +72,8 @@ import com.davils.kiro.translation.core.message.Message
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.kore.core.annotation.DavilsDsl
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.serialization.descriptors.elementNames
 import kotlin.reflect.KClass
 import com.davils.kiro.application.addon.navigation.menu.menu as menuOf
@@ -93,6 +99,7 @@ public class PluginBuilder<S : Any> internal constructor(
     private var hasSettings: Boolean = false
     private var hasTray: Boolean = false
     private val slots: MutableSet<String> = mutableSetOf()
+    private val badges: MutableList<ToolBadge<S>> = mutableListOf()
     private var start: (suspend PluginScope.() -> S)? = null
     private var stop: suspend (state: S) -> Unit = {}
 
@@ -205,8 +212,8 @@ public class PluginBuilder<S : Any> internal constructor(
         noinline content: @Composable (state: S) -> Unit,
     ): Destination<R, NoController> {
         val page = destination(
-            id = "${manifest.id}.$id",
-            path = "plugins/${manifest.id}/$id",
+            id = idOf(id),
+            path = pathOf(id),
             block = describedPage(route = route, title = title, content = content),
         )
         page(page)
@@ -223,6 +230,60 @@ public class PluginBuilder<S : Any> internal constructor(
     public fun page(destination: Destination<*, *>) {
         require(destination.id.startsWith("${manifest.id}.")) { "The id of a page starts with the id of its plugin" }
         setup.extend(Destinations, destination)
+    }
+
+    /**
+     * Adds a tool window: a page with an icon at the edge of every project, which the user opens and hides there, moves
+     * to the other edge if [place] allows it, and takes out into a window of its own. It never becomes a tab.
+     *
+     * ```
+     * val problems = toolWindow(
+     *     route = ProblemsRoute,
+     *     id = "problems",
+     *     title = Texts.problems,
+     *     icon = IconKey("bug"),
+     *     place = ToolWindowPlace.Bottom,
+     *     badge = { checks -> checks.count.map { count -> Badge.Count(count) } },
+     * ) { checks -> ProblemsView(checks) }
+     * menu(Menus.Main) { item(problems) }
+     * ```
+     *
+     * What it shows belongs into the state of the plugin or into `rememberSaveable`: a plain `remember` starts anew
+     * when the tool window moves into another window. A tool window with a controller is a [page] of its own with
+     * `tool` in its description.
+     *
+     * @param R the class of [route]; every tool window has a class of its own.
+     * @param route the route that opens the tool window, an `object`.
+     * @param id the id of the tool window within the plugin, a name in lower case such as `problems`.
+     * @param title the title of the tool window, also the name of its icon.
+     * @param icon the icon.
+     * @param place the edge it comes to first, and whether it may lie at the other one as well.
+     * @param badge follows what stands at its icon, such as a count, or `null` for nothing. A flow that fails shows
+     *   nothing.
+     * @param actions draws buttons into its header, or `null` for none.
+     * @param content draws the tool window from the state of the plugin.
+     * @return the destination of the tool window, for [menu].
+     * @throws com.davils.kore.core.validation.report.ValidationException if [id] breaks a rule.
+     * @since 1.0.0
+     */
+    public inline fun <reified R : Route> toolWindow(
+        route: R,
+        id: String,
+        title: Message,
+        icon: IconKey,
+        place: ToolWindowPlace = ToolWindowPlace.Right,
+        noinline badge: ((state: S) -> Flow<Badge?>)? = null,
+        noinline actions: (@Composable RowScope.(state: S) -> Unit)? = null,
+        noinline content: @Composable (state: S) -> Unit,
+    ): Destination<R, NoController> {
+        val describePage = describedPage(route = route, title = title, content = content)
+        val describeTool = describedTool(id = id, icon = icon, place = place, badge = badge, actions = actions)
+        val page = destination<R, NoController>(id = idOf(id), path = pathOf(id)) {
+            describePage()
+            tool(describeTool)
+        }
+        page(page)
+        return page
     }
 
     /**
@@ -323,7 +384,7 @@ public class PluginBuilder<S : Any> internal constructor(
     ) {
         require(TEMPLATE_ID.matches(id)) { "The id of a template is a name in lower case" }
         val template = ProjectTemplate(
-            id = "${manifest.id}.$id",
+            id = idOf(id),
             title = title,
             description = description,
             icon = icon,
@@ -355,10 +416,34 @@ public class PluginBuilder<S : Any> internal constructor(
         content { _ -> this@PluginBuilder.Content(content) }
     }
 
+    @PublishedApi
+    internal fun idOf(id: String): String = "${manifest.id}.$id"
+
+    @PublishedApi
+    internal fun pathOf(id: String): String = "plugins/${manifest.id}/$id"
+
+    @PublishedApi
+    internal fun describedTool(
+        id: String,
+        icon: IconKey,
+        place: ToolWindowPlace,
+        badge: ((state: S) -> Flow<Badge?>)?,
+        actions: (@Composable RowScope.(state: S) -> Unit)?,
+    ): ToolBuilder<NoController>.() -> Unit {
+        val followed = badge?.let { find -> ToolBadge(tool = idOf(id), find = find) }
+        followed?.let(badges::add)
+        return {
+            this.icon = icon
+            this.edge = place.edge
+            this.edges = place.edges
+            this.badge = followed?.shown
+            actions?.let { draw -> actions { _ -> this@PluginBuilder.Content { found -> draw(found) } } }
+        }
+    }
+
     @Composable
     private fun Content(content: @Composable (state: S) -> Unit) {
-        val current by state.current.collectAsState()
-        PluginResources(loader) { current?.let { found -> content(found) } }
+        PluginResources(loader) { state.visible?.let { found -> content(found) } }
     }
 
     internal fun complete() {
@@ -367,18 +452,26 @@ public class PluginBuilder<S : Any> internal constructor(
         val files = setup.requires(FileSystem)
         val projects = projectsOrNull()
         val close = stop
+        val notices = NoticeChannel()
         manifest.capabilities.forEach(setup::uses)
+        setup.extend(PluginHandles, PluginHandle(manifest = manifest, loader = loader, notices = notices.shown))
         setup.start {
             val context = PluginContext(
                 addon = this,
                 manifest = manifest,
                 windows = router.get().windows,
+                notices = notices,
                 shared = files,
                 opened = projects,
             )
-            state.open { context.create() }
+            val opened = state.open { context.create() }
+            badges.forEach { badge -> scope.launch { badge.follow(state = opened, log = logger) } }
+            opened
         }
-        setup.stop { _ -> state.close(close) }
+        setup.stop { _ ->
+            state.close(close)
+            notices.close()
+        }
     }
 
     private fun running(): S = checkNotNull(state.current.value) { "The plugin ${manifest.id} does not run" }
