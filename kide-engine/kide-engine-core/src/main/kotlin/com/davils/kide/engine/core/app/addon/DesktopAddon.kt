@@ -21,6 +21,7 @@ import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.presentation.tray.engineMenu
+import com.davils.kide.engine.core.presentation.window.splash.composable.phoenix.PHOENIX_ASSEMBLY
 import com.davils.kide.engine.core.presentation.window.splash.controller.SplashController
 import com.davils.kide.engine.core.presentation.window.splash.page.SplashPage
 import com.davils.kide.engine.core.presentation.window.splash.splashWindowIcon
@@ -38,9 +39,11 @@ import com.davils.kiro.application.addon.translation.Translation
 import com.davils.kiro.ui.window.tray.TrayIcon
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private val MINIMUM_DURATION: Duration = 4.seconds
+private val REST: Duration = 100.milliseconds
 
 internal fun HostBuilder.desktop(settings: SettingsAddon, gate: OnboardingGate) {
     install(Desktop) {
@@ -61,6 +64,7 @@ private fun SplashBuilder.engineSplash() {
     edition = Product.edition.label
     vendor = Product.VENDOR
     minimumDuration = MINIMUM_DURATION
+    settleDuration = PHOENIX_ASSEMBLY + REST
     step(Logging, EngineTexts.step.log)
     step(Process, EngineTexts.step.shutdown)
     step(Config, EngineTexts.step.settings)

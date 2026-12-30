@@ -51,7 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same title. A larger window leaves room at both sides, as a website does, and changes the size of nothing.
 - **A splash screen of code.** Symbols of source code rise like embers and build the phoenix of Kide from the bottom to
   the top as the addons of the engine start. It names the edition, Community, and shows the phoenix at once where the
-  user asks for less motion.
+  user asks for less motion. The first window is built once the phoenix stands, so that its flight never stops halfway.
 - **Nine languages.** The engine speaks English and German, and French, Spanish, Italian, Dutch, Polish, Turkish and
   Arabic as drafts. It follows the language of the system or the one in `language.yaml`, which an administrator can
   enforce.

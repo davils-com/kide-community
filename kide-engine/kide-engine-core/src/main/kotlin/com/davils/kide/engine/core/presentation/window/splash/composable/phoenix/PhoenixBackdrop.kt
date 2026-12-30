@@ -34,8 +34,10 @@ import com.davils.kiro.ui.motion.host.MotionCanvas
 import com.davils.kiro.ui.motion.input.ArtInputs
 import com.davils.kiro.ui.motion.scene.scene
 import org.jetbrains.compose.resources.painterResource
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
-private const val ASSEMBLY_MILLIS: Int = 2_900
+internal val PHOENIX_ASSEMBLY: Duration = 2_900.milliseconds
 
 @Composable
 internal fun PhoenixBackdrop(progress: Float, modifier: Modifier = Modifier) {
@@ -56,5 +58,5 @@ internal fun PhoenixBackdrop(progress: Float, modifier: Modifier = Modifier) {
 
 private fun assemblySpec(isReduced: Boolean): FiniteAnimationSpec<Float> {
     if (isReduced) return snap()
-    return tween(durationMillis = ASSEMBLY_MILLIS, easing = LinearEasing)
+    return tween(durationMillis = PHOENIX_ASSEMBLY.inWholeMilliseconds.toInt(), easing = LinearEasing)
 }
