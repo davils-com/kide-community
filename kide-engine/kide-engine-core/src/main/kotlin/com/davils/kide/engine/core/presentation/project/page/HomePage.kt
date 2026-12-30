@@ -40,13 +40,13 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 @Composable
 internal fun HomePage(controller: ProjectController) {
     val state by controller.state.collectAsState()
-    val project = state.project ?: return
+    (val name, val path) = state.project ?: return
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Empty {
             EmptyHeader {
                 EmptyMedia(variant = EmptyMediaVariant.Icon) { Icon(icon = Lucide.Folder, contentDescription = null) }
-                EmptyTitle(project.name)
-                EmptyDescription(project.path)
+                EmptyTitle(name)
+                EmptyDescription(path)
                 EmptyDescription(EngineTexts.project.hint.text())
             }
         }
