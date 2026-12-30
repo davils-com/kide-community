@@ -17,7 +17,6 @@ for its look, its language and its log, and runs plugins. What the window holds 
 | `kide-sdk/kide-sdk-testing` | `testPlugin`, which runs a plugin in a test |
 | `kide-engine/kide-engine-core` | The engine: the application on [Kiro](https://github.com/davils-com/kiro), its splash screen and its window |
 | `kide-engine/kide-engine-desktop` | The program for the desktop |
-| `examples/ping` | A small plugin to start from |
 
 A plugin compiles against the SDK and never against the engine.
 
@@ -53,10 +52,8 @@ without a restart, and can be switched off, updated with a newer file and remove
 
 ### Your first plugin
 
-A plugin is a project of its own. [examples/ping](examples/ping) is a complete one: it answers a ping, with a page,
-settings, a shortcut and tests.
-
-`build.gradle.kts` names Kotlin and the plugin of the SDK, which adds the SDK itself:
+A plugin is a project of its own. Its `build.gradle.kts` names Kotlin and the plugin of the SDK, which adds the SDK
+itself:
 
 ```kotlin
 plugins {
@@ -75,7 +72,7 @@ name: Hello
 version: 1.0.0
 entry: com.acme.hello.HelloPlugin
 sdk: ^1.0
-capabilities: [kide.files]
+capabilities: [kide.files, kide.pages]
 ```
 
 And one class describes the plugin:
@@ -92,6 +89,10 @@ class HelloPlugin : Plugin<Hello>({
     val page = page(HelloRoute, id = "hello", title = Message.of("Hello")) { hello -> HelloPage(hello) }
     menu(Menus.Main) { item(page, icon = IconKey("activity")) }
     tray { hello -> item(label = "Hello", onClick = hello::greet) }
+
+    inject(Slots.Projects.Toolbar) { hello ->
+        Button(onClick = { page.search(hello.name) }) { Text("My projects") }
+    }
 })
 ```
 
@@ -100,6 +101,15 @@ The settings of a plugin stand under "Plugins" and are found by the search. Plug
 
 `tray` adds entries to the menu of the tray, between those of Kide. One entry stands there itself, two or more share a
 submenu with the name of the plugin.
+
+`inject` adds something to a page of Kide, beside what stands there. `Slots` names the places: the toolbar, the rows and
+the section of the page with the projects, the page "New project", the first page of a project and the pages of the
+appearance, the language and the log. `page` reads what the page shows in `state` and does there what the user can do,
+such as to search or to open a project. Every such change needs `kide.pages` among the `capabilities` and passes the
+same checks as a click; in the settings it waits until the user applies it. Kide limits the room and shows the name of
+the plugin above each section. If the content throws, Kide builds the window again without it.
+
+`Menus.Main` is the menu in the window of a project and `Menus.Start` the one beside the list of the projects.
 
 `start` runs once and creates the state of the plugin, here `Hello`. Every page, menu, shortcut and entry of the tray
 gets that same object until the plugin is unloaded. In `start` everything Kide offers is at hand: `files`, `data`,
@@ -123,6 +133,15 @@ testPlugin(HelloPlugin(), settings = "name: Ada") {
     open(HelloRoute) shouldBe true
     tray.choose("Hello") shouldBe true
 }
+```
+
+`Added` draws what the plugin adds to a page within `runComposeUiTest`, and `pages` says what the page shows and what
+the plugin did there:
+
+```kotlin
+setContent { Added(Slots.Projects.Toolbar) }
+onNodeWithText("My projects").performClick()
+pages.projects.calls shouldBe listOf(PageCall("search", "Ada"))
 ```
 
 `./gradlew checkPlugin` finds what Kide would refuse. `./gradlew assemble` writes the archive to `build/kide`, signed
@@ -157,8 +176,9 @@ policy:
 
 ## Projects
 
-The first start asks for the theme and the language. Then the start window lists the last projects, finds them by name
-or place, opens a directory and creates a new project. Every project opens in a window of its own; the menu with its
+The first start asks for the theme and the language. Then the start window lists the last projects, sorts them by name,
+place or time, finds them, opens a directory and creates a new project. The menu at its side leads to the installed
+plugins and to the settings. Every project opens in a window of its own; the menu with its
 name in the title bar leads back to the list or closes the project.
 
 A project is a directory. Kide keeps what belongs to it in `.kide/project.yaml`, a file made to be checked in: it holds
@@ -176,7 +196,8 @@ extension AppIndicator.
 
 ## Settings
 
-The gear in the title bar opens the settings, and so does Ctrl+Alt+S, or Cmd+Option+S on macOS. A change waits in the
+"Settings" at the side of the start window opens the settings, and so do the gear in the title bar of a project and
+Ctrl+Alt+S, or Cmd+Option+S on macOS. They are there once the first start is done. A change waits in the
 bar that floats above the page until you apply or reset it, and Kide asks before you leave a page or close the window
 with changes in it. Kide stores the settings as YAML, in `~/.config/kide` on Linux; a file changed by hand applies at
 once.

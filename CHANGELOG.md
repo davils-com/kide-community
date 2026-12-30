@@ -21,7 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Gradle plugin `com.davils.kide.plugin` in `kide-sdk-gradle`**, which packs a plugin with its libraries, checks
   the archive as Kide does with `kide-sdk-archive` and signs it.
 - **`testPlugin` in `kide-sdk-testing`**, which runs a plugin in a test as Kide does.
-- **The example `examples/ping`**, a complete plugin with a page, settings, a shortcut and tests.
+- **Plugins on the pages of Kide.** `inject` of the SDK adds something to the page with the projects and to each of its
+  rows, to "New project", to the first page of a project and to the settings of the appearance, the language and the
+  log. A plugin reads what the page shows and, with the capability `kide.pages`, does there what the user can do. Kide
+  limits the room and names the plugin above each section. `testPlugin` draws it and remembers what it does.
+- **Windows that survive a plugin.** If what a plugin adds to a page fails, Kide builds the window again without it, and
+  the page "Installed plugins" says so until the plugin is switched off and on.
 - **The engine in `kide-engine-core` and `kide-engine-desktop`**, a desktop program that shows a splash screen and then
   the start window. It ends in order when its last project or the start window closes, whatever else is open, or the
   process is asked to end.
@@ -30,24 +35,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A setup that carries the phoenix on.** It glides over from the splash screen, turns into the sun, the moon or a globe
   with every choice and flies off at the end. A new theme opens in a circle from the click, the globe turns to the
   region of the language, and where the system asks for less motion everything stands there at once.
-- **Projects.** The start window lists the last ones with their place and their age, finds and opens them and creates
-  new ones, completely or not at all. Each opens in a window of its own. What Kide keeps in a project,
-  `.kide/project.yaml`, can be checked in; opening a directory changes nothing in it. When the directory of an open
-  project is gone, a notice above its pages says so until it is back. A project taken off the list leaves nothing of it
-  in the files of Kide.
+- **Projects.** The start window lists the last ones in a table with their name, their place and their age, sorts, finds
+  and opens them and creates new ones, completely or not at all. A menu at its side leads to the projects, the plugins
+  and the settings, and a plugin adds its own entries with `Menus.Start`. Each project opens in a window of its own.
+  What Kide keeps in a project, `.kide/project.yaml`, can be checked in; opening a directory changes nothing in it.
+  When the directory of an open project is gone, a notice above its pages says so until it is back. A project taken off
+  the list leaves nothing of it in the files of Kide.
 - **Projects for plugins.** `projects` and `currentProject()` of the SDK name the open ones, `projectTemplate` adds a
   kind of project and `kide.projects` asks for the access. `testPlugin` opens and creates projects.
 - **Layers the build enforces.** Every class of the engine has the type of its layer from Kiro, the controllers start
   and stop with their page, and `ArchitectureTest` breaks the build when a layer knows too much.
 - **Windows in the middle of the screen.** Every window opens there, also one of a plugin, unless it has a place of its
   own. A window opened from another one always opens in the middle of that one, and its place is never kept.
+- **Pages in the middle of their window.** Every page of every window has the same width at most, the same edges and the
+  same title. A larger window leaves room at both sides, as a website does, and changes the size of nothing.
 - **A splash screen of code.** Symbols of source code rise like embers and build the phoenix of Kide from the bottom to
   the top as the addons of the engine start. It names the edition, Community, and shows the phoenix at once where the
   user asks for less motion.
 - **Nine languages.** The engine speaks English and German, and French, Spanish, Italian, Dutch, Polish, Turkish and
   Arabic as drafts. It follows the language of the system or the one in `language.yaml`, which an administrator can
   enforce.
-- **Settings** in a window of their own, behind the gear in the title bar and Ctrl+Alt+S. They hold light or dark
+- **Settings** in a window of their own, behind the menu of the start window, the gear in the title bar of a project and
+  Ctrl+Alt+S, once the first start is done. They hold light or dark
   colors or those of the system, the font size from 8 to 32 points, the scale of the whole interface, the language and
   the log. An administrator can set defaults and enforce values.
 - **A tray** with the phoenix. Its menu opens Kide and the settings and quits Kide, and a plugin adds its own entries

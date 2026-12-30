@@ -19,7 +19,6 @@ Davils will be licensed; they never live in this repository.
 | `kide-engine` | - | The parent folder of the modules of the engine, without a build file of its own |
 | `kide-engine/kide-engine-core` | - | The engine: the application and its addons, the splash screen and the window; never published |
 | `kide-engine/kide-engine-desktop` | - | The program: `main` and nothing else; never published |
-| `examples/ping` | - | A plugin as somebody outside writes it, in a build of its own that includes this repository |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by the plugins below |
 
 The dependencies run one way: `kide-engine-desktop` → `kide-engine-core` → `kide-sdk-core` → `kide-sdk-manifest`. The
@@ -63,6 +62,7 @@ presentation/
       page/                 every page of the window, one file per page and nothing else
       composable/           the composables of this window alone, one package per topic
       controller/           the controllers of the pages and their states, one package per page
+      slot/                 what a plugin gets of the pages of the window: `Plugin<Name>Page` around the controller
   tray/                     the menu of the tray
 ```
 
@@ -130,7 +130,6 @@ Tests mirror the packages of what they test.
 
 ```bash
 ./gradlew check
-./gradlew -p examples/ping check assemble
 ```
 
 Nothing is done until it is green. `check` compiles with warnings as errors, runs Detekt with type resolution, the
@@ -259,6 +258,9 @@ window of the settings changes them when the user applies the changes, and so do
 - **An administrator has the last word.** From weak to strong: the defaults in the code, the shared directory, the files
   of the user, the environment (`LOGGING_...`, for the log only) and the policy. A page locks an enforced value and says
   so. It never offers a change that cannot take effect.
+- **`SettingsEntrance` is the only way into the window.** The menu of the start window, the gear, the shortcut, the tray
+  and the menu of macOS all go through it, and it opens nothing before the onboarding is passed. An entry that would do
+  nothing is not shown. A new way uses it as well.
 - **Nothing applies before the user says so.** A destination of the settings wraps its source in a draft of
   `data/service/draft`, such as `AppearanceDraftService`, and calls `guardDraft`. A `write…` then only records an edit
   in the `DraftService` of the window, `records` shows it, and an edit that leads back to the stored value is none. The
@@ -335,10 +337,15 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
 
 ## Windows
 
-- **The start window holds the onboarding and the projects.** It closes when a project opens, and "Close project" brings
+- **The start window holds the onboarding and the projects.** `StartShell` puts `Menus.Start` beside the pages, with the
+  settings at its end, and nothing beside the onboarding. The window closes when a project opens, and "Close project" brings
   it back when no other project is open.
 - **Every project has a window of its own.** A project that is open already comes to the front. Its pages are
   `Menus.Main`, so a page of a plugin is seen only within a project. `currentProject()` names the one of its window.
+- **Every page stands in the same frame, in the middle.** `PageColumn` gives it the width of `PAGE_WIDTH` at most, its
+  edges and its gaps, and what stands outside of a page, such as the breadcrumb or a notice, takes `pageFrame()`. A
+  larger window adds room at both sides and changes no size; the title is a `PageHeading` everywhere. No page has a
+  width of its own. The onboarding keeps the size of the start window, `STAGE`, for its text and its figure.
 - **`EngineWindows` alone opens and closes both kinds**, one change at a time. No window knows another one.
 
 ## Plugins
@@ -361,6 +368,20 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
   `PluginsAddonTest` fails when a class space is not released.
 - **A broken plugin never stops Kide.** It is shown with the reason, the log has the details, and `--safe-mode` starts
   without plugins.
+- **A plugin adds to a page and never changes what stands there.** `inject` puts its content at a `Slot`; no slot hands
+  out, hides, replaces or reorders anything of Kide. A new place is a constant in `Slots` and one `ActionSlot`,
+  `SectionSlot` or `SectionArea` on the page. These limit the height, name the plugin and keep the order of the ids.
+- **What a plugin does on a page is what the user can do there.** The SDK has an interface per page with a `state` and
+  fixed functions. `Plugin<Name>Page` in the package `slot` of the window calls the controller of the page, so the same
+  checks hold: a busy page, a missing directory, an enforced value, a draft. Every change runs through `PageAccess`,
+  which asks for `kide.pages`; reading needs nothing. It ends with the page.
+- **The installed plugins and the onboarding have no slot and no functions**, or a plugin could install others, trust a
+  publisher or answer for the user. Never add one.
+- **What a plugin adds may crash the window, not Kide.** Compose cannot contain a failure within a page. `PluginPages`
+  finds the plugin through the classes in the failure, takes out what it adds to pages and lets Kiro build the window
+  again. If no plugin is found there, all of them are taken out once. Switching the plugin off and on tries again. The
+  log names the plugin and the class of the failure, never its message, which may hold data of the user. A plugin that
+  hangs still blocks Kide; only `--safe-mode` helps then.
 - **Shared packages are named once**, in `SdkPackages`. The engine shares them and the Gradle plugin leaves them out.
 - **Only local files.** Kide downloads no plugin. A plugin comes through the file dialog or by drag and drop.
 - **Virtual time.** The deadlines of Kaddon run on the clock of the caller. A test loads and unloads a plugin on a real
