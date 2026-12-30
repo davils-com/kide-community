@@ -20,20 +20,15 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,18 +36,12 @@ import com.davils.kide.engine.core.presentation.start.controller.onboarding.Onbo
 import com.davils.kide.engine.core.presentation.start.controller.onboarding.OnboardingState
 import com.davils.kide.engine.core.presentation.start.controller.onboarding.OnboardingStep
 import com.davils.kide.engine.core.presentation.start.page.onboarding.LanguageStep
-import com.davils.kide.engine.core.presentation.start.page.onboarding.OnboardingSteps
+import com.davils.kide.engine.core.presentation.start.page.onboarding.OnboardingFooter
 import com.davils.kide.engine.core.presentation.start.page.onboarding.ThemeStep
 import com.davils.kide.engine.core.presentation.start.page.onboarding.WelcomeStep
 import com.davils.kide.engine.core.presentation.start.page.onboarding.stage.OnboardingStage
-import com.davils.kide.engine.core.texts.EngineTexts
-import com.davils.kiro.ui.components.button.Button
-import com.davils.kiro.ui.components.button.ButtonSize
-import com.davils.kiro.ui.components.button.ButtonVariant
-import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
-import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.effects.reveal.Reveal
 
 private val WIDEST: Dp = 500.dp
@@ -81,8 +70,7 @@ private fun OnboardingDesk(state: OnboardingState, controller: OnboardingControl
         Box(modifier = Modifier.weight(1f).widthIn(max = WIDEST), contentAlignment = Alignment.CenterStart) {
             key(state.step) { StepContent(state = state, controller = controller) }
         }
-        OnboardingButtons(step = state.step, onBack = controller::back, onNext = controller::next)
-        OnboardingSteps(step = state.step, onShow = controller::show)
+        OnboardingFooter(step = state.step, controller = controller)
     }
 }
 
@@ -92,19 +80,5 @@ private fun StepContent(state: OnboardingState, controller: OnboardingController
         OnboardingStep.Welcome -> WelcomeStep()
         OnboardingStep.Theme -> ThemeStep(state = state, onChoose = controller::recolor)
         OnboardingStep.Language -> LanguageStep(state = state, onChoose = controller::speak)
-    }
-}
-
-@Composable
-private fun OnboardingButtons(step: OnboardingStep, onBack: () -> Unit, onNext: () -> Unit) {
-    val texts = EngineTexts.start.onboarding
-    val focus = remember { FocusRequester() }
-    val next = texts.finish.takeIf { step.isLast } ?: texts.next
-    LaunchedEffect(focus) { val _ = focus.requestFocus() }
-    Row(horizontalArrangement = Arrangement.spacedBy(Theme.current.spacing(steps = 2f))) {
-        Button(onClick = onNext, modifier = Modifier.focusRequester(focus), size = ButtonSize.Lg) { Text(next.text()) }
-        if (!step.isFirst) {
-            Button(onClick = onBack, variant = ButtonVariant.Ghost, size = ButtonSize.Lg) { Text(texts.back.text()) }
-        }
     }
 }

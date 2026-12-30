@@ -32,6 +32,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -50,6 +51,7 @@ import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 
 private const val NEXT: String = "Next"
@@ -57,6 +59,7 @@ private const val FINISH: String = "Get started"
 private const val GERMAN: String = "Deutsch"
 private const val DARK: String = "Dark"
 private const val BACK: String = "Back"
+private const val SKIP: String = "Skip"
 private const val SECOND: Long = 1_000L
 private const val PATIENCE: Long = 10_000L
 private const val FRAMES: Int = 3
@@ -118,6 +121,20 @@ class OnboardingPageTest : FunSpec({
             }
         }
 
+        test("has the way on at the right and can be skipped from the first step") {
+            val setup = OnboardingSetup()
+            shown(setup) {
+                val skip = onNodeWithText(SKIP).fetchSemanticsNode()
+                val next = onNodeWithText(NEXT).fetchSemanticsNode()
+                val page = onRoot().fetchSemanticsNode()
+                next.positionInRoot.x shouldBeGreaterThan skip.positionInRoot.x
+                next.positionInRoot.x shouldBeGreaterThan page.size.width / 2f
+                onNodeWithText(SKIP).performClick()
+                waitUntil(timeoutMillis = PATIENCE) { setup.isCompleted() }
+                setup.mode() shouldBe ColorMode.System
+            }
+        }
+
         test("is over within a second") {
             val setup = OnboardingSetup()
             shown(setup) {
@@ -162,7 +179,7 @@ class OnboardingPageTest : FunSpec({
                 ) {
                     repeat(2) { onNodeWithText(NEXT).performClick() }
                     awaitText(FINISH)
-                    listOf(BACK, FINISH).forEach { label -> onNodeWithText(label).assertIsDisplayed() }
+                    listOf(BACK, SKIP, FINISH).forEach { label -> onNodeWithText(label).assertIsDisplayed() }
                     onNodeWithText(GERMAN).performClick()
                     waitUntil { setup.language() == "de" }
                 }

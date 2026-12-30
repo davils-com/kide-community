@@ -38,6 +38,7 @@ import com.davils.kide.engine.core.presentation.start.controller.onboarding.Onbo
 import com.davils.kide.engine.core.presentation.start.page.onboarding.figure.rememberOnboardingFigures
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.motion.art.swarm.Swarm
+import com.davils.kiro.ui.motion.art.swarm.SwarmFigure
 
 private const val FRAMES_BEFORE: Int = 3
 private const val DESK_MILLIS: Int = 260
@@ -47,6 +48,7 @@ internal fun OnboardingStage(state: OnboardingState, onLeft: () -> Unit, content
     val figures = rememberOnboardingFigures()
     val first = StageAct.Play.takeIf { Theme.current.motion.isReduced } ?: StageAct.Arrival
     var act by remember { mutableStateOf(first) }
+    var settled by remember { mutableStateOf<SwarmFigure?>(null) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Theme.current.colors.surface.canvas)) {
         val stage = DpSize(width = maxWidth, height = maxHeight)
         val direction = LocalLayoutDirection.current
@@ -56,6 +58,9 @@ internal fun OnboardingStage(state: OnboardingState, onLeft: () -> Unit, content
         LaunchedEffect(Unit) {
             repeat(FRAMES_BEFORE) { withFrameNanos {} }
             act = StageAct.Play
+        }
+        LaunchedEffect(state.isLeaving) {
+            if (state.isLeaving && settled == figure) act = StageAct.Departure
         }
         val presence by animateFloatAsState(
             targetValue = 0f.takeIf { act == StageAct.Arrival } ?: 1f,
@@ -68,6 +73,7 @@ internal fun OnboardingStage(state: OnboardingState, onLeft: () -> Unit, content
             style = stageStyle(act = act, isWide = maxWidth >= WIDE, isLeaving = state.isLeaving),
             background = Color.Transparent,
             onArrive = { arrived ->
+                settled = arrived
                 val isGathered = state.isLeaving && arrived == figure
                 if (isGathered && act == StageAct.Departure) onLeft()
                 if (isGathered) act = StageAct.Departure

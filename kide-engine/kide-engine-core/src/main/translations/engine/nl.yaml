@@ -155,6 +155,7 @@ start:
     title: Kide instellen
     back: Terug
     next: Volgende
+    skip: Overslaan
     finish: Aan de slag
     later: Je kunt dit altijd wijzigen in de instellingen.
     welcome:

@@ -155,6 +155,7 @@ start:
     title: Configurer Kide
     back: Retour
     next: Suivant
+    skip: Passer
     finish: Commencer
     later: Tu peux le changer à tout moment dans les paramètres.
     welcome:

@@ -155,6 +155,7 @@ start:
     title: Kide einrichten
     back: Zurück
     next: Weiter
+    skip: Überspringen
     finish: Loslegen
     later: Du kannst das jederzeit in den Einstellungen ändern.
     welcome:

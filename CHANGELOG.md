@@ -25,8 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The engine in `kide-engine-core` and `kide-engine-desktop`**, a desktop program that shows a splash screen and then
   the start window. It ends in order when its last project or the start window closes, whatever else is open, or the
   process is asked to end.
-- **A first start with three steps**: a welcome, light or dark colors and the language. A choice applies at once. An
-  administrator can skip it with `onboarding.yaml`.
+- **A first start with three steps**: a welcome, light or dark colors and the language. A choice applies at once.
+  "Skip" ends it with the defaults, and an administrator can leave it out with `onboarding.yaml`.
 - **A setup that carries the phoenix on.** It glides over from the splash screen, turns into the sun, the moon or a globe
   with every choice and flies off at the end. A new theme opens in a circle from the click, the globe turns to the
   region of the language, and where the system asks for less motion everything stands there at once.

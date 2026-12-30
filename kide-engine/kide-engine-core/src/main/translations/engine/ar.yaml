@@ -155,6 +155,7 @@ start:
     title: إعداد Kide
     back: رجوع
     next: التالي
+    skip: تخطٍّ
     finish: ابدأ
     later: يمكنك تغيير ذلك في أي وقت من الإعدادات.
     welcome:

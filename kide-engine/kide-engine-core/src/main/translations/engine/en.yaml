@@ -265,6 +265,8 @@ start:
     back: Back
     # The button that goes to the next step.
     next: Next
+    # The button that ends the setup at once and takes the defaults for everything not settled yet.
+    skip: Skip
     # The button of the last step.
     finish: Get started
     # Below every choice of the setup.

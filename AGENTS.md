@@ -276,6 +276,8 @@ window of the settings changes them when the user applies the changes, and so do
   the next start.
 - **A choice applies at once.** This is the one place where a setting has no draft: the user is meant to see it. Every
   page of the settings keeps [its rule](#settings).
+- **Whoever skips it takes the defaults.** The step on the screen and every later one follow the system again; what a step
+  before settled stays, and so does an enforced value.
 - **An administrator can skip it** with `isCompleted: true` in `onboarding.yaml`, and enforced values are locked.
 - A step is a value of `OnboardingStep` with a page part in `page/onboarding`. Ask only for what everybody has to
   decide.

@@ -50,6 +50,13 @@ internal class OnboardingController(
         move(by = 1)
     }
 
+    fun skip() {
+        val skipped = state.value
+        if (skipped.isLeaving) return
+        depart()
+        launch { restore(skipped) }
+    }
+
     fun back() {
         move(by = -1)
     }
@@ -78,6 +85,16 @@ internal class OnboardingController(
         if (state.value.isLeaving) return
         update { state -> state.copy(isLeaving = true) }
         launch { keepOnboarding() }
+    }
+
+    private suspend fun restore(skipped: OnboardingState) {
+        val isThemeOpen = skipped.step <= OnboardingStep.Theme && !skipped.display.scheme.isEnforced
+        if (isThemeOpen) {
+            val _ = chooseColorScheme(ColorScheme.System)
+        }
+        if (!skipped.speech.language.isEnforced) {
+            val _ = chooseLanguage(null)
+        }
     }
 
     private fun save(change: suspend () -> Boolean) {

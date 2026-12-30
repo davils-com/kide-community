@@ -155,6 +155,7 @@ start:
     title: Kide kurulumu
     back: Geri
     next: İleri
+    skip: Atla
     finish: Başla
     later: Bunu istediğin zaman ayarlardan değiştirebilirsin.
     welcome:
