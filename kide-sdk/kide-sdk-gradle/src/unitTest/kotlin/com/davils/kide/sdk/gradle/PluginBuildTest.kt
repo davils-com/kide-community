@@ -17,6 +17,7 @@
 package com.davils.kide.sdk.gradle
 
 import com.davils.kide.sdk.gradle.fixture.PASSWORD
+import com.davils.kide.sdk.gradle.fixture.composeBuild
 import com.davils.kide.sdk.gradle.fixture.key
 import com.davils.kide.sdk.gradle.fixture.names
 import com.davils.kide.sdk.gradle.fixture.pluginBuild
@@ -35,12 +36,15 @@ private fun File.results(): List<String> {
     return found.names.sorted()
 }
 
+private const val CHECK: String = "check.txt"
+private const val UNSIGNED: String = "ping-1.0.0-unsigned.jar"
+
 class PluginBuildTest : FunSpec({
     context("the build of a plugin") {
         test("packs and checks it, and signs it once there is a key") {
             val root = tempdir().pluginBuild()
             val _ = root.runner("build").build()
-            root.results() shouldBe listOf("check.txt", "ping-1.0.0-unsigned.jar")
+            root.results() shouldBe listOf(CHECK, UNSIGNED)
             root.resolve("build/kide/check.txt").readText() shouldBe "Kide takes this plugin.\n"
             val store = root.key()
             val runner = root.runner(
@@ -52,12 +56,18 @@ class PluginBuildTest : FunSpec({
             root.results() shouldContain "ping-1.0.0.jar"
         }
 
+        test("compiles a page with Compose against the SDK") {
+            val root = tempdir().composeBuild()
+            val _ = root.runner("build").build()
+            root.results() shouldBe listOf(CHECK, UNSIGNED)
+        }
+
         test("fails where Kide would refuse the plugin") {
             val root = tempdir().pluginBuild(sdk = "^2.0")
             val result = root.runner("check").buildAndFail()
             result.output shouldContain "Kide would not run this plugin"
             result.output shouldContain "does not include 1.0.0, which it is built with"
-            root.results() shouldNotContain "check.txt"
+            root.results() shouldNotContain CHECK
         }
     }
 })

@@ -20,9 +20,35 @@ import com.davils.kide.sdk.gradle.RELEASE
 import org.gradle.testkit.runner.GradleRunner
 import java.io.File
 
+private const val APPLIED: String = """    id("com.davils"""
+
+private const val COMPOSE: String = """    id("org.jetbrains.kotlin.plugin.compose")"""
+
 private const val PLACE: String = "src/main/resources/META-INF/kide/plugin.yaml"
 
 private const val SOURCE: String = "src/main/java/com/acme/ping/PingPlugin.java"
+
+private const val COMPOSED: String = """
+package com.acme.ping
+
+import com.davils.kide.sdk.core.Menus
+import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.translation.core.message.Message
+import com.davils.kiro.ui.components.button.Button
+import com.davils.kiro.ui.components.text.Text
+
+object PingRoute : Route
+
+class PingPlugin : Plugin<StringBuilder>({
+    start { StringBuilder() }
+
+    val page = page(PingRoute, id = "ping", title = Message.of("Ping")) { answers ->
+        Button(onClick = { answers.append("pong") }) { Text("Ping") }
+    }
+    menu(Menus.Main) { item(page) }
+})
+"""
 
 private val MODULES: List<String> = listOf("archive", "core", "testing")
 
@@ -63,6 +89,23 @@ internal fun File.pluginBuild(sdk: String = "^1.0"): File {
             "gradle.properties" to "kotlin.stdlib.default.dependency=false",
             PLACE to lines.joinToString(separator = "\n"),
             SOURCE to "package com.acme.ping; public class PingPlugin { }",
+        ),
+    )
+}
+
+internal fun File.composeBuild(): File {
+    val root = pluginBuild()
+    val files = classpath.joinToString { file -> "\"${file.invariantSeparatorsPath}\"" }
+    val lines = listOf(
+        script.replace(oldValue = APPLIED, newValue = "$COMPOSE\n$APPLIED"),
+        "repositories { mavenCentral() }",
+        "dependencies { \"compileOnly\"(files($files)) }",
+    )
+    root.resolve(SOURCE).delete()
+    return root.tree(
+        mapOf(
+            "build.gradle.kts" to lines.joinToString(separator = "\n"),
+            "src/main/kotlin/com/acme/ping/PingPlugin.kt" to COMPOSED,
         ),
     )
 }

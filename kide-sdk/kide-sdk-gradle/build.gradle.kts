@@ -16,6 +16,7 @@
 
 plugins {
     id("kide.gradle-plugin")
+    id("kide.native-platform")
 }
 
 kreate {
@@ -48,7 +49,10 @@ configurations.matching { configuration -> configuration.name == "unitTestImplem
     dependencies.add(project.dependencies.gradleApi())
     dependencies.add(project.dependencies.gradleTestKit())
     dependencies.add(project.dependencies.project(":kide-sdk:kide-sdk-archive"))
+    dependencies.add(project.dependencies.project(":kide-sdk:kide-sdk-core"))
     dependencies.add(project.dependencies.project(":kide-sdk:kide-sdk-manifest"))
     dependencies.add(project.dependencies.create(libs.kaddon.loader.get()))
+    dependencies.add(project.dependencies.create(libs.kiro.application.core.get()))
+    dependencies.add(project.dependencies.create(libs.compose.compiler.gradle.plugin.get()))
     dependencies.add(project.dependencies.create(libs.kotlin.gradle.plugin.get()))
 }

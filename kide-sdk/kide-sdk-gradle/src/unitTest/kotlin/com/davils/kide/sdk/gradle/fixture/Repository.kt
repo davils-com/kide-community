@@ -26,7 +26,7 @@ internal fun File.publish(notation: String): File {
     val identity = "<groupId>$group</groupId><artifactId>$name</artifactId><version>$version</version>"
     val pom = "<project><modelVersion>4.0.0</modelVersion>$identity</project>"
     val _ = module.tree(mapOf("$name-$version.pom" to pom))
-    val _ = module.jar(name = "$name-$version.jar", entries = mapOf("$name.class" to name))
+    val _ = module.jar(name = "$name-$version.jar", entries = mapOf("$name.txt" to name))
     return repository
 }
 

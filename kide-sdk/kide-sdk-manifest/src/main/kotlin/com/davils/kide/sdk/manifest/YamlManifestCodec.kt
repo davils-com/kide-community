@@ -47,12 +47,12 @@ private val API: SemanticVersionRange = SemanticVersionRange.caret(ApiVersion.CU
  * Reads and writes the manifest of a plugin as YAML.
  *
  * ```yaml
- * id: com.acme.ping
- * name: Ping
+ * id: com.acme.hello
+ * name: Hello
  * version: 1.0.0
- * entry: com.acme.ping.PingPlugin
+ * entry: com.acme.hello.HelloPlugin
  * sdk: ^1.0
- * description: Answers a ping.
+ * description: Says hello.
  * vendor:
  *   name: ACME
  *   url: https://acme.example
@@ -62,7 +62,7 @@ private val API: SemanticVersionRange = SemanticVersionRange.caret(ApiVersion.CU
  *   - id: com.acme.network
  *     range: ^1.0
  *     optional: true
- * exports: [com.acme.ping.api]
+ * exports: [com.acme.hello.api]
  * ```
  *
  * `id`, `name`, `version`, `entry` and `sdk`, the versions of Kide the plugin runs with, are required. Kide is one
@@ -109,7 +109,7 @@ public class YamlManifestCodec : ManifestCodec {
         require(manifest.isolation == Isolation.InProcess) { "A plugin has no process of its own" }
         val text = json.encode(manifest).decodeToString()
         val members = Json.parseToJsonElement(text) as JsonObject
-        val named = members.mapKeys { (name, _) -> ManifestNames.SDK.takeIf { name == ManifestNames.HOST } ?: name }
+        val named = members.mapKeys { [name, _] -> ManifestNames.SDK.takeIf { name == ManifestNames.HOST } ?: name }
         val kept = JsonObject(named - ManifestNames.RESERVED.toSet())
         return Yaml.Default.emit(kept.toYamlNode()).encodeToByteString()
     }
