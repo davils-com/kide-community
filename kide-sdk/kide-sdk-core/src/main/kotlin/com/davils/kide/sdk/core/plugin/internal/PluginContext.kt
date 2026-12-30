@@ -61,5 +61,5 @@ internal class PluginContext(
     override val plugins: AddonLookup get() = addon.addons
 
     private fun missing(capability: Capability): String =
-        "The plugin ${manifest.id} does not have the capability $capability; its plugin.yaml must name it"
+        missingCapability(plugin = manifest.id, capability = capability)
 }

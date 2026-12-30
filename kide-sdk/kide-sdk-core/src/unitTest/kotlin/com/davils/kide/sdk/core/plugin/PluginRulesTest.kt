@@ -25,6 +25,7 @@ import com.davils.kide.sdk.core.fixture.ProbeSettings
 import com.davils.kide.sdk.core.fixture.hosted
 import com.davils.kide.sdk.core.fixture.load
 import com.davils.kide.sdk.core.fixture.unload
+import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.application.addon.shortcut.action.shortcutAction
 import com.davils.kiro.translation.core.message.Message
 import com.davils.konfig.core.ConfigDefinition
@@ -61,6 +62,10 @@ private val BROKEN: List<PluginBuilder<Unit>.() -> Unit> = listOf(
     {
         start {}
         repeat(2) { tray {} }
+    },
+    {
+        start {}
+        repeat(2) { inject(Slots.Home.Section) {} }
     },
     {
         start {}

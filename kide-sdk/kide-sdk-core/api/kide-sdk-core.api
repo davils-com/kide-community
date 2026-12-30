@@ -2,6 +2,7 @@ public final class com/davils/kide/sdk/core/Capabilities {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Capabilities;
 	public final fun getFILES-5sOztPs ()Ljava/lang/String;
+	public final fun getPAGES-5sOztPs ()Ljava/lang/String;
 	public final fun getPROJECTS-5sOztPs ()Ljava/lang/String;
 }
 
@@ -10,12 +11,177 @@ public final class com/davils/kide/sdk/core/Menus {
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Menus;
 	public final fun getMain ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
 	public final fun getSettings ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
+	public final fun getStart ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
 }
 
 public final class com/davils/kide/sdk/core/Sdk {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Sdk;
 	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/Page {
+	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class com/davils/kide/sdk/core/page/PageAccess {
+	public static final field $stable I
+	public final fun change (Lkotlin/jvm/functions/Function0;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/page/PageValue {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Z)V
+	public synthetic fun <init> (Ljava/lang/Object;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public final fun isLocked ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/appearance/AppearancePage : com/davils/kide/sdk/core/page/Page {
+	public abstract fun recolor (Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;)V
+	public abstract fun rescale (I)V
+	public abstract fun resize (I)V
+}
+
+public final class com/davils/kide/sdk/core/page/appearance/AppearancePageState {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;Lkotlin/ranges/IntRange;Ljava/util/List;)V
+	public final fun getColorMode ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getFontSize ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getFontSizes ()Lkotlin/ranges/IntRange;
+	public final fun getInterfaceScale ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getInterfaceScales ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/creation/NewProjectPage : com/davils/kide/sdk/core/page/Page {
+	public abstract fun cancel ()V
+	public abstract fun choose (Ljava/lang/String;)V
+	public abstract fun create ()V
+	public abstract fun relocate (Ljava/lang/String;)V
+	public abstract fun rename (Ljava/lang/String;)V
+}
+
+public final class com/davils/kide/sdk/core/page/creation/NewProjectPageState {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getKinds ()Ljava/util/List;
+	public final fun getLocation ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun isBusy ()Z
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/page/creation/ProjectKind {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/home/HomePage : com/davils/kide/sdk/core/page/Page {
+	public abstract fun close ()V
+}
+
+public final class com/davils/kide/sdk/core/page/home/HomePageState {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kide/sdk/core/project/Project;Z)V
+	public synthetic fun <init> (Lcom/davils/kide/sdk/core/project/Project;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getProject ()Lcom/davils/kide/sdk/core/project/Project;
+	public final fun isMissing ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/language/LanguagePage : com/davils/kide/sdk/core/page/Page {
+	public abstract fun speak (Ljava/lang/String;)V
+}
+
+public final class com/davils/kide/sdk/core/page/language/LanguagePageState {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kide/sdk/core/page/PageValue;Ljava/util/List;)V
+	public final fun getLanguage ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getLanguages ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/page/language/PageLanguage {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTag ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/log/LogPage : com/davils/kide/sdk/core/page/Page {
+	public abstract fun keepAtMost (I)V
+	public abstract fun keepFor (I)V
+	public abstract fun record (Lcom/davils/kore/kheck/LogLevel;)V
+}
+
+public final class com/davils/kide/sdk/core/page/log/LogPageState {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;)V
+	public synthetic fun <init> (Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDays ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getLevel ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getMebibytes ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/page/project/ProjectColumn : java/lang/Enum {
+	public static final field Name Lcom/davils/kide/sdk/core/page/project/ProjectColumn;
+	public static final field Opened Lcom/davils/kide/sdk/core/page/project/ProjectColumn;
+	public static final field Place Lcom/davils/kide/sdk/core/page/project/ProjectColumn;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kide/sdk/core/page/project/ProjectColumn;
+	public static fun values ()[Lcom/davils/kide/sdk/core/page/project/ProjectColumn;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/project/ProjectsPage : com/davils/kide/sdk/core/page/Page {
+	public abstract fun create ()V
+	public abstract fun forget (Lcom/davils/kide/sdk/core/page/project/RecentProject;)V
+	public abstract fun open (Lcom/davils/kide/sdk/core/page/project/RecentProject;)V
+	public abstract fun search (Ljava/lang/String;)V
+	public abstract fun sort (Lcom/davils/kide/sdk/core/page/project/ProjectColumn;Z)V
+	public static synthetic fun sort$default (Lcom/davils/kide/sdk/core/page/project/ProjectsPage;Lcom/davils/kide/sdk/core/page/project/ProjectColumn;ZILjava/lang/Object;)V
+}
+
+public final class com/davils/kide/sdk/core/page/project/ProjectsPageState {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/lang/String;Lcom/davils/kide/sdk/core/page/project/ProjectColumn;ZZ)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Ljava/lang/String;Lcom/davils/kide/sdk/core/page/project/ProjectColumn;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getColumn ()Lcom/davils/kide/sdk/core/page/project/ProjectColumn;
+	public final fun getProjects ()Ljava/util/List;
+	public final fun getQuery ()Ljava/lang/String;
+	public final fun getShown ()Ljava/util/List;
+	public final fun isBusy ()Z
+	public final fun isDescending ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/page/project/RecentProject {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOpened ()Lkotlin/time/Instant;
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isMissing ()Z
+	public fun toString ()Ljava/lang/String;
 }
 
 public class com/davils/kide/sdk/core/plugin/Plugin : com/davils/kaddon/core/addon/AddonEntry {
@@ -28,6 +194,7 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public static final field $stable I
 	public final fun describedPage (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lkotlin/jvm/functions/Function1;
 	public final fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
+	public final fun inject (Lcom/davils/kide/sdk/core/slot/Slot;Lkotlin/jvm/functions/Function4;)V
 	public final fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)V
 	public final fun page (Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final synthetic fun page (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
@@ -240,5 +407,84 @@ public final class com/davils/kide/sdk/core/settings/topic/SettingsTopic$Compani
 
 public final class com/davils/kide/sdk/core/settings/topic/SettingsTopicsKt {
 	public static final fun topic (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kide/sdk/core/settings/topic/SettingsTopic;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kide/sdk/core/slot/Injection {
+	public static final field $stable I
+	public final fun Content (Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)V
+	public final fun getAccess ()Lcom/davils/kide/sdk/core/page/PageAccess;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPlugin ()Ljava/lang/String;
+	public final fun getSlot ()Lcom/davils/kide/sdk/core/slot/Slot;
+	public final fun isInvolvedIn (Ljava/lang/Throwable;)Z
+	public final fun isShown ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/slot/InjectionsKt {
+	public static final fun getInjections ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kide/sdk/core/slot/PageScope {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kide/sdk/core/page/Page;)V
+	public final fun getPage ()Lcom/davils/kide/sdk/core/page/Page;
+}
+
+public final class com/davils/kide/sdk/core/slot/ProjectRowScope {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kide/sdk/core/page/project/ProjectsPage;Lcom/davils/kide/sdk/core/page/project/RecentProject;)V
+	public final fun getPage ()Lcom/davils/kide/sdk/core/page/project/ProjectsPage;
+	public final fun getProject ()Lcom/davils/kide/sdk/core/page/project/RecentProject;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slot {
+	public static final field $stable I
+	public final fun getId ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots$Appearance {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots$Appearance;
+	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots$Home {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots$Home;
+	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
+	public final fun getToolbar ()Lcom/davils/kide/sdk/core/slot/Slot;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots$Language {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots$Language;
+	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots$Log {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots$Log;
+	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots$NewProject {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots$NewProject;
+	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots$Projects {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots$Projects;
+	public final fun getRow ()Lcom/davils/kide/sdk/core/slot/Slot;
+	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
+	public final fun getToolbar ()Lcom/davils/kide/sdk/core/slot/Slot;
 }
 

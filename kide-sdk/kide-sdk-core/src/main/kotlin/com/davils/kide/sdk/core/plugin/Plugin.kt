@@ -25,11 +25,11 @@ import com.davils.kide.sdk.core.plugin.internal.manifestOf
  * A plugin of Kide: the class its `META-INF/kide/plugin.yaml` names as `entry`.
  *
  * ```kotlin
- * public class PingPlugin : Plugin<Ping>({
- *     start { Ping(scope = scope) }
- *     stop { ping -> ping.close() }
+ * public class HelloPlugin : Plugin<Hello>({
+ *     start { Hello(scope = scope) }
+ *     stop { hello -> hello.close() }
  *
- *     val page = page(PingRoute, id = "ping", title = PingTexts.title) { ping -> PingPage(ping) }
+ *     val page = page(HelloRoute, id = "hello", title = HelloTexts.title) { hello -> HelloPage(hello) }
  *     menu(Menus.Main) { item(page, icon = IconKey("activity")) }
  * })
  * ```

@@ -39,6 +39,9 @@ import com.davils.kide.sdk.core.settings.SettingsPages
 import com.davils.kide.sdk.core.settings.SettingsRoute
 import com.davils.kide.sdk.core.settings.topic.SettingsTopic
 import com.davils.kide.sdk.core.settings.topic.topics
+import com.davils.kide.sdk.core.slot.Injection
+import com.davils.kide.sdk.core.slot.Injections
+import com.davils.kide.sdk.core.slot.Slot
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.Configurations
 import com.davils.kiro.application.addon.config.configurationOf
@@ -89,6 +92,7 @@ public class PluginBuilder<S : Any> internal constructor(
     private val state: PluginState<S> = PluginState()
     private var hasSettings: Boolean = false
     private var hasTray: Boolean = false
+    private val slots: MutableSet<String> = mutableSetOf()
     private var start: (suspend PluginScope.() -> S)? = null
     private var stop: suspend (state: S) -> Unit = {}
 
@@ -248,6 +252,36 @@ public class PluginBuilder<S : Any> internal constructor(
         hasTray = true
         val entry = TrayEntry { state.visible?.let { found -> group(manifest.name) { block(found) } } }
         setup.extend(TrayEntries, entry)
+    }
+
+    /**
+     * Adds something to a page of Kide, beside what stands there.
+     *
+     * ```
+     * inject(Slots.Projects.Toolbar) { notes ->
+     *     Button(onClick = { page.search(notes.topic) }) { Text("Notes") }
+     * }
+     * ```
+     *
+     * The content reads what the page shows and changes it through the `page` it gets, for which the manifest names
+     * the capability `kide.pages`. It shows while the plugin runs. If it throws, Kide builds the window again without
+     * what this plugin adds to pages, until the plugin is switched on again.
+     *
+     * @param C what the content gets.
+     * @param slot the place, one of [com.davils.kide.sdk.core.slot.Slots].
+     * @param content draws what the plugin adds and gets the state of the plugin.
+     * @throws IllegalArgumentException if the plugin already added something to [slot].
+     * @since 1.0.0
+     */
+    public fun <C : Any> inject(slot: Slot<C>, content: @Composable C.(state: S) -> Unit) {
+        require(slots.add(slot.id)) { "A plugin adds to ${slot.id} once" }
+        val injection = Injection(
+            manifest = manifest,
+            slot = slot,
+            loader = loader,
+            isRunning = { state.visible != null },
+        ) { state.visible?.let { found -> PluginResources(loader) { content(found) } } }
+        setup.extend(Injections, injection)
     }
 
     /**

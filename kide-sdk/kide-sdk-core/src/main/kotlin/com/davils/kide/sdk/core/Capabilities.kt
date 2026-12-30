@@ -39,4 +39,12 @@ public object Capabilities {
      * @since 1.0.0
      */
     public val PROJECTS: Capability = Capability("kide.projects")
+
+    /**
+     * The pages of Kide, `kide.pages`. A plugin needs it to change something on a page it adds to with `inject`, such
+     * as to open a project. Adding to a page and reading what it shows needs no capability.
+     *
+     * @since 1.0.0
+     */
+    public val PAGES: Capability = Capability("kide.pages")
 }

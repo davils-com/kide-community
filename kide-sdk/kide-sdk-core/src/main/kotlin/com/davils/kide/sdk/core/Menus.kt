@@ -33,6 +33,14 @@ public object Menus {
     public val Main: MenuKey = menuKey(id = "main")
 
     /**
+     * The menu of the window with the projects, which Kide shows while no project is open. It appears once the setup at
+     * the first start is done.
+     *
+     * @since 1.0.0
+     */
+    public val Start: MenuKey = menuKey(id = "start")
+
+    /**
      * The menu of the settings window.
      *
      * @since 1.0.0
