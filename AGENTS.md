@@ -54,12 +54,16 @@ domain/
   usecase/                  one action of the user or one value to watch per class
 infrastructure/             technical helpers that know nothing of the features of Kide
 presentation/
-  <window>/                 one package per window, named after it, such as start, project and settings
-    <Window>Window.kt       the window: its kind, its size, its icon
-    <Window>WindowController.kt   the controller of the window itself, if the window has state or actions
-    <Name>Route.kt          the route and the destination of a page
-    page/                   every page of the window
-    controller/             the controllers of the pages and their states, one package per page
+  composable/               what several windows show: composables of Kide and what belongs to them
+  window/
+    <window>/               one package per window, named after it, such as start, project and settings
+      <Window>Window.kt     the window: its kind, its size, its icon
+      <Window>WindowController.kt   the controller of the window itself, if the window has state or actions
+      <Name>Route.kt        the route and the destination of a page
+      page/                 every page of the window, one file per page and nothing else
+      composable/           the composables of this window alone, one package per topic
+      controller/           the controllers of the pages and their states, one package per page
+  tray/                     the menu of the tray
 ```
 
 **A layer holds only its type and knows only what this table names.** The types come from `core.data`, `core.domain` and
@@ -112,7 +116,13 @@ the engine gets an `ArchitectureTest` with its first layer.
 - The state is an immutable `internal data class <Name>State` that is a `ControllerState`; what follows from it is a
   computed property.
 - A page or a window without state and actions says so with `NoController`.
-- The parts of one page that are too large for its file lie in a package below `page/`, such as `page/phoenix`.
+- **A composable lies where it is used.** One of a single window lies in `window/<window>/composable`, one of several
+  windows in `presentation/composable`; it moves up in the same change that lets a second window use it. The shared
+  package knows no window, and a window knows no other. A value that two windows share, such as the size of the splash
+  window, lies directly in `window`.
+- **`page/` holds pages only**, one file `<Name>Page.kt` each. A `private` composable that only this page uses may stay
+  in its file; everything else moves to `composable/`, such as `composable/onboarding`. `PresentationTest` enforces
+  both rules.
 
 Tests mirror the packages of what they test.
 
@@ -189,7 +199,7 @@ every module and for every change, no reviewer waives it, and a change that brea
   do not begin alike: `Protocol`, `LogKeeping` and `LogVerbosity` are all `domain/model/log`.
 - **The package is named after the topic**: one word in lower case, and the same word in every layer. The log is `log`
   in `data/dto`, `domain/model` and `controller`, never `logging` in one of them.
-- **A package that holds one topic only is already its package.** `page/phoenix` is not divided again, and the files of
+- **A package that holds one topic only is already its package.** `composable/phoenix` is not divided again, and the files of
   a window that describe the window itself, such as `SettingsWindow.kt` and `SettingsMenu.kt`, stay in its root. The
   same holds for `Engine.kt`, `EngineShell.kt` and `Exits.kt` in `app`, and for the routes of a window, which the
   structure of the engine places in its root.
@@ -279,7 +289,7 @@ window of the settings changes them when the user applies the changes, and so do
 - **Whoever skips it takes the defaults.** The step on the screen and every later one follow the system again; what a step
   before settled stays, and so does an enforced value.
 - **An administrator can skip it** with `isCompleted: true` in `onboarding.yaml`, and enforced values are locked.
-- A step is a value of `OnboardingStep` with a page part in `page/onboarding`. Ask only for what everybody has to
+- A step is a value of `OnboardingStep` with a part in `composable/onboarding`. Ask only for what everybody has to
   decide.
 - **One scene for all steps.** `OnboardingStage` stands behind every step and only its figure changes, so that the
   symbols of the phoenix really fly on into the sun, the moon and the globe. A new step adds a figure to

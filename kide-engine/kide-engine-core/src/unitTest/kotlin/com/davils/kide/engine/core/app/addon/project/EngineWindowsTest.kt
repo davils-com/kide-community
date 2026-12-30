@@ -38,10 +38,10 @@ import com.davils.kide.engine.core.fixture.project.showWindow
 import com.davils.kide.engine.core.fixture.project.tree
 import com.davils.kide.engine.core.fixture.project.windowRouter
 import com.davils.kide.engine.core.fixture.running
-import com.davils.kide.engine.core.presentation.project.PROJECT_WINDOW
-import com.davils.kide.engine.core.presentation.start.OnboardingRoute
-import com.davils.kide.engine.core.presentation.start.ProjectsRoute
-import com.davils.kide.engine.core.presentation.start.START_WINDOW
+import com.davils.kide.engine.core.presentation.window.project.PROJECT_WINDOW
+import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
+import com.davils.kide.engine.core.presentation.window.start.ProjectsRoute
+import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.route.Route

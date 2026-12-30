@@ -19,9 +19,9 @@ package com.davils.kide.engine.core.app.addon.settings
 import com.davils.kide.engine.core.fixture.project.createProject
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
 import com.davils.kide.engine.core.fixture.running
-import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
-import com.davils.kide.engine.core.presentation.settings.appearanceDestination
-import com.davils.kide.engine.core.presentation.settings.settingsWindow
+import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
+import com.davils.kide.engine.core.presentation.window.settings.appearanceDestination
+import com.davils.kide.engine.core.presentation.window.settings.settingsWindow
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.window.WindowInstances

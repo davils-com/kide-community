@@ -19,10 +19,10 @@ package com.davils.kide.engine.core.app.addon.project
 import androidx.compose.runtime.key
 import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kide.engine.core.domain.model.project.ProjectProblem
-import com.davils.kide.engine.core.presentation.project.HomeRoute
-import com.davils.kide.engine.core.presentation.project.controller.ProjectController
-import com.davils.kide.engine.core.presentation.project.projectWindow
-import com.davils.kide.engine.core.presentation.start.startWindow
+import com.davils.kide.engine.core.presentation.window.project.HomeRoute
+import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.projectWindow
+import com.davils.kide.engine.core.presentation.window.start.startWindow
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind

@@ -19,8 +19,8 @@ package com.davils.kide.engine.core.app.addon.settings
 import com.davils.kaddon.core.extension.Extension
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kide.engine.core.domain.model.plugin.PluginOverview
-import com.davils.kide.engine.core.presentation.settings.PluginsRoute
-import com.davils.kide.engine.core.presentation.settings.SettingsHeadings
+import com.davils.kide.engine.core.presentation.window.settings.PluginsRoute
+import com.davils.kide.engine.core.presentation.window.settings.SettingsHeadings
 import com.davils.kide.sdk.core.settings.SettingsPage
 import com.davils.kide.sdk.core.settings.SettingsRoute
 import com.davils.kiro.application.addon.navigation.route.Route

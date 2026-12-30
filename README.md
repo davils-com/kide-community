@@ -21,8 +21,8 @@ for its look, its language and its log, and runs plugins. What the window holds 
 
 A plugin compiles against the SDK and never against the engine.
 
-The engine is built from the layers `app`, `data`, `domain`, `infrastructure` and `presentation`, with one package per
-window. [AGENTS.md](AGENTS.md#structure-of-the-engine) says what belongs where.
+The engine is built from the layers `app`, `data`, `domain`, `infrastructure` and `presentation`, with a package for
+each window below `presentation/window`. [AGENTS.md](AGENTS.md#structure-of-the-engine) says what belongs where.
 
 ## Run
 

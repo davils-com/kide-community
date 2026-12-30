@@ -17,10 +17,10 @@
 package com.davils.kide.engine.core.app
 
 import androidx.compose.runtime.Composable
-import com.davils.kide.engine.core.presentation.project.PROJECT_WINDOW
-import com.davils.kide.engine.core.presentation.project.ProjectShell
-import com.davils.kide.engine.core.presentation.settings.SETTINGS_WINDOW
-import com.davils.kide.engine.core.presentation.settings.SettingsShell
+import com.davils.kide.engine.core.presentation.window.project.PROJECT_WINDOW
+import com.davils.kide.engine.core.presentation.window.project.ProjectShell
+import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
+import com.davils.kide.engine.core.presentation.window.settings.SettingsShell
 import com.davils.kiro.application.addon.navigation.shell.PlainShell
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.ShellScope

@@ -25,7 +25,7 @@ import com.davils.kide.engine.core.domain.usecase.language.ChooseLanguage
 import com.davils.kide.engine.core.domain.usecase.language.WatchSpeech
 import com.davils.kide.engine.core.domain.usecase.onboarding.FinishOnboarding
 import com.davils.kide.engine.core.domain.usecase.onboarding.KeepOnboarding
-import com.davils.kide.engine.core.presentation.start.controller.onboarding.OnboardingController
+import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingController
 
 internal fun onboardingControllerOf(
     appearance: AppearanceRepository,

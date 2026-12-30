@@ -20,7 +20,7 @@ import com.davils.kaddon.core.HostState
 import com.davils.kide.engine.core.fixture.draft.DRAFT
 import com.davils.kide.engine.core.fixture.draft.openDraft
 import com.davils.kide.engine.core.fixture.running
-import com.davils.kide.engine.core.presentation.start.START_WINDOW
+import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowRouter

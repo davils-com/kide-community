@@ -24,7 +24,7 @@ import com.davils.kide.engine.core.data.mock.OnboardingMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.OnboardingRepository
-import com.davils.kide.engine.core.presentation.start.controller.onboarding.OnboardingController
+import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingController
 import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 

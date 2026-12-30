@@ -18,8 +18,8 @@ package com.davils.kide.engine.core.data.service
 
 import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.fixture.running
-import com.davils.kide.engine.core.presentation.settings.AppearanceRoute
-import com.davils.kide.engine.core.presentation.settings.SettingsHeadings
+import com.davils.kide.engine.core.presentation.window.settings.AppearanceRoute
+import com.davils.kide.engine.core.presentation.window.settings.SettingsHeadings
 import com.davils.kiro.application.addon.translation.Translation
 import com.davils.kiro.application.core.domain.asLiveValue
 import io.kotest.core.spec.style.FunSpec

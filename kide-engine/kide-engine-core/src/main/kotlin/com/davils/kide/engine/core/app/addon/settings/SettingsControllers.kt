@@ -45,12 +45,12 @@ import com.davils.kide.engine.core.domain.usecase.plugin.InstallPlugin
 import com.davils.kide.engine.core.domain.usecase.plugin.UninstallPlugin
 import com.davils.kide.engine.core.domain.usecase.plugin.WatchPluginSettings
 import com.davils.kide.engine.core.domain.usecase.plugin.WatchPlugins
-import com.davils.kide.engine.core.presentation.settings.SettingsWindowController
-import com.davils.kide.engine.core.presentation.settings.controller.appearance.AppearanceController
-import com.davils.kide.engine.core.presentation.settings.controller.language.LanguageController
-import com.davils.kide.engine.core.presentation.settings.controller.log.LogController
-import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginSettingsController
-import com.davils.kide.engine.core.presentation.settings.controller.plugin.PluginsController
+import com.davils.kide.engine.core.presentation.window.settings.SettingsWindowController
+import com.davils.kide.engine.core.presentation.window.settings.controller.appearance.AppearanceController
+import com.davils.kide.engine.core.presentation.window.settings.controller.language.LanguageController
+import com.davils.kide.engine.core.presentation.window.settings.controller.log.LogController
+import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginSettingsController
+import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginsController
 
 internal fun windowControllerOf(headings: HeadingRepository, draft: DraftRepository): SettingsWindowController =
     SettingsWindowController(

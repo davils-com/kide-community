@@ -30,9 +30,9 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kide.engine.core.app.EngineShell
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kide.engine.core.data.repository.OnboardingRepository
-import com.davils.kide.engine.core.presentation.start.OnboardingRoute
-import com.davils.kide.engine.core.presentation.start.ProjectsRoute
-import com.davils.kide.engine.core.presentation.start.START_WINDOW
+import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
+import com.davils.kide.engine.core.presentation.window.start.ProjectsRoute
+import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.shell.WindowContent

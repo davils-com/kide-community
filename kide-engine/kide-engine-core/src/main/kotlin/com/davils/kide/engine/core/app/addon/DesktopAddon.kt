@@ -19,11 +19,11 @@ package com.davils.kide.engine.core.app.addon
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
-import com.davils.kide.engine.core.presentation.splash.controller.SplashController
-import com.davils.kide.engine.core.presentation.splash.page.SplashPage
-import com.davils.kide.engine.core.presentation.splash.splashWindowIcon
-import com.davils.kide.engine.core.presentation.splash.splashWindowStyle
 import com.davils.kide.engine.core.presentation.tray.engineMenu
+import com.davils.kide.engine.core.presentation.window.splash.controller.SplashController
+import com.davils.kide.engine.core.presentation.window.splash.page.SplashPage
+import com.davils.kide.engine.core.presentation.window.splash.splashWindowIcon
+import com.davils.kide.engine.core.presentation.window.splash.splashWindowStyle
 import com.davils.kide.engine.core.resources.Res
 import com.davils.kide.engine.core.resources.phoenix
 import com.davils.kide.engine.core.texts.EngineTexts

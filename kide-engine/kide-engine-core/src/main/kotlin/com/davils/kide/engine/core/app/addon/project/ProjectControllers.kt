@@ -27,10 +27,10 @@ import com.davils.kide.engine.core.domain.usecase.project.RefreshRecentProjects
 import com.davils.kide.engine.core.domain.usecase.project.WatchProject
 import com.davils.kide.engine.core.domain.usecase.project.WatchProjectKinds
 import com.davils.kide.engine.core.domain.usecase.project.WatchRecentProjects
-import com.davils.kide.engine.core.presentation.project.controller.ProjectController
-import com.davils.kide.engine.core.presentation.start.controller.project.NewProjectController
-import com.davils.kide.engine.core.presentation.start.controller.project.ProjectEntrance
-import com.davils.kide.engine.core.presentation.start.controller.project.ProjectsController
+import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectController
+import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectEntrance
+import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectsController
 
 internal fun projectControllerOf(key: String, projects: ProjectRepository): ProjectController =
     ProjectController(key = key, watchProject = WatchProject(projects))

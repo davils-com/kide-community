@@ -17,7 +17,7 @@
 package com.davils.kide.engine.core.fixture
 
 import com.davils.kide.engine.core.data.dto.HeadingRecord
-import com.davils.kide.engine.core.presentation.settings.SettingsHeadings
+import com.davils.kide.engine.core.presentation.window.settings.SettingsHeadings
 import com.davils.kiro.translation.core.locale.Language
 
 internal val EnglishHeadings: List<HeadingRecord> = SettingsHeadings.flatMap { (route, labels) ->
