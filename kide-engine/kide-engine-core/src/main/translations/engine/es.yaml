@@ -110,6 +110,13 @@ settings:
     restart: Reinicia Kide para liberar este complemento por completo.
     safeMode: Kide se inició en modo seguro. Ningún complemento funciona hasta el próximo inicio normal.
     unsignedAllowed: Kide acepta complementos sin firma porque se inició así. Nadie responde por ellos.
+    unsignedPlugins:
+      label: Permitir plugins sin firmar
+      hint: Para los plugins que creas tú. Nadie responde por ellos.
+      question:
+        title: ¿Permitir plugins sin firmar?
+        description: Un plugin así se ejecuta con tus permisos, y nadie puede decir de dónde viene ni si se ha modificado.
+        confirm: Permitir
     status:
       waiting: Sin iniciar
       failed: No funciona
@@ -139,7 +146,7 @@ settings:
       unreadable: El archivo no se puede leer. Está dañado o no es un archivo comprimido.
       tooLarge: El archivo es demasiado grande para un complemento.
       noPlugin: El archivo no es un complemento para Kide.
-      unsigned: El complemento no tiene firma.
+      unsigned: El plugin no tiene firma y Kide no permite plugins sin firmar.
       altered: El complemento se modificó después de firmarlo o instalarlo.
       untrusted: El editor no es de confianza.
       blocked: Tu administrador ha bloqueado este complemento o a su editor.
@@ -224,6 +231,46 @@ project:
   show: Mostrar proyectos
   close: Cerrar proyecto
   hint: Aquí añaden sus páginas los complementos. Puedes instalarlos en los ajustes.
+  choose: Elige una página del menú o abre una ventana de herramientas en el borde.
+  back: Volver al proyecto
+  sidebar:
+    toggle: Mostrar u ocultar el menú
+    show: Mostrar el menú
+    hide: Ocultar el menú
+  search:
+    placeholder: Buscar en el menú
+    nothing: No se ha encontrado nada en el menú
+  palette:
+    title: Paleta de comandos
+    placeholder: Buscar una página, una ventana de herramientas, un comando o un ajuste
+    nothing: Sin resultados
+    pages: Páginas
+    tools: Ventanas de herramientas
+    commands: Comandos
+    projects: Proyectos recientes
   missing:
     title: Carpeta no encontrada
     text: Mientras falte la carpeta, Kide no puede leer ni guardar nada en este proyecto.
+
+notices:
+  title: Avisos
+  open: Abrir
+  remove: 'Quitar {$title :string}'
+  clear: Quitar todos los avisos
+  level:
+    info: Información
+    warning: Advertencia
+    error: Error
+  none:
+    title: No hay avisos
+    text: Cuando un plugin o Kide tenga algo que decirte, lo encontrarás aquí.
+  crash:
+    title: Una vista ha dejado de funcionar
+    text: Todo lo demás sigue. Puedes volver a cargar la vista.
+  layout:
+    lost: La disposición empieza de nuevo
+    unread: No se pudo leer la disposición guardada de este proyecto.
+    refused: La disposición guardada de este proyecto está dañada. Kide la ha apartado.
+    unsaved:
+      title: La disposición no se guardó
+      text: En el próximo inicio, este proyecto se abre como se guardó por última vez.

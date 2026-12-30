@@ -110,6 +110,13 @@ settings:
     restart: Uruchom Kide ponownie, aby całkowicie zwolnić tę wtyczkę.
     safeMode: Kide uruchomiono w trybie awaryjnym. Do następnego zwykłego uruchomienia nie działa żadna wtyczka.
     unsignedAllowed: Kide przyjmuje wtyczki bez podpisu, ponieważ tak je uruchomiono. Nikt za nie nie ręczy.
+    unsignedPlugins:
+      label: Zezwalaj na niepodpisane wtyczki
+      hint: Dla wtyczek, które tworzysz samodzielnie. Nikt za nie nie ręczy.
+      question:
+        title: Zezwolić na niepodpisane wtyczki?
+        description: Taka wtyczka działa z twoimi uprawnieniami i nikt nie wie, skąd pochodzi ani czy ją zmieniono.
+        confirm: Zezwól
     status:
       waiting: Nieuruchomiona
       failed: Nie działa
@@ -139,7 +146,7 @@ settings:
       unreadable: Nie można odczytać pliku. Jest uszkodzony lub nie jest archiwum.
       tooLarge: Plik jest za duży na wtyczkę.
       noPlugin: Plik nie jest wtyczką do Kide.
-      unsigned: Wtyczka nie ma podpisu.
+      unsigned: Wtyczka nie ma podpisu, a Kide nie zezwala na niepodpisane wtyczki.
       altered: Wtyczkę zmieniono po podpisaniu lub zainstalowaniu.
       untrusted: Wydawca nie jest zaufany.
       blocked: Administrator zablokował tę wtyczkę lub jej wydawcę.
@@ -224,6 +231,46 @@ project:
   show: Pokaż projekty
   close: Zamknij projekt
   hint: Tutaj wtyczki dodają swoje strony. Możesz je zainstalować w ustawieniach.
+  choose: Wybierz stronę z menu albo otwórz okno narzędzi na krawędzi.
+  back: Powrót do projektu
+  sidebar:
+    toggle: Pokaż lub ukryj menu
+    show: Pokaż menu
+    hide: Ukryj menu
+  search:
+    placeholder: Przeszukaj menu
+    nothing: Nic nie znaleziono w menu
+  palette:
+    title: Paleta poleceń
+    placeholder: Szukaj strony, okna narzędzi, polecenia lub ustawienia
+    nothing: Nic nie znaleziono
+    pages: Strony
+    tools: Okna narzędzi
+    commands: Polecenia
+    projects: Ostatnie projekty
   missing:
     title: Nie znaleziono folderu
     text: Dopóki brakuje folderu, Kide nie może niczego odczytać ani zapisać w tym projekcie.
+
+notices:
+  title: Powiadomienia
+  open: Otwórz
+  remove: 'Usuń {$title :string}'
+  clear: Usuń wszystkie powiadomienia
+  level:
+    info: Informacja
+    warning: Ostrzeżenie
+    error: Błąd
+  none:
+    title: Brak powiadomień
+    text: Gdy wtyczka lub Kide ma ci coś do przekazania, znajdziesz to tutaj.
+  crash:
+    title: Widok przestał działać
+    text: Wszystko inne działa dalej. Możesz wczytać widok ponownie.
+  layout:
+    lost: Układ zaczyna się od nowa
+    unread: Nie udało się odczytać zapisanego układu tego projektu.
+    refused: Zapisany układ tego projektu jest uszkodzony. Kide odłożył go na bok.
+    unsaved:
+      title: Układ nie został zapisany
+      text: Przy następnym uruchomieniu ten projekt otworzy się tak, jak zapisano go ostatnio.

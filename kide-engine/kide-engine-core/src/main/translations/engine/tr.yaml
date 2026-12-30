@@ -110,6 +110,13 @@ settings:
     restart: Bu eklentiyi tamamen serbest bırakmak için Kide’yi yeniden başlatın.
     safeMode: Kide güvenli modda başlatıldı. Bir sonraki normal başlatmaya kadar hiçbir eklenti çalışmaz.
     unsignedAllowed: Kide böyle başlatıldığı için imzasız eklentileri kabul ediyor. Onlara kimse kefil değildir.
+    unsignedPlugins:
+      label: İmzasız eklentilere izin ver
+      hint: Kendi yaptığın eklentiler içindir. Onlara kimse kefil olmaz.
+      question:
+        title: İmzasız eklentilere izin verilsin mi?
+        description: Böyle bir eklenti senin haklarınla çalışır ve kimse nereden geldiğini veya değiştirilip değiştirilmediğini söyleyemez.
+        confirm: İzin ver
     status:
       waiting: Başlatılmadı
       failed: Çalışmıyor
@@ -139,7 +146,7 @@ settings:
       unreadable: Dosya okunamıyor. Bozuk veya bir arşiv değil.
       tooLarge: Dosya bir eklenti için çok büyük.
       noPlugin: Dosya Kide için bir eklenti değil.
-      unsigned: Eklentinin imzası yok.
+      unsigned: Eklentinin imzası yok ve Kide imzasız eklentilere izin vermiyor.
       altered: Eklenti, imzalandıktan veya yüklendikten sonra değiştirilmiş.
       untrusted: Yayıncıya güvenilmiyor.
       blocked: Yöneticiniz bu eklentiyi veya yayıncısını engelledi.
@@ -224,6 +231,46 @@ project:
   show: Projeleri göster
   close: Projeyi kapat
   hint: Eklentiler sayfalarını buraya ekler. Onları ayarlardan yükleyebilirsin.
+  choose: Menüden bir sayfa seç veya kenardaki bir araç penceresini aç.
+  back: Projeye dön
+  sidebar:
+    toggle: Menüyü göster veya gizle
+    show: Menüyü göster
+    hide: Menüyü gizle
+  search:
+    placeholder: Menüde ara
+    nothing: Menüde bir şey bulunamadı
+  palette:
+    title: Komut paleti
+    placeholder: Sayfa, araç penceresi, komut veya ayar ara
+    nothing: Hiçbir şey bulunamadı
+    pages: Sayfalar
+    tools: Araç pencereleri
+    commands: Komutlar
+    projects: Son projeler
   missing:
     title: Klasör bulunamadı
     text: Klasör eksik olduğu sürece Kide bu projede hiçbir şeyi okuyamaz veya kaydedemez.
+
+notices:
+  title: Bildirimler
+  open: Aç
+  remove: '{$title :string} öğesini kaldır'
+  clear: Tüm bildirimleri kaldır
+  level:
+    info: Bilgi
+    warning: Uyarı
+    error: Hata
+  none:
+    title: Bildirim yok
+    text: Bir eklentinin veya Kide’nin sana söyleyeceği bir şey olduğunda burada bulursun.
+  crash:
+    title: Bir görünüm çalışmayı durdurdu
+    text: Diğer her şey devam ediyor. Görünümü yeniden yükleyebilirsin.
+  layout:
+    lost: Düzen baştan başlıyor
+    unread: Bu projenin kayıtlı düzeni okunamadı.
+    refused: Bu projenin kayıtlı düzeni bozuk. Kide onu kenara koydu.
+    unsaved:
+      title: Düzen kaydedilmedi
+      text: Bu proje bir sonraki başlatmada en son kaydedildiği gibi açılır.

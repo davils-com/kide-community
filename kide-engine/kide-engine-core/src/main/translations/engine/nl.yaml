@@ -110,6 +110,13 @@ settings:
     restart: Start Kide opnieuw om deze plug-in volledig vrij te geven.
     safeMode: Kide is in de veilige modus gestart. Tot de volgende normale start werkt er geen plug-in.
     unsignedAllowed: Kide accepteert plug-ins zonder handtekening omdat het zo is gestart. Niemand staat ervoor in.
+    unsignedPlugins:
+      label: Niet-ondertekende plugins toestaan
+      hint: Bedoeld voor plugins die je zelf bouwt. Niemand staat ervoor in.
+      question:
+        title: Niet-ondertekende plugins toestaan?
+        description: Zo’n plugin draait met jouw rechten, en niemand kan zeggen waar hij vandaan komt of dat hij is gewijzigd.
+        confirm: Toestaan
     status:
       waiting: Niet gestart
       failed: Werkt niet
@@ -139,7 +146,7 @@ settings:
       unreadable: Het bestand is onleesbaar. Het is beschadigd of geen archief.
       tooLarge: Het bestand is te groot voor een plug-in.
       noPlugin: Het bestand is geen plug-in voor Kide.
-      unsigned: De plug-in heeft geen handtekening.
+      unsigned: De plugin heeft geen handtekening en Kide staat geen niet-ondertekende plugins toe.
       altered: De plug-in is na het ondertekenen of installeren gewijzigd.
       untrusted: De uitgever wordt niet vertrouwd.
       blocked: Je beheerder heeft deze plug-in of de uitgever geblokkeerd.
@@ -224,6 +231,46 @@ project:
   show: Projecten tonen
   close: Project sluiten
   hint: Hier voegen plug-ins hun pagina’s toe. Je kunt ze installeren in de instellingen.
+  choose: Kies een pagina in het menu of open een hulpvenster aan de rand.
+  back: Terug naar het project
+  sidebar:
+    toggle: Menu weergeven of verbergen
+    show: Menu weergeven
+    hide: Menu verbergen
+  search:
+    placeholder: Menu doorzoeken
+    nothing: Niets gevonden in het menu
+  palette:
+    title: Opdrachtenpalet
+    placeholder: Zoek een pagina, hulpvenster, opdracht of instelling
+    nothing: Niets gevonden
+    pages: Pagina’s
+    tools: Hulpvensters
+    commands: Opdrachten
+    projects: Recente projecten
   missing:
     title: Map niet gevonden
     text: Zolang de map ontbreekt, kan Kide in dit project niets lezen of opslaan.
+
+notices:
+  title: Meldingen
+  open: Openen
+  remove: '{$title :string} verwijderen'
+  clear: Alle meldingen verwijderen
+  level:
+    info: Informatie
+    warning: Waarschuwing
+    error: Fout
+  none:
+    title: Geen meldingen
+    text: Als een plugin of Kide je iets te vertellen heeft, vind je het hier.
+  crash:
+    title: Een weergave werkt niet meer
+    text: Al het andere gaat door. Je kunt de weergave opnieuw laden.
+  layout:
+    lost: De indeling begint opnieuw
+    unread: De opgeslagen indeling van dit project kon niet worden gelezen.
+    refused: De opgeslagen indeling van dit project is beschadigd. Kide heeft haar apart gezet.
+    unsaved:
+      title: De indeling is niet opgeslagen
+      text: Bij de volgende start opent dit project zoals het het laatst is opgeslagen.

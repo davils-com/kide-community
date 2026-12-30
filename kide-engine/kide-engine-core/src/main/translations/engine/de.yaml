@@ -110,6 +110,13 @@ settings:
     restart: Starte Kide neu, um dieses Plugin vollständig freizugeben.
     safeMode: Kide wurde im abgesicherten Modus gestartet. Bis zum nächsten normalen Start läuft kein Plugin.
     unsignedAllowed: Kide nimmt Plugins ohne Signatur an, weil es so gestartet wurde. Niemand bürgt für sie.
+    unsignedPlugins:
+      label: Unsignierte Plugins erlauben
+      hint: Gedacht für Plugins, die du selbst baust. Niemand bürgt für sie.
+      question:
+        title: Unsignierte Plugins erlauben?
+        description: Ein solches Plugin läuft mit deinen Rechten, und niemand kann sagen, woher es kommt oder ob es verändert wurde.
+        confirm: Erlauben
     status:
       waiting: Nicht gestartet
       failed: Läuft nicht
@@ -139,7 +146,7 @@ settings:
       unreadable: Die Datei ist nicht lesbar. Sie ist beschädigt oder kein Archiv.
       tooLarge: Die Datei ist zu groß für ein Plugin.
       noPlugin: Die Datei ist kein Plugin für Kide.
-      unsigned: Das Plugin hat keine Signatur.
+      unsigned: Das Plugin hat keine Signatur, und Kide erlaubt keine unsignierten Plugins.
       altered: Das Plugin wurde nach dem Signieren oder Installieren verändert.
       untrusted: Dem Herausgeber wird nicht vertraut.
       blocked: Dein Administrator hat dieses Plugin oder seinen Herausgeber gesperrt.
@@ -224,6 +231,46 @@ project:
   show: Projekte anzeigen
   close: Projekt schließen
   hint: Hier fügen Plugins ihre Seiten hinzu. Du kannst sie in den Einstellungen installieren.
+  choose: Wähle eine Seite aus dem Menü oder öffne ein Werkzeugfenster am Rand.
+  back: Zurück ins Projekt
+  sidebar:
+    toggle: Menü ein- oder ausblenden
+    show: Menü anzeigen
+    hide: Menü ausblenden
+  search:
+    placeholder: Menü durchsuchen
+    nothing: Nichts im Menü gefunden
+  palette:
+    title: Befehlspalette
+    placeholder: Seite, Werkzeugfenster, Befehl oder Einstellung suchen
+    nothing: Nichts gefunden
+    pages: Seiten
+    tools: Werkzeugfenster
+    commands: Befehle
+    projects: Zuletzt geöffnete Projekte
   missing:
     title: Ordner nicht gefunden
     text: Solange der Ordner fehlt, kann Kide in diesem Projekt nichts lesen oder speichern.
+
+notices:
+  title: Meldungen
+  open: Öffnen
+  remove: '{$title :string} entfernen'
+  clear: Alle Meldungen entfernen
+  level:
+    info: Hinweis
+    warning: Warnung
+    error: Fehler
+  none:
+    title: Keine Meldungen
+    text: Wenn ein Plugin oder Kide dir etwas zu sagen hat, steht es hier.
+  crash:
+    title: Eine Ansicht ist abgestürzt
+    text: Alles andere läuft weiter. Du kannst die Ansicht neu laden.
+  layout:
+    lost: Die Anordnung beginnt von vorn
+    unread: Die gespeicherte Anordnung dieses Projekts konnte nicht gelesen werden.
+    refused: Die gespeicherte Anordnung dieses Projekts ist beschädigt. Kide hat sie beiseitegelegt.
+    unsaved:
+      title: Die Anordnung wurde nicht gespeichert
+      text: Beim nächsten Start öffnet sich dieses Projekt so, wie es zuletzt gespeichert wurde.

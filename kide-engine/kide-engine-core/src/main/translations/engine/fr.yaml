@@ -110,6 +110,13 @@ settings:
     restart: Redémarrez Kide pour libérer complètement cette extension.
     safeMode: Kide a démarré en mode sans échec. Aucune extension ne fonctionne avant le prochain démarrage normal.
     unsignedAllowed: Kide accepte les extensions sans signature, car il a été démarré ainsi. Personne ne s’en porte garant.
+    unsignedPlugins:
+      label: Autoriser les plugins non signés
+      hint: Pour les plugins que vous créez vous-même. Personne ne s’en porte garant.
+      question:
+        title: Autoriser les plugins non signés ?
+        description: Un tel plugin s’exécute avec vos droits, et personne ne peut dire d’où il vient ni s’il a été modifié.
+        confirm: Autoriser
     status:
       waiting: Non démarrée
       failed: Ne fonctionne pas
@@ -139,7 +146,7 @@ settings:
       unreadable: Le fichier est illisible. Il est endommagé ou n’est pas une archive.
       tooLarge: Le fichier est trop volumineux pour une extension.
       noPlugin: Le fichier n’est pas une extension pour Kide.
-      unsigned: L’extension n’a pas de signature.
+      unsigned: Le plugin n’a pas de signature, et Kide n’autorise pas les plugins non signés.
       altered: L’extension a été modifiée après sa signature ou son installation.
       untrusted: L’éditeur n’est pas digne de confiance.
       blocked: Votre administrateur a bloqué cette extension ou son éditeur.
@@ -224,6 +231,46 @@ project:
   show: Afficher les projets
   close: Fermer le projet
   hint: Les plugins ajoutent leurs pages ici. Tu peux les installer dans les paramètres.
+  choose: Choisis une page dans le menu ou ouvre une fenêtre d’outils sur le bord.
+  back: Retour au projet
+  sidebar:
+    toggle: Afficher ou masquer le menu
+    show: Afficher le menu
+    hide: Masquer le menu
+  search:
+    placeholder: Rechercher dans le menu
+    nothing: Rien trouvé dans le menu
+  palette:
+    title: Palette de commandes
+    placeholder: Rechercher une page, une fenêtre d’outils, une commande ou un paramètre
+    nothing: Aucun résultat
+    pages: Pages
+    tools: Fenêtres d’outils
+    commands: Commandes
+    projects: Projets récents
   missing:
     title: Dossier introuvable
     text: Tant que le dossier est absent, Kide ne peut rien lire ni enregistrer dans ce projet.
+
+notices:
+  title: Notifications
+  open: Ouvrir
+  remove: 'Supprimer {$title :string}'
+  clear: Supprimer toutes les notifications
+  level:
+    info: Information
+    warning: Avertissement
+    error: Erreur
+  none:
+    title: Aucune notification
+    text: Quand un plugin ou Kide a quelque chose à vous dire, vous le trouvez ici.
+  crash:
+    title: Une vue a cessé de fonctionner
+    text: Tout le reste continue. Vous pouvez recharger la vue.
+  layout:
+    lost: La disposition repart de zéro
+    unread: La disposition enregistrée de ce projet n’a pas pu être lue.
+    refused: La disposition enregistrée de ce projet est endommagée. Kide l’a mise de côté.
+    unsaved:
+      title: La disposition n’a pas été enregistrée
+      text: Au prochain démarrage, ce projet s’ouvre tel qu’il a été enregistré la dernière fois.
