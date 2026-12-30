@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +39,7 @@ import com.davils.kide.engine.core.presentation.window.start.composable.onboardi
 import com.davils.kide.engine.core.presentation.window.start.composable.onboarding.ThemeStep
 import com.davils.kide.engine.core.presentation.window.start.composable.onboarding.WelcomeStep
 import com.davils.kide.engine.core.presentation.window.start.composable.onboarding.stage.OnboardingStage
+import com.davils.kide.engine.core.presentation.window.start.composable.onboarding.stage.STAGE
 import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingController
 import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingState
 import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingStep
@@ -64,6 +67,9 @@ private fun OnboardingDesk(state: OnboardingState, controller: OnboardingControl
         modifier = Modifier
             .graphicsLayer { alpha = presence }
             .fillMaxSize()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = STAGE.width)
+            .fillMaxWidth()
             .padding(horizontal = spacing(steps = 16f), vertical = spacing(steps = 8f)),
         verticalArrangement = Arrangement.spacedBy(spacing(steps = 6f)),
     ) {

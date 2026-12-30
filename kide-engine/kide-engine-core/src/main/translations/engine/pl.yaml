@@ -115,6 +115,7 @@ settings:
       failed: Nie działa
     capability:
       files: Odczytuje i zapisuje pliki Kide
+      pages: Działa na stronach Kide tak jak ty
       projects: Odczytuje i zapisuje w otwartych projektach
     offer:
       title: 'Zainstalować {$plugin :string} {$version :string}?'
@@ -148,6 +149,7 @@ settings:
       missingPlugin: 'Wymaga tych wtyczek, które nie działają: {$plugins :string}'
       stillNeeded: 'Te wtyczki nadal jej potrzebują: {$plugins :string}'
       failed: Nie udało się uruchomić lub zatrzymać wtyczki. Więcej informacji zawiera dziennik.
+      crashed: Okno uległo awarii, gdy ta wtyczka coś w nim pokazywała. Pozostanie to ukryte, dopóki nie wyłączysz i nie włączysz ponownie wtyczki.
       notSaved: Nie udało się zapisać zmiany.
 
 start:
@@ -179,6 +181,13 @@ start:
     missing: Nie znaleziono folderu
     now: Przed chwilą
     remove: 'Usuń {$project :string} z listy'
+    column:
+      name: Nazwa
+      place: Lokalizacja
+      opened: Otwarto
+    order:
+      ascending: rosnąco
+      descending: malejąco
     none:
       title: Brak projektów
       description: Utwórz nowy projekt lub otwórz istniejący folder.

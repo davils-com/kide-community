@@ -115,6 +115,7 @@ settings:
       failed: No funciona
     capability:
       files: Lee y escribe archivos de Kide
+      pages: Actúa en las páginas de Kide como tú
       projects: Lee y escribe en los proyectos abiertos
     offer:
       title: '¿Instalar {$plugin :string} {$version :string}?'
@@ -148,6 +149,7 @@ settings:
       missingPlugin: 'Necesita estos complementos, que no están funcionando: {$plugins :string}'
       stillNeeded: 'Estos complementos todavía lo necesitan: {$plugins :string}'
       failed: No se pudo iniciar o detener el complemento. El registro contiene más información.
+      crashed: Una ventana falló mientras este complemento mostraba algo en ella. No volverá a aparecer hasta que desactives y actives de nuevo el complemento.
       notSaved: No se pudo guardar el cambio.
 
 start:
@@ -179,6 +181,13 @@ start:
     missing: Carpeta no encontrada
     now: Ahora mismo
     remove: 'Quitar {$project :string} de la lista'
+    column:
+      name: Nombre
+      place: Ubicación
+      opened: Abierto
+    order:
+      ascending: ascendente
+      descending: descendente
     none:
       title: Todavía no hay proyectos
       description: Crea un proyecto nuevo o abre una carpeta que ya tengas.

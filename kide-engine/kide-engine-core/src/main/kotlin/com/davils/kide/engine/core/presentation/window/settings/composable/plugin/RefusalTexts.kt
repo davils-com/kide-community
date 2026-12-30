@@ -43,6 +43,7 @@ private fun messageOf(refusal: Refusal): Message {
         RefusalReason.MissingPlugin to texts.missingPlugin(plugins),
         RefusalReason.StillNeeded to texts.stillNeeded(plugins),
         RefusalReason.Failed to texts.failed,
+        RefusalReason.Crashed to texts.crashed,
         RefusalReason.NotSaved to texts.notSaved,
     )
     return messages.getValue(refusal.reason)

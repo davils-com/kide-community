@@ -115,6 +115,7 @@ settings:
       failed: Werkt niet
     capability:
       files: Leest en schrijft bestanden van Kide
+      pages: Bedient de pagina’s van Kide zoals jij
       projects: Leest en schrijft in geopende projecten
     offer:
       title: '{$plugin :string} {$version :string} installeren?'
@@ -148,6 +149,7 @@ settings:
       missingPlugin: 'De plug-in heeft deze plug-ins nodig, die niet werken: {$plugins :string}'
       stillNeeded: 'Deze plug-ins hebben hem nog nodig: {$plugins :string}'
       failed: De plug-in kon niet worden gestart of gestopt. Het logboek vertelt meer.
+      crashed: Een venster is vastgelopen terwijl deze plug-in er iets in toonde. Dat blijft weg totdat je de plug-in uit- en weer inschakelt.
       notSaved: De wijziging kon niet worden opgeslagen.
 
 start:
@@ -179,6 +181,13 @@ start:
     missing: Map niet gevonden
     now: Zojuist
     remove: '{$project :string} uit de lijst verwijderen'
+    column:
+      name: Naam
+      place: Locatie
+      opened: Geopend
+    order:
+      ascending: oplopend
+      descending: aflopend
     none:
       title: Nog geen projecten
       description: Maak een nieuw project of open een bestaande map.

@@ -26,12 +26,13 @@ import kotlinx.coroutines.flow.first
 
 private val PLUGINS: AddonId = AddonId("com.davils.kide.plugins")
 
-internal val Application.plugins: PluginRepository
+internal val Application.pluginSource: PluginSource
     get() {
         val addons = host.addons
-        val source = addons.find(PLUGINS, PluginSource::class).shouldNotBeNull()
-        return PluginRepository(source)
+        return addons.find(PLUGINS, PluginSource::class).shouldNotBeNull()
     }
+
+internal val Application.plugins: PluginRepository get() = PluginRepository(pluginSource)
 
 internal val PluginRepository.installed: List<InstalledPlugin>
     get() = overview.current().plugins

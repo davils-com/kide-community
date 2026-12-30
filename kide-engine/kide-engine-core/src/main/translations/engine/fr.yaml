@@ -115,6 +115,7 @@ settings:
       failed: Ne fonctionne pas
     capability:
       files: Lit et écrit des fichiers de Kide
+      pages: Agit sur les pages de Kide comme vous
       projects: Lit et écrit dans les projets ouverts
     offer:
       title: 'Installer {$plugin :string} {$version :string} ?'
@@ -148,6 +149,7 @@ settings:
       missingPlugin: 'Elle a besoin de ces extensions, qui ne fonctionnent pas : {$plugins :string}'
       stillNeeded: 'Ces extensions en ont encore besoin : {$plugins :string}'
       failed: L’extension n’a pas pu être démarrée ou arrêtée. Le journal en dit plus.
+      crashed: Une fenêtre a planté alors que cette extension y affichait quelque chose. Ce contenu reste masqué jusqu’à ce que vous désactiviez puis réactiviez l’extension.
       notSaved: La modification n’a pas pu être enregistrée.
 
 start:
@@ -179,6 +181,13 @@ start:
     missing: Dossier introuvable
     now: À l’instant
     remove: 'Retirer {$project :string} de la liste'
+    column:
+      name: Nom
+      place: Emplacement
+      opened: Ouvert
+    order:
+      ascending: croissant
+      descending: décroissant
     none:
       title: Aucun projet pour le moment
       description: Crée un nouveau projet ou ouvre un dossier existant.

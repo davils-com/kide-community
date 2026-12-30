@@ -25,6 +25,8 @@ import com.davils.kide.engine.core.app.addon.log.logging
 import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.onboarding.onboardingAddon
 import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
+import com.davils.kide.engine.core.app.addon.plugin.PluginPages
+import com.davils.kide.engine.core.app.addon.plugin.contributionsAddon
 import com.davils.kide.engine.core.app.addon.plugin.pluginsAddon
 import com.davils.kide.engine.core.app.addon.project.EngineAccess
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
@@ -39,7 +41,7 @@ import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.ProcessBuilder
 import kotlinx.coroutines.Deferred
 
-private val GRANTED: Set<Capability> = setOf(Capabilities.FILES, Capabilities.PROJECTS)
+private val GRANTED: Set<Capability> = setOf(Capabilities.FILES, Capabilities.PAGES, Capabilities.PROJECTS)
 
 internal fun HostBuilder.engineAddons(
     host: Deferred<Host>,
@@ -59,8 +61,9 @@ internal fun HostBuilder.engineAddons(
     val projects = projectsAddon()
     val recent = recentProjectsAddon()
     val onboarding = onboardingAddon(gate)
+    val running = RunningAddons(host)
     val access = EngineAccess(
-        running = RunningAddons(host),
+        running = running,
         projectsAddon = projects,
         recentAddon = recent,
         onboardingAddon = onboarding,
@@ -71,8 +74,14 @@ internal fun HostBuilder.engineAddons(
     install(onboarding)
     val plugins = pluginsAddon(host = host, options = options)
     val settings = settingsAddon(directories = places, plugins = plugins, gate = gate)
-    navigation(settings = settings, windows = windows)
+    val contributions = contributionsAddon(plugins)
+    val pages = PluginPages(
+        findContributions = { running.of(contributions) },
+        findPlugins = { running.of(plugins) },
+    )
+    navigation(settings = settings, windows = windows, plugins = pages)
     install(plugins)
+    install(contributions)
     install(settings)
     install(mainWindowAddon(host = host, windows = windows))
     desktop(settings = settings, gate = gate)

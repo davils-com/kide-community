@@ -22,27 +22,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import com.davils.kide.engine.core.presentation.composable.frame.PageHeading
+import com.davils.kide.engine.core.presentation.composable.frame.pageFrame
+import com.davils.kide.engine.core.presentation.composable.slot.SectionSlot
+import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
 import com.davils.kide.engine.core.presentation.window.start.composable.project.ProblemAlert
 import com.davils.kide.engine.core.presentation.window.start.composable.project.messageOf
 import com.davils.kide.engine.core.presentation.window.start.composable.project.onSubmit
 import com.davils.kide.engine.core.presentation.window.start.composable.project.rememberDirectoryChoice
 import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectController
 import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectState
+import com.davils.kide.engine.core.presentation.window.start.slot.PluginNewProjectPage
+import com.davils.kide.engine.core.presentation.window.start.slot.sharedOf
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kide.sdk.core.slot.PageScope
+import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.Orientation
@@ -73,28 +77,30 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 
 private const val EMPTY: String = ""
 
-private val WIDEST: Dp = 560.dp
-
 @Composable
 internal fun NewProjectPage(controller: NewProjectController) {
     val create = EngineTexts.start.creation.create
     val state by controller.state.collectAsState()
+    val link = rememberPageLink(controller, ::sharedOf)
     val spacing = Theme.current.spacing
     Column(
-        modifier = Modifier.fillMaxSize().padding(spacing(steps = 8f)),
-        verticalArrangement = Arrangement.spacedBy(spacing(steps = 6f)),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxSize().padding(vertical = spacing(steps = 8f)),
+        verticalArrangement = Arrangement.spacedBy(spacing(steps = 5f)),
     ) {
-        ScrollArea(modifier = Modifier.weight(1f).widthIn(max = WIDEST).fillMaxWidth()) {
-            FieldGroup(modifier = Modifier.fillMaxWidth().padding(spacing(steps = 1f))) {
+        PageHeading(title = EngineTexts.start.creation.title, modifier = pageFrame())
+        ScrollArea(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            FieldGroup(modifier = pageFrame().padding(vertical = spacing(steps = 1f))) {
                 state.failure?.let { problem -> ProblemAlert(problem) }
                 NameField(state = state, controller = controller)
                 LocationField(state = state, controller = controller)
                 KindField(state = state, onChoose = controller::choose)
+                SectionSlot(Slots.NewProject.Section) { access ->
+                    PageScope(PluginNewProjectPage(link = link, access = access, controller = controller))
+                }
             }
         }
         Row(
-            modifier = Modifier.widthIn(max = WIDEST).fillMaxWidth(),
+            modifier = pageFrame(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Button(onClick = controller::leave, variant = ButtonVariant.Ghost, enabled = !state.isBusy) {

@@ -32,5 +32,6 @@ internal enum class FaultKind : DataTransferObject {
     MissingPlugin,
     StillNeeded,
     Failed,
+    Crashed,
     NotSaved,
 }

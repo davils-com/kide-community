@@ -32,5 +32,6 @@ internal enum class RefusalReason : DomainModel {
     MissingPlugin,
     StillNeeded,
     Failed,
+    Crashed,
     NotSaved,
 }

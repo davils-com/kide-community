@@ -36,4 +36,6 @@ internal interface PluginSource : DataSource {
     suspend fun enable(id: String, isEnabled: Boolean): PluginFault?
 
     suspend fun uninstall(id: String, isErasing: Boolean): PluginFault?
+
+    fun crashed(id: String, failure: String)
 }

@@ -42,6 +42,7 @@ import com.davils.kide.engine.core.data.service.log.LogService
 import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
 import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.infrastructure.hostLocationOf
+import com.davils.kide.engine.core.presentation.window.settings.PluginsRoute
 import com.davils.kide.engine.core.presentation.window.settings.appearanceDestination
 import com.davils.kide.engine.core.presentation.window.settings.guardDraft
 import com.davils.kide.engine.core.presentation.window.settings.languageDestination
@@ -50,6 +51,8 @@ import com.davils.kide.engine.core.presentation.window.settings.pluginSettingsDe
 import com.davils.kide.engine.core.presentation.window.settings.pluginsDestination
 import com.davils.kide.engine.core.presentation.window.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.window.settings.settingsWindow
+import com.davils.kide.engine.core.presentation.window.start.pluginsEntry
+import com.davils.kide.engine.core.presentation.window.start.settingsEntry
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kide.sdk.core.settings.SettingsPages
 import com.davils.kiro.application.addon.config.Config
@@ -131,6 +134,8 @@ internal fun settingsAddon(
     extend(Destinations, settings)
     extend(MenuEntries, settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin))
     val entrance = SettingsEntrance(gate = gate, window = window) { router.get().windows }
+    extend(MenuEntries, pluginsEntry { entrance.open(PluginsRoute) })
+    extend(MenuEntries, settingsEntry { entrance.open() })
     extend(WindowKinds, window)
     extend(ShortcutHandlings, shortcutHandling(ShowSettings) { entrance.open() })
     start { entrance }

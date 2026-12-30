@@ -20,10 +20,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.davils.kide.engine.core.presentation.composable.labelOf
+import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
+import com.davils.kide.engine.core.presentation.window.settings.composable.form.PluginSections
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsField
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsForm
 import com.davils.kide.engine.core.presentation.window.settings.controller.language.LanguageController
+import com.davils.kide.engine.core.presentation.window.settings.slot.PluginLanguagePage
+import com.davils.kide.engine.core.presentation.window.settings.slot.sharedOf
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.ui.components.select.Select
 import com.davils.kiro.ui.core.translation.text
 
@@ -32,6 +37,7 @@ private const val SYSTEM: String = ""
 @Composable
 internal fun LanguagePage(controller: LanguageController) {
     val state by controller.state.collectAsState()
+    val link = rememberPageLink(controller, ::sharedOf)
     val texts = EngineTexts.settings.language
     val language = state.speech.language
     val system = texts.system.text()
@@ -47,6 +53,9 @@ internal fun LanguagePage(controller: LanguageController) {
                 separator()
                 options.forEach { [tag, label] -> option(value = tag, label = label) }
             }
+        }
+        PluginSections(Slots.Language.Section) { access ->
+            PluginLanguagePage(link = link, access = access, controller = controller)
         }
     }
 }

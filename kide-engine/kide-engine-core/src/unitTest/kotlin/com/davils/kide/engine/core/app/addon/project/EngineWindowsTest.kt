@@ -17,11 +17,15 @@
 package com.davils.kide.engine.core.app.addon.project
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kide.engine.core.fixture.configFile
@@ -34,11 +38,14 @@ import com.davils.kide.engine.core.fixture.project.countOf
 import com.davils.kide.engine.core.fixture.project.createProject
 import com.davils.kide.engine.core.fixture.project.engineWindows
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
+import com.davils.kide.engine.core.fixture.project.settingsEntrance
 import com.davils.kide.engine.core.fixture.project.showWindow
 import com.davils.kide.engine.core.fixture.project.tree
 import com.davils.kide.engine.core.fixture.project.windowRouter
 import com.davils.kide.engine.core.fixture.running
 import com.davils.kide.engine.core.presentation.window.project.PROJECT_WINDOW
+import com.davils.kide.engine.core.presentation.window.settings.PluginsRoute
+import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
 import com.davils.kide.engine.core.presentation.window.start.ProjectsRoute
 import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
@@ -59,9 +66,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
 
+private val NARROW: Dp = 640.dp
 private const val PATIENCE: Long = 10_000L
 private const val NORI: String = "Nori"
 private const val SECOND: String = "Second"
+private const val SETTINGS: String = "Settings"
 private const val GONE: String = "Directory not found"
 
 private fun WindowHandle.route(): Route? {
@@ -120,7 +129,7 @@ class EngineWindowsTest : FunSpec({
                 val [_, start] = application.awaitWindows(PROJECT_WINDOW, START_WINDOW)
                 application.showWindow(start) {
                     waitUntil { countOf(NORI) > 0 }
-                    onNode(hasText(NORI) and hasClickAction()).performClick()
+                    onNodeWithText(NORI).performClick()
                     waitUntil { application.windowRouter.windows.value.size == 1 }
                 }
                 application.windowRouter.windows.value shouldBe listOf(window)
@@ -206,6 +215,44 @@ class EngineWindowsTest : FunSpec({
                 val [start] = application.awaitWindows(START_WINDOW)
                 start.awaitPage { route -> route == ProjectsRoute }
                 start.route() shouldBe ProjectsRoute
+            }
+        }
+
+        test("has no settings on any way before it is done, and all of them afterwards") {
+            running(tempdir()) { application ->
+                val [start] = application.awaitWindows(START_WINDOW)
+                start.awaitPage { route -> route == OnboardingRoute }
+                application.settingsEntrance.open()
+                application.names() shouldBe listOf(START_WINDOW)
+                application.showWindow(start) { countOf(SETTINGS) shouldBe 0 }
+                val _ = application.finishOnboarding()
+                application.showWindow(start) {
+                    onNodeWithContentDescription(SETTINGS).performClick()
+                    waitUntil(timeoutMillis = PATIENCE) { application.names() == listOf(START_WINDOW, SETTINGS_WINDOW) }
+                }
+            }
+        }
+
+        test("shows only the icon of the settings while the window is narrow") {
+            running(tempdir()) { application ->
+                val start = application.finishOnboarding()
+                val label = hasText(SETTINGS)
+                application.showWindow(start) {
+                    onAllNodes(matcher = label, useUnmergedTree = true).assertCountEquals(1)
+                }
+                application.showWindow(window = start, width = NARROW) {
+                    onNodeWithContentDescription(SETTINGS).assertExists()
+                    onAllNodes(matcher = label, useUnmergedTree = true).assertCountEquals(0)
+                }
+            }
+        }
+
+        test("leads from the menu of the projects to the plugins in the settings") {
+            running(tempdir()) { application ->
+                val start = application.finishOnboarding()
+                application.showWindow(start) { onNode(hasText("Plugins") and hasClickAction()).performClick() }
+                val [_, settings] = application.awaitWindows(START_WINDOW, SETTINGS_WINDOW)
+                settings.awaitPage { route -> route == PluginsRoute }
             }
         }
 

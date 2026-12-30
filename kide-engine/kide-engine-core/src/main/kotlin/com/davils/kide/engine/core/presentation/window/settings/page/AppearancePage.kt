@@ -26,12 +26,17 @@ import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import com.davils.kide.engine.core.presentation.composable.icon
 import com.davils.kide.engine.core.presentation.composable.label
+import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
+import com.davils.kide.engine.core.presentation.window.settings.composable.form.PluginSections
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsField
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsForm
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.WholeNumberInput
 import com.davils.kide.engine.core.presentation.window.settings.composable.search.Findable
 import com.davils.kide.engine.core.presentation.window.settings.controller.appearance.AppearanceController
+import com.davils.kide.engine.core.presentation.window.settings.slot.PluginAppearancePage
+import com.davils.kide.engine.core.presentation.window.settings.slot.sharedOf
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.alertdialog.AlertDialog
@@ -55,12 +60,16 @@ private const val PERCENT: Double = 100.0
 @Composable
 internal fun AppearancePage(controller: AppearanceController) {
     val state by controller.state.collectAsState()
+    val link = rememberPageLink(controller, ::sharedOf)
     val texts = EngineTexts.settings.appearance
     (val scheme, val fontSize, val interfaceScale) = state.display
     SettingsForm(title = texts.title, isFailed = state.isFailed) {
         ColorSchemeField(scheme = scheme, onChange = controller::recolor)
         FontSizeField(size = fontSize, onChange = controller::resize)
         InterfaceScaleField(scale = interfaceScale, onChange = controller::rescale)
+        PluginSections(Slots.Appearance.Section) { access ->
+            PluginAppearancePage(link = link, access = access, controller = controller)
+        }
         Findable(texts.reset) {
             Field {
                 Button(onClick = controller::ask, variant = ButtonVariant.Destructive) { Text(texts.reset.text()) }

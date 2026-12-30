@@ -36,18 +36,20 @@ import com.davils.kide.engine.core.fixture.PluginArchives
 import com.davils.kide.engine.core.fixture.configFile
 import com.davils.kide.engine.core.fixture.enforcing
 import com.davils.kide.engine.core.fixture.plugins
+import com.davils.kide.engine.core.fixture.project.awaitWindows
 import com.davils.kide.engine.core.fixture.project.createProject
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
+import com.davils.kide.engine.core.fixture.project.settingsEntrance
 import com.davils.kide.engine.core.fixture.project.tree
 import com.davils.kide.engine.core.fixture.running
+import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
+import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
-import com.davils.kiro.application.addon.navigation.window.WindowKind
-import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
@@ -68,7 +70,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 private val POLL: Duration = 100.milliseconds
-private val SETTINGS: AddonId = AddonId("com.davils.kide.settings")
 private val PROJECTS: AddonId = AddonId(Projects.ADDON)
 private const val SETTINGS_FILE: String = "com-davils-note.yaml"
 
@@ -83,10 +84,10 @@ private suspend fun Application.installed(archives: PluginArchives) {
 }
 
 private suspend fun Application.settingsWindow(): WindowHandle {
-    val addons = host.addons
-    val kind = addons.find(SETTINGS, WindowKind::class).shouldNotBeNull()
-    val opened = router.windows.open(kind)
-    return opened.shouldBeInstanceOf<WindowOpenResult.Opened>().window
+    val _ = finishOnboarding()
+    settingsEntrance.open()
+    val [_, window] = awaitWindows(START_WINDOW, SETTINGS_WINDOW)
+    return window
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -154,7 +155,7 @@ class PluginsAddonTest : FunSpec({
                 runComposeUiTest {
                     setContent {
                         ApplicationThemeProvider(theme = Theme.dark()) {
-                            WindowContent(router = application.router, window = window, shell = EngineShell)
+                            WindowContent(router = application.router, window = window, shell = EngineShell())
                         }
                     }
                     waitUntil { onAllNodes(hasText("It stays on top.")).fetchSemanticsNodes().size == 1 }
@@ -184,7 +185,7 @@ class PluginsAddonTest : FunSpec({
                 runComposeUiTest {
                     setContent {
                         ApplicationThemeProvider(theme = Theme.dark()) {
-                            WindowContent(router = application.router, window = window, shell = EngineShell)
+                            WindowContent(router = application.router, window = window, shell = EngineShell())
                         }
                     }
                     waitUntil { onAllNodes(hasText("Plugins")).fetchSemanticsNodes().size == 1 }

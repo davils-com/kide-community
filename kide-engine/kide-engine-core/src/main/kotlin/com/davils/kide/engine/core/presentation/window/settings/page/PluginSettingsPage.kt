@@ -20,10 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.davils.kide.engine.core.domain.model.plugin.PluginSettings
+import com.davils.kide.engine.core.presentation.composable.PluginImage
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsField
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsForm
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.WholeNumberInput
-import com.davils.kide.engine.core.presentation.window.settings.composable.plugin.PluginImage
 import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginSettingsController
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.select.Select

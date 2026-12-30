@@ -115,6 +115,7 @@ settings:
       failed: Non in esecuzione
     capability:
       files: Legge e scrive file di Kide
+      pages: Agisce sulle pagine di Kide come te
       projects: Legge e scrive nei progetti aperti
     offer:
       title: 'Installare {$plugin :string} {$version :string}?'
@@ -148,6 +149,7 @@ settings:
       missingPlugin: 'Richiede questi plugin, che non sono in esecuzione: {$plugins :string}'
       stillNeeded: 'Questi plugin ne hanno ancora bisogno: {$plugins :string}'
       failed: Impossibile avviare o arrestare il plugin. Il registro contiene maggiori dettagli.
+      crashed: Una finestra si è arrestata mentre questo plugin vi mostrava qualcosa. Il contenuto resta nascosto finché non disattivi e riattivi il plugin.
       notSaved: Impossibile salvare la modifica.
 
 start:
@@ -179,6 +181,13 @@ start:
     missing: Cartella non trovata
     now: Proprio ora
     remove: 'Rimuovi {$project :string} dall’elenco'
+    column:
+      name: Nome
+      place: Posizione
+      opened: Aperto
+    order:
+      ascending: crescente
+      descending: decrescente
     none:
       title: Ancora nessun progetto
       description: Crea un nuovo progetto o apri una cartella esistente.

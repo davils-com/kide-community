@@ -115,6 +115,7 @@ settings:
       failed: لا تعمل
     capability:
       files: تقرأ ملفات Kide وتكتبها
+      pages: تتصرف في صفحات Kide مثلك
       projects: يقرأ ويكتب في المشاريع المفتوحة
     offer:
       title: 'هل تريد تثبيت {$plugin :string} {$version :string}؟'
@@ -148,6 +149,7 @@ settings:
       missingPlugin: 'تحتاج إلى هذه الإضافات التي لا تعمل: {$plugins :string}'
       stillNeeded: 'لا تزال هذه الإضافات بحاجة إليها: {$plugins :string}'
       failed: تعذر تشغيل الإضافة أو إيقافها. يوضح السجل المزيد.
+      crashed: تعطلت نافذة بينما كانت هذه الإضافة تعرض شيئًا فيها. سيبقى ذلك مخفيًا حتى توقف الإضافة وتشغّلها من جديد.
       notSaved: تعذر حفظ التغيير.
 
 start:
@@ -179,6 +181,13 @@ start:
     missing: لم يتم العثور على المجلد
     now: الآن
     remove: 'إزالة {$project :string} من القائمة'
+    column:
+      name: الاسم
+      place: الموقع
+      opened: آخر فتح
+    order:
+      ascending: تصاعدي
+      descending: تنازلي
     none:
       title: لا توجد مشاريع بعد
       description: أنشئ مشروعًا جديدًا أو افتح مجلدًا موجودًا.

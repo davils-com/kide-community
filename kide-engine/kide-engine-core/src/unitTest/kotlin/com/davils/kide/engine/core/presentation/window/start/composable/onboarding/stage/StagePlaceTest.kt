@@ -58,6 +58,18 @@ class StagePlaceTest : FunSpec({
             }
         }
 
+        test("keeps its size and its distance from the middle in a large window") {
+            val large = DpSize(width = 2560.dp, height = 1440.dp)
+            LayoutDirection.entries.forEach { direction ->
+                val usual = placed(act = StageAct.Play, direction = direction)
+                val place = placed(act = StageAct.Play, stage = large, direction = direction)
+                val aside = (place.center.x - HALF) * large.width.value
+                aside shouldBe ((usual.center.x - HALF) * START_WINDOW_SIZE.width.value plusOrMinus TOLERANCE)
+                place.size * large.height.value shouldBe
+                    (usual.size * START_WINDOW_SIZE.height.value plusOrMinus TOLERANCE)
+            }
+        }
+
         test("is above the window at the end, with nothing left in it") {
             val place = placed(StageAct.Departure)
             place.center.y + place.size / 2 shouldBeLessThan 0f

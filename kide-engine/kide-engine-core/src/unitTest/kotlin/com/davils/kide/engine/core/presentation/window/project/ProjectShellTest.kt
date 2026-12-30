@@ -119,7 +119,7 @@ private suspend fun shown(
         runComposeUiTest {
             setContent {
                 ApplicationThemeProvider(theme = Theme.dark()) {
-                    WindowContent(router = navigation.router, window = window, shell = EngineShell)
+                    WindowContent(router = navigation.router, window = window, shell = EngineShell())
                 }
             }
             test()

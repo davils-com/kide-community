@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
 import com.davils.kide.engine.core.domain.model.plugin.PluginStatus
+import com.davils.kide.engine.core.presentation.composable.PluginImage
 import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginsController
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.ui.components.badge.Badge
@@ -32,6 +33,7 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.item.Item
 import com.davils.kiro.ui.components.item.ItemActions
 import com.davils.kiro.ui.components.item.ItemContent
+import com.davils.kiro.ui.components.item.ItemContentScope
 import com.davils.kiro.ui.components.item.ItemDescription
 import com.davils.kiro.ui.components.item.ItemMedia
 import com.davils.kiro.ui.components.item.ItemTitle
@@ -52,8 +54,8 @@ internal fun PluginItem(plugin: InstalledPlugin, controller: PluginsController, 
         ItemContent {
             ItemTitle(plugin.name)
             ItemDescription(aboutOf(plugin))
-            plugin.refusal?.let { refusal -> ItemDescription(textOf(refusal)) }
-            if (plugin.isRestartNeeded) ItemDescription(texts.restart.text())
+            plugin.refusal?.let { refusal -> ItemReason(textOf(refusal)) }
+            if (plugin.isRestartNeeded) ItemReason(texts.restart.text())
         }
         ItemActions {
             StatusBadge(plugin.status)
@@ -73,6 +75,11 @@ internal fun PluginItem(plugin: InstalledPlugin, controller: PluginsController, 
             }
         }
     }
+}
+
+@Composable
+private fun ItemContentScope.ItemReason(text: String) {
+    Text(text = text, style = style.descriptionStyle, color = style.descriptionColor)
 }
 
 @Composable

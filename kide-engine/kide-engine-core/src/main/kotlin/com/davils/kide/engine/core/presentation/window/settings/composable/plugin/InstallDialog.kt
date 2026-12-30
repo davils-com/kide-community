@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.presentation.window.settings.composable.plug
 
 import androidx.compose.runtime.Composable
 import com.davils.kide.engine.core.domain.model.plugin.PluginCandidate
+import com.davils.kide.engine.core.presentation.composable.PluginImage
 import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginOffer
 import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginsController
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -111,6 +112,10 @@ private fun warningOf(candidate: PluginCandidate): Message? {
 @Composable
 private fun nameOf(capability: String): String {
     val texts = EngineTexts.settings.plugins.capability
-    val names = mapOf(Capabilities.FILES.name to texts.files, Capabilities.PROJECTS.name to texts.projects)
+    val names = mapOf(
+        Capabilities.FILES.name to texts.files,
+        Capabilities.PAGES.name to texts.pages,
+        Capabilities.PROJECTS.name to texts.projects,
+    )
     return names[capability]?.text() ?: capability
 }

@@ -56,6 +56,7 @@ engine de settings.log.unreadable 776401f718bbd00f
 engine de settings.log.unsaved 8e30909d79963be4
 engine de settings.plugins.about 52355a72f8009e18
 engine de settings.plugins.capability.files 0a0c2fb493fc572b
+engine de settings.plugins.capability.pages f50fef116c1c4933
 engine de settings.plugins.capability.projects 38adc1e83fdb2b19
 engine de settings.plugins.choose 3788684904d97fd0
 engine de settings.plugins.drop bdd828027ecd8eca
@@ -79,6 +80,7 @@ engine de settings.plugins.offer.withoutPublisher a8f8b1608cdd76a3
 engine de settings.plugins.refusal.altered 0189705d6611fb3c
 engine de settings.plugins.refusal.blocked 8abfd9a24aa5727d
 engine de settings.plugins.refusal.conflict cd523042a0794ad1
+engine de settings.plugins.refusal.crashed 369186c36646ce72
 engine de settings.plugins.refusal.expired 35d529181e83a83d
 engine de settings.plugins.refusal.failed 909627bab38812d5
 engine de settings.plugins.refusal.incompatible d1d52306e7fcc86e
@@ -140,6 +142,9 @@ engine de start.problem.templateFailed 314525ed74191de2
 engine de start.problem.title 93a20328f104fcc5
 engine de start.problem.tooNew 33b092a20ddbcf42
 engine de start.problem.unreadable cc7e8471f2c82104
+engine de start.projects.column.name dcd1d5223f73b3a9
+engine de start.projects.column.opened b19fb8d1b395b333
+engine de start.projects.column.place 15b61974b2707a7b
 engine de start.projects.missing 33df1f7746d428f1
 engine de start.projects.new a41eb2bf7245d3bc
 engine de start.projects.none.description 732f3579434542c8
@@ -147,6 +152,8 @@ engine de start.projects.none.title f83c806522865605
 engine de start.projects.nothing 52befda72edea7b9
 engine de start.projects.now 66f53417d3b7797a
 engine de start.projects.open ed077f3d8125d60d
+engine de start.projects.order.ascending f8ad0148b8ecce4b
+engine de start.projects.order.descending 21c1f31f240521a3
 engine de start.projects.path.description 5a1d924750161a47
 engine de start.projects.path.label c8f84c3c5378b920
 engine de start.projects.path.title c4c61e4f90817969

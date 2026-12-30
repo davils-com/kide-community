@@ -121,6 +121,11 @@ internal class PluginService(
         }
     }
 
+    override fun crashed(id: String, failure: String) {
+        list.crash(id)
+        log.crashed(plugin = id, failure = failure)
+    }
+
     private fun offered(archive: Archive, signature: Signature): Outcome<CandidateRecord, PluginFault> {
         val isRefused = !signature.isTrusted && !register.isUserTrustAllowed
         if (isRefused) return Outcome.Failure(PluginFault(FaultKind.Untrusted))

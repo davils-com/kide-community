@@ -160,7 +160,7 @@ private suspend fun showingSettings(
                         WindowContent(
                             router = navigation.router,
                             window = window,
-                            shell = EngineShell,
+                            shell = EngineShell(),
                             modifier = modifier,
                             leaveDialog = { request, confirmation ->
                                 DiscardDialog(request = request, confirmation = confirmation)
@@ -200,7 +200,7 @@ class EngineShellTest : FunSpec({
                 runComposeUiTest {
                     setContent {
                         ApplicationThemeProvider(theme = Theme.dark()) {
-                            WindowContent(router = navigation.router, window = window, shell = EngineShell)
+                            WindowContent(router = navigation.router, window = window, shell = EngineShell())
                         }
                     }
                     onNodeWithText(FONT).assertIsDisplayed()
@@ -228,7 +228,7 @@ class EngineShellTest : FunSpec({
                             WindowContent(
                                 router = navigation.router,
                                 window = window,
-                                shell = EngineShell,
+                                shell = EngineShell(),
                                 modifier = Modifier.width(450.dp),
                             )
                         }

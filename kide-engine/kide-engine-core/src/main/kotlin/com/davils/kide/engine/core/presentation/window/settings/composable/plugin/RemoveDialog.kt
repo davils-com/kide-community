@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.presentation.window.settings.composable.plug
 
 import androidx.compose.runtime.Composable
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
+import com.davils.kide.engine.core.presentation.composable.PluginImage
 import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginsController
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.ui.components.alertdialog.AlertDialog

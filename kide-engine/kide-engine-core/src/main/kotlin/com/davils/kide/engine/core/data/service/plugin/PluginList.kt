@@ -16,6 +16,8 @@
 
 package com.davils.kide.engine.core.data.service.plugin
 
+import com.davils.kide.engine.core.data.dto.plugin.FaultKind
+import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +40,15 @@ internal class PluginList {
 
     fun hide(id: String) {
         known.update { records -> records.filterNot { record -> record.id == id } }
+    }
+
+    fun crash(id: String) {
+        known.update { records ->
+            records.map { record ->
+                val crashed = record.copy(fault = PluginFault(FaultKind.Crashed))
+                crashed.takeIf { record.id == id } ?: record
+            }
+        }
     }
 
     fun retain(id: String) {

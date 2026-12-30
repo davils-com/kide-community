@@ -18,14 +18,25 @@ package com.davils.kide.engine.core.presentation.window.project.page
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import com.davils.kide.engine.core.domain.model.project.Project
+import com.davils.kide.engine.core.presentation.composable.frame.PageColumn
+import com.davils.kide.engine.core.presentation.composable.slot.ActionSlot
+import com.davils.kide.engine.core.presentation.composable.slot.SectionArea
+import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
+import com.davils.kide.engine.core.presentation.window.project.slot.PluginHomePage
+import com.davils.kide.engine.core.presentation.window.project.slot.sharedOf
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kide.sdk.core.page.PageAccess
+import com.davils.kide.sdk.core.slot.PageScope
+import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.ui.components.empty.Empty
 import com.davils.kiro.ui.components.empty.EmptyDescription
 import com.davils.kiro.ui.components.empty.EmptyHeader
@@ -40,8 +51,24 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 @Composable
 internal fun HomePage(controller: ProjectController) {
     val state by controller.state.collectAsState()
-    (val name, val path) = state.project ?: return
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    state.project?.let { project -> Home(project = project, controller = controller) }
+}
+
+@Composable
+private fun Home(project: Project, controller: ProjectController) {
+    val link = rememberPageLink(controller) { state -> sharedOf(state.project ?: project) }
+    val pageOf = { access: PageAccess -> PluginHomePage(link = link, access = access, controller = controller) }
+    PageColumn(modifier = Modifier.fillMaxSize(), alignment = Alignment.End) {
+        ActionSlot(Slots.Home.Toolbar) { access -> PageScope(pageOf(access)) }
+        Greeting(project = project, modifier = Modifier.weight(1f).fillMaxWidth())
+        SectionArea(Slots.Home.Section) { access -> PageScope(pageOf(access)) }
+    }
+}
+
+@Composable
+private fun Greeting(project: Project, modifier: Modifier = Modifier) {
+    (val name, val path) = project
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Empty {
             EmptyHeader {
                 EmptyMedia(variant = EmptyMediaVariant.Icon) { Icon(icon = Lucide.Folder, contentDescription = null) }

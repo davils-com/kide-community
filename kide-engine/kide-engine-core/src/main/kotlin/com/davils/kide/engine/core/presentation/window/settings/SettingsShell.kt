@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kide.engine.core.presentation.composable.frame.pageFrame
 import com.davils.kide.engine.core.presentation.window.settings.composable.DraftBar
 import com.davils.kide.engine.core.presentation.window.settings.composable.SettingsSidebar
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.LocalPageInset
@@ -97,8 +98,6 @@ private fun ShellScope.SearchedPages(menu: MenuTree, controller: SettingsWindowC
     val stack by pages.stack.collectAsState()
     val route = stack.page?.route
     val better = search.betterThan(route).takeUnless { state.draft.isChanged }
-    val spacing = Theme.current.spacing
-    val side = spacing(steps = 8f)
     val searched = SearchedPage(
         shown = search.shownOn(route),
         target = search.targetOn(route),
@@ -108,7 +107,7 @@ private fun ShellScope.SearchedPages(menu: MenuTree, controller: SettingsWindowC
     Column(modifier = Modifier.fillMaxSize()) {
         MenuBreadcrumb(
             menu = menu,
-            modifier = Modifier.padding(start = side, top = spacing(steps = 6f), end = side),
+            modifier = pageFrame().padding(top = Theme.current.spacing(steps = 6f)),
             root = EngineTexts.settings.title.text(),
         )
         CompositionLocalProvider(LocalSearchedPage provides searched) {

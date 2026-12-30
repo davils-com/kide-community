@@ -39,6 +39,7 @@ internal class PluginArchives private constructor(private val archives: TestArch
         version: String = "1.0.0",
         entry: KClass<*> = NotePlugin::class,
         lines: List<String> = listOf("sdk: ^1.0"),
+        capabilities: String = "kide.files",
     ): ByteString {
         val described = listOf(
             "id: $id",
@@ -46,7 +47,7 @@ internal class PluginArchives private constructor(private val archives: TestArch
             "version: $version",
             "vendor: { name: Davils, url: 'https://davils.com' }",
             "entry: ${entry.java.name}",
-            "capabilities: [kide.files]",
+            "capabilities: [$capabilities]",
         )
         val manifest = (described + lines).joinToString(separator = "\n", postfix = "\n")
         val entries = mapOf(PluginManifests.PATH to manifest, PluginIcons.PATH to ICON.trim())

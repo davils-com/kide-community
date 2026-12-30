@@ -43,8 +43,6 @@ internal class EngineWindows(private val access: EngineAccess, onboardingDue: St
     val pages: EngineDestinations = EngineDestinations(access = access, entrance = ::enter, leave = ::leave)
     val start: WindowKind<*> = startWindow(
         projects = pages.projects,
-        onboarding = pages.onboarding,
-        creation = pages.creation,
         onboardingDue = onboardingDue,
     )
     private val open: List<WindowHandle> get() = access.windows.windows.value

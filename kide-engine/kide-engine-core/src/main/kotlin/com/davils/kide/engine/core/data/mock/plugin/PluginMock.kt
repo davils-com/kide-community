@@ -61,6 +61,15 @@ internal class PluginMock(
     override suspend fun uninstall(id: String, isErasing: Boolean): PluginFault? =
         change { plugins -> plugins.filterNot { plugin -> plugin.id == id } }
 
+    override fun crashed(id: String, failure: String) {
+        kept.update { plugins ->
+            plugins.map { plugin ->
+                val crashed = plugin.copy(fault = PluginFault(FaultKind.Crashed))
+                crashed.takeIf { plugin.id == id } ?: plugin
+            }
+        }
+    }
+
     private fun change(transform: (List<PluginRecord>) -> List<PluginRecord>): PluginFault? {
         if (fault == null) kept.update(transform)
         return fault

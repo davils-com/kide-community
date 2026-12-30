@@ -27,9 +27,11 @@ private fun RecentProject.matches(query: String): Boolean =
 internal data class ProjectsState(
     val recent: RecentProjects,
     val query: String = "",
+    val order: ProjectOrder = ProjectOrder(),
     val typed: String? = null,
     val problem: ProjectProblem? = null,
     val isBusy: Boolean = false,
 ) : ControllerState {
-    val shown: List<RecentProject> = recent.projects.filter { project -> project.matches(query.trim()) }
+    val shown: List<RecentProject> =
+        order.sorted(recent.projects.filter { project -> project.matches(query.trim()) })
 }

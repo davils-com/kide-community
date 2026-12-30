@@ -20,8 +20,12 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onLast
@@ -32,6 +36,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.fixture.project.ProjectsStart
 import com.davils.kide.engine.core.fixture.project.awaitText
@@ -66,6 +71,12 @@ private suspend fun shown(
 }
 
 @OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.isAbove(first: String, second: String): Boolean {
+    val [top, bottom] = listOf(first, second).map { name -> onNodeWithText(name).getUnclippedBoundsInRoot().top }
+    return top < bottom
+}
+
+@OptIn(ExperimentalTestApi::class)
 class ProjectsPageTest : FunSpec({
     context("the page with the projects") {
         test("says what to do while there is no project, and leads to a new one") {
@@ -84,8 +95,35 @@ class ProjectsPageTest : FunSpec({
                 awaitText("~/Nori")
                 countOf("Just now") shouldBe 1
                 countOf(Formats(Language.Root).relative(amount = -2, unit = RelativeUnit.Hour)) shouldBe 1
-                onNode(hasText(KASSE) and hasClickAction()).performClick()
+                onNodeWithText(KASSE).performClick()
                 waitUntil { start.opened() == listOf("/home/ada/Kasse") }
+            }
+        }
+
+        test("opens a project with the keyboard") {
+            val start = ProjectsStart(listOf(recentProject("Nori")))
+            shown(start) {
+                awaitText("Nori")
+                onNode(hasContentDescription("Row 1 of 1") and hasClickAction()).requestFocus()
+                onNode(isFocused()).performKeyInput { pressKey(Key.Enter) }
+                waitUntil { start.opened() == listOf("/home/ada/Nori") }
+            }
+        }
+
+        test("sorts by the column the user chooses, and the other way when it is chosen again") {
+            val yesterday = Clock.System.now() - 24.hours
+            val start = ProjectsStart(listOf(recentProject("Nori"), recentProject(name = KASSE, opened = yesterday)))
+            shown(start) {
+                awaitText(KASSE)
+                isAbove(first = "Nori", second = KASSE) shouldBe true
+                onNodeWithText("Name").performClick()
+                waitUntil { isAbove(first = KASSE, second = "Nori") }
+                onNode(hasStateDescription("ascending")).assertTextEquals("Name")
+                onNodeWithText("Name").performClick()
+                waitUntil { isAbove(first = "Nori", second = KASSE) }
+                onNodeWithText("Opened").performClick()
+                waitUntil { countOf("Nori") == 1 && isAbove(first = "Nori", second = KASSE) }
+                onNode(hasStateDescription("descending")).assertTextEquals("Opened")
             }
         }
 
@@ -106,7 +144,9 @@ class ProjectsPageTest : FunSpec({
             val start = ProjectsStart(projects = listOf(recentProject("Nori")), missing = setOf("/home/ada/Nori"))
             shown(start) {
                 awaitText("Directory not found")
-                onAllNodes(hasText("Nori") and hasClickAction()).fetchSemanticsNodes().size shouldBe 0
+                onNodeWithText("Nori").performClick()
+                waitForIdle()
+                start.opened() shouldBe emptyList()
                 onNodeWithContentDescription("Remove Nori from the list").performClick()
                 awaitText("No projects yet")
             }
@@ -116,7 +156,7 @@ class ProjectsPageTest : FunSpec({
             val start = ProjectsStart(listOf(recentProject("Nori")))
             start.source.fault = ProjectFault.TooNew
             shown(start) {
-                onNode(hasText("Nori") and hasClickAction()).performClick()
+                onNodeWithText("Nori").performClick()
                 awaitText("A newer version of Kide created this project. Update Kide to open it.")
             }
         }

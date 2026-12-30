@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.presentation.window.settings.composable.plugin
+package com.davils.kide.engine.core.presentation.composable
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
@@ -33,10 +33,10 @@ import com.davils.kiro.ui.icons.lucide.Puzzle
 private val SIZE: Dp = 32.dp
 
 @Composable
-internal fun PluginImage(icon: PluginIcon?, modifier: Modifier = Modifier) {
+internal fun PluginImage(icon: PluginIcon?, modifier: Modifier = Modifier, size: Dp = SIZE) {
     val density = LocalDensity.current
     val painter = remember(icon, density) { icon?.let { found -> painterOf(found, density) } }
-    val sized = modifier.size(SIZE)
+    val sized = modifier.size(size)
     if (painter == null) return Icon(icon = Lucide.Puzzle, contentDescription = null, modifier = sized)
     Image(painter = painter, contentDescription = null, modifier = sized)
 }

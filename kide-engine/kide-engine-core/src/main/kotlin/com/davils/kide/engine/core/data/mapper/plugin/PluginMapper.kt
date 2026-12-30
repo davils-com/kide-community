@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.mapper.plugin
 
+import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
@@ -43,7 +44,7 @@ internal class PluginMapper(
 
     private fun statusOf(record: PluginRecord): PluginStatus {
         val states = listOf(
-            PluginStatus.Failed to (record.fault != null),
+            PluginStatus.Failed to (record.fault != null && record.fault.kind != FaultKind.Crashed),
             PluginStatus.Running to record.isRunning,
             PluginStatus.Waiting to record.isEnabled,
         )

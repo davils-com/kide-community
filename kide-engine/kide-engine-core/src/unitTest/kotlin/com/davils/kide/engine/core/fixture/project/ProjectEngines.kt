@@ -16,6 +16,9 @@
 
 package com.davils.kide.engine.core.fixture.project
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
@@ -26,10 +29,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kide.engine.core.app.EngineShell
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
+import com.davils.kide.engine.core.app.addon.settings.SettingsEntrance
 import com.davils.kide.engine.core.data.repository.OnboardingRepository
+import com.davils.kide.engine.core.presentation.composable.slot.Contribution
 import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
 import com.davils.kide.engine.core.presentation.window.start.ProjectsRoute
 import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
@@ -39,6 +45,7 @@ import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.core.Application
+import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -50,6 +57,8 @@ import kotlin.time.Duration.Companion.seconds
 
 private val PATIENCE: Duration = 15.seconds
 private val MAIN: AddonId = AddonId("com.davils.kide.main")
+private val SETTINGS: AddonId = AddonId("com.davils.kide.settings")
+private val CONTRIBUTIONS: AddonId = AddonId("com.davils.kide.contributions")
 private val ONBOARDING: AddonId = AddonId("com.davils.kide.onboarding")
 
 internal val Application.windowRouter: WindowRouter
@@ -62,6 +71,12 @@ internal val Application.engineWindows: EngineWindows
     get() {
         val addons = host.addons
         return addons.find(MAIN, EngineWindows::class).shouldNotBeNull()
+    }
+
+internal val Application.settingsEntrance: SettingsEntrance
+    get() {
+        val addons = host.addons
+        return addons.find(SETTINGS, SettingsEntrance::class).shouldNotBeNull()
     }
 
 internal suspend fun Application.awaitWindows(vararg kinds: String): List<WindowHandle> = withTimeout(PATIENCE) {
@@ -82,13 +97,22 @@ internal suspend fun Application.finishOnboarding(): WindowHandle {
     return start
 }
 
+internal val Application.contributions: LiveValue<List<Contribution<*>>>
+    get() {
+        val addons = host.addons
+        @Suppress("UNCHECKED_CAST")
+        return addons.find(CONTRIBUTIONS, LiveValue::class).shouldNotBeNull() as LiveValue<List<Contribution<*>>>
+    }
+
 @OptIn(ExperimentalTestApi::class)
-internal fun Application.showWindow(window: WindowHandle, test: ComposeUiTest.() -> Unit) {
+internal fun Application.showWindow(window: WindowHandle, width: Dp = Dp.Unspecified, test: ComposeUiTest.() -> Unit) {
     val router = host.addons.find(Navigation).shouldNotBeNull()
     runComposeUiTest {
         setContent {
             ApplicationThemeProvider(theme = Theme.dark()) {
-                WindowContent(router = router, window = window, shell = EngineShell)
+                Box(Modifier.width(width)) {
+                    WindowContent(router = router, window = window, shell = EngineShell { contributions })
+                }
             }
         }
         test()

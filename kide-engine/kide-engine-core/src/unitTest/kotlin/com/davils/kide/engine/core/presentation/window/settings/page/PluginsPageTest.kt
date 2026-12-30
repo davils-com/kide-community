@@ -16,13 +16,17 @@
 
 package com.davils.kide.engine.core.presentation.window.settings.page
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draganddrop.DragAndDropEvent
 import androidx.compose.ui.draganddrop.DragAndDropTransferAction
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
@@ -33,7 +37,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
@@ -52,12 +60,15 @@ import com.davils.kiro.ui.transfer.testing.FilePickerMock
 import com.davils.kore.core.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import java.io.File
 
 private const val DROP: String = "Drop a plugin from this computer here, or click to choose a file."
 private const val INSTALL: String = "Install Ping 1.1.0?"
 private const val TRUST: String = "Trust and install"
+private const val SHORT: Int = 2
+private val NARROW: Dp = 400.dp
 private const val NONE: String = "No plugin is installed."
 
 private fun archiveIn(root: File, name: String = "ping.jar"): File {
@@ -70,6 +81,7 @@ private fun archiveIn(root: File, name: String = "ping.jar"): File {
 private suspend fun showing(
     source: PluginMock,
     picker: FilePicker = FilePickerMock(),
+    width: Dp = Dp.Unspecified,
     test: suspend ComposeUiTest.() -> Unit,
 ) {
     val controller = pluginsControllerOf(PluginRepository(source))
@@ -77,7 +89,9 @@ private suspend fun showing(
         runComposeUiTest {
             setContent {
                 CompositionLocalProvider(LocalFilePicker provides picker) {
-                    ApplicationThemeProvider(theme = Theme.dark()) { PluginsPage(controller) }
+                    ApplicationThemeProvider(theme = Theme.dark()) {
+                        Box(Modifier.width(width)) { PluginsPage(controller) }
+                    }
                 }
             }
             test()
@@ -141,10 +155,23 @@ class PluginsPageTest : FunSpec({
             }
             showing(PluginMock(plugins = faults + PingRecord.copy(isRunning = false, isRetained = true))) {
                 val shown = onAllNodes(hasText("Not running")).fetchSemanticsNodes()
-                shown.size shouldBe FaultKind.entries.size
+                shown.size shouldBe FaultKind.entries.size - 1
+                onNodeWithText("A window failed", substring = true).assertExists()
                 onNodeWithText("The plugin was changed after it was signed or installed.").assertExists()
                 onNodeWithText("Not started").assertExists()
                 onNodeWithText("Restart Kide", substring = true).assertExists()
+            }
+        }
+
+        test("tells the whole reason in a narrow window") {
+            val crashed = PingRecord.copy(fault = PluginFault(FaultKind.Crashed))
+            showing(source = PluginMock(plugins = listOf(crashed)), width = NARROW) {
+                val reason = onNodeWithText("A window failed", substring = true)
+                val layouts = mutableListOf<TextLayoutResult>()
+                reason.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> read(layouts) }
+                val layout = layouts.single()
+                layout.lineCount shouldBeGreaterThan SHORT
+                layout.didOverflowHeight shouldBe false
             }
         }
     }

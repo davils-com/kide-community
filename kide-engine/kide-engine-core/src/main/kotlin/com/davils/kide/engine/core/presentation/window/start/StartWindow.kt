@@ -41,8 +41,6 @@ internal val START_WINDOW_SIZE: DpSize = DpSize(width = 1280.dp, height = 720.dp
 
 internal fun startWindow(
     projects: Destination<ProjectsRoute, *>,
-    onboarding: Destination<OnboardingRoute, *>,
-    creation: Destination<NewProjectRoute, *>,
     onboardingDue: StateFlow<Boolean>,
 ): WindowKind<NoController> = windowKind(id = START_WINDOW) {
     instances = WindowInstances.Single
@@ -50,7 +48,6 @@ internal fun startWindow(
     origin = WindowOrigin.State
     memory = WindowMemory.Forget
     start(projects, ProjectsRoute)
-    destinations(projects, onboarding, creation)
     redirectWhen(condition = onboardingDue, to = OnboardingRoute)
 }
 

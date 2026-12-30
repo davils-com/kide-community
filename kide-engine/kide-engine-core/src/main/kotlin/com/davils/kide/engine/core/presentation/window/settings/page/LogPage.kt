@@ -22,11 +22,16 @@ import androidx.compose.runtime.getValue
 import com.davils.kide.engine.core.domain.model.Setting
 import com.davils.kide.engine.core.domain.model.log.LogKeeping
 import com.davils.kide.engine.core.domain.model.log.LogVerbosity
+import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
+import com.davils.kide.engine.core.presentation.window.settings.composable.form.PluginSections
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsField
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.SettingsForm
 import com.davils.kide.engine.core.presentation.window.settings.composable.form.WholeNumberInput
 import com.davils.kide.engine.core.presentation.window.settings.controller.log.LogController
+import com.davils.kide.engine.core.presentation.window.settings.slot.PluginLogPage
+import com.davils.kide.engine.core.presentation.window.settings.slot.sharedOf
 import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.alert.Alert
 import com.davils.kiro.ui.components.alert.AlertDescription
@@ -39,6 +44,7 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 @Composable
 internal fun LogPage(controller: LogController) {
     val state by controller.state.collectAsState()
+    val link = rememberPageLink(controller, ::sharedOf)
     val texts = EngineTexts.settings.log
     (val verbosity, val keeping, val isReadable) = state.protocol
     SettingsForm(title = texts.title, isFailed = state.isFailed) {
@@ -46,6 +52,9 @@ internal fun LogPage(controller: LogController) {
         VerbosityField(verbosity = verbosity, onChange = controller::record)
         if (keeping == null) Notice(texts.unsaved)
         keeping?.let { keeping -> KeepingFields(keeping = keeping, controller = controller) }
+        PluginSections(Slots.Log.Section) { access ->
+            PluginLogPage(link = link, access = access, controller = controller)
+        }
     }
 }
 

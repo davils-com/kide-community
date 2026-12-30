@@ -17,23 +17,36 @@
 package com.davils.kide.engine.core.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.davils.kide.engine.core.presentation.composable.slot.Contribution
+import com.davils.kide.engine.core.presentation.composable.slot.LocalContributions
+import com.davils.kide.engine.core.presentation.composable.slot.NoContributions
 import com.davils.kide.engine.core.presentation.window.project.PROJECT_WINDOW
 import com.davils.kide.engine.core.presentation.window.project.ProjectShell
 import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
 import com.davils.kide.engine.core.presentation.window.settings.SettingsShell
+import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
+import com.davils.kide.engine.core.presentation.window.start.StartShell
 import com.davils.kiro.application.addon.navigation.shell.PlainShell
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.ShellScope
+import com.davils.kiro.application.core.domain.LiveValue
 
-internal object EngineShell : Shell {
+internal class EngineShell(
+    private val contributions: () -> LiveValue<List<Contribution<*>>> = { NoContributions },
+) : Shell {
     private val plain: Shell = PlainShell()
-    private val shells: Map<String, Shell> = mapOf(SETTINGS_WINDOW to SettingsShell, PROJECT_WINDOW to ProjectShell)
+    private val shells: Map<String, Shell> = mapOf(
+        START_WINDOW to StartShell,
+        SETTINGS_WINDOW to SettingsShell,
+        PROJECT_WINDOW to ProjectShell,
+    )
 
     @Composable
     override fun ShellScope.Content() {
         val shell = shells[window.kind.id] ?: plain
         val scope = this
-        with(shell) { scope.Content() }
+        CompositionLocalProvider(LocalContributions provides contributions()) { with(shell) { scope.Content() } }
     }
 
     override fun toString(): String = "EngineShell"

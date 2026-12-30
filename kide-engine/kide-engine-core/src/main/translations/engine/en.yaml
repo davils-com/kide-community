@@ -191,6 +191,8 @@ settings:
     capability:
       # What a plugin may do: use the files of Kide.
       files: Reads and writes files of Kide
+      # What a plugin may do: use the pages of Kide, such as open a project from the list.
+      pages: Acts on the pages of Kide as you do
       # What a plugin may do: use the files of the projects the user opened.
       projects: Reads and writes in open projects
     offer:
@@ -254,6 +256,8 @@ settings:
       stillNeeded: 'These plugins still need it: {$plugins :string}'
       # The plugin did not start or stop.
       failed: The plugin could not be started or stopped. The log says more.
+      # A window failed while the plugin showed something in it.
+      crashed: A window failed while this plugin added something to it. That stays out until you switch the plugin off and on again.
       # The change could not be written to the disk.
       notSaved: The change could not be saved.
 
@@ -309,6 +313,18 @@ start:
     now: Just now
     # The name of the button that takes a project off the list, for a screen reader.
     remove: 'Remove {$project :string} from the list'
+    column:
+      # The heading of the column with the names of the projects.
+      name: Name
+      # The heading of the column with the directories of the projects.
+      place: Location
+      # The heading of the column that says when a project was opened last.
+      opened: Opened
+    order:
+      # Tells a screen reader that the table is sorted by a column from the first to the last.
+      ascending: ascending
+      # Tells a screen reader that the table is sorted by a column from the last to the first.
+      descending: descending
     none:
       # Shown while the user has opened no project.
       title: No projects yet

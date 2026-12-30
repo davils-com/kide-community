@@ -16,15 +16,14 @@
 
 package com.davils.kide.engine.core.presentation.window.project.composable
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.davils.kide.engine.core.presentation.composable.frame.pageFrame
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.ui.components.alert.Alert
@@ -46,12 +45,9 @@ internal fun MissingNotice(controller: ProjectController) {
     val state by controller.state.collectAsState()
     val project = state.project?.takeIf { found -> found.isMissing } ?: return
     val texts = EngineTexts.project
-    val spacing = Theme.current.spacing
+    val frame = pageFrame().padding(vertical = Theme.current.spacing(steps = 3f))
     Alert(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(spacing(steps = 3f))
-            .semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = frame.semantics { liveRegion = LiveRegionMode.Polite },
         variant = AlertVariant.Warning,
         icon = Lucide.Info,
         action = {

@@ -45,6 +45,14 @@ internal class ProjectsController(
         update { state -> state.copy(query = query) }
     }
 
+    fun sort(column: ProjectColumn) {
+        update { state -> state.copy(order = state.order.by(column)) }
+    }
+
+    fun arrange(order: ProjectOrder) {
+        update { state -> state.copy(order = order) }
+    }
+
     fun open(path: String) {
         val isBegun = updateIf({ state -> !state.isBusy }) { state ->
             state.copy(isBusy = true, problem = null, typed = null)

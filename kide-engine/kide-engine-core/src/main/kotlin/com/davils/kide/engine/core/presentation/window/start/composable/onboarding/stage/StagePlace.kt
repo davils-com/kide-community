@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.presentation.window.SPLASH_WINDOW_SIZE
+import com.davils.kide.engine.core.presentation.window.start.START_WINDOW_SIZE
 import com.davils.kiro.ui.motion.art.swarm.SwarmFigure
 
 internal val WIDE: Dp = 900.dp
@@ -34,6 +35,8 @@ private const val PLAY_Y: Float = 0.48f
 private const val PLAY_SIZE: Float = 0.88f
 private const val ABOVE: Float = -0.7f
 
+internal val STAGE: DpSize = START_WINDOW_SIZE
+
 private val SPLASH_PANEL: Dp = SPLASH_WINDOW_SIZE.width / 2
 private val SPLASH_DROP: Dp = (-4).dp
 
@@ -44,10 +47,11 @@ internal fun SwarmFigure.at(place: StagePlace): SwarmFigure =
 
 internal fun placeOf(act: StageAct, stage: DpSize, direction: LayoutDirection): StagePlace {
     val side = sideOf(width = stage.width, direction = direction)
+    val size = PLAY_SIZE * shareOf(kept = STAGE.height, whole = minOf(a = stage.width, b = stage.height))
     return when (act) {
         StageAct.Arrival -> arrivalOn(stage = stage, direction = direction)
-        StageAct.Play -> StagePlace(center = Offset(x = side, y = PLAY_Y), size = PLAY_SIZE)
-        StageAct.Departure -> StagePlace(center = Offset(x = side, y = ABOVE), size = PLAY_SIZE)
+        StageAct.Play -> StagePlace(center = Offset(x = side, y = PLAY_Y), size = size)
+        StageAct.Departure -> StagePlace(center = Offset(x = side, y = ABOVE), size = size)
     }
 }
 
@@ -67,8 +71,11 @@ private fun arrivalOn(stage: DpSize, direction: LayoutDirection): StagePlace {
 
 private fun sideOf(width: Dp, direction: LayoutDirection): Float {
     if (width < WIDE) return CENTER
+    val aside = (ASIDE - CENTER) * shareOf(kept = STAGE.width, whole = width)
     return when (direction) {
-        LayoutDirection.Ltr -> ASIDE
-        LayoutDirection.Rtl -> 1f - ASIDE
+        LayoutDirection.Ltr -> CENTER + aside
+        LayoutDirection.Rtl -> CENTER - aside
     }
 }
+
+private fun shareOf(kept: Dp, whole: Dp): Float = (kept / whole.coerceAtLeast(minimumValue = 1.dp)).coerceAtMost(1f)

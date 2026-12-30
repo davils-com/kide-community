@@ -26,6 +26,8 @@ import com.davils.kore.kheck.log
 import com.davils.kore.kheck.record.LogEventBuilder
 import com.davils.kore.kheck.warn
 
+private const val PLUGIN: String = "plugin"
+
 internal class PluginLog(private val logger: Logger) {
     fun start(isSafeMode: Boolean, isUnsignedAllowed: Boolean) {
         logger.log(levelOf(isSafeMode || isUnsignedAllowed)) {
@@ -57,9 +59,17 @@ internal class PluginLog(private val logger: Logger) {
 
     fun failed(plugin: String, reason: String) {
         logger.warn {
-            field(name = "plugin", value = plugin)
+            field(name = PLUGIN, value = plugin)
             field(name = "reason", value = reason)
             "A plugin could not be started or stopped"
+        }
+    }
+
+    fun crashed(plugin: String, failure: String) {
+        logger.warn {
+            field(name = PLUGIN, value = plugin)
+            field(name = "failure", value = failure)
+            "A window failed, and what a plugin adds to the pages was taken out"
         }
     }
 
@@ -86,7 +96,7 @@ internal class PluginLog(private val logger: Logger) {
     private fun write(message: String, plugin: String?, fault: PluginFault?, fields: LogEventBuilder.() -> Unit) {
         val kind = fault?.kind
         logger.log(levelOf(kind != null)) {
-            field(name = "plugin", value = plugin)
+            field(name = PLUGIN, value = plugin)
             field(name = "fault", value = kind?.name)
             fields()
             message

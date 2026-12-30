@@ -21,6 +21,7 @@ import com.davils.katalog.core.write
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kide.sdk.core.settings.SettingsOption
+import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.translation.core.message.Message
 import kotlinx.io.bytestring.encodeToByteString
 
@@ -48,4 +49,8 @@ internal class NotePlugin : Plugin<Note>({
         text(path = "notes/$name.md", text = note.text)
     }
     tray { note -> item(label = note.text, onClick = {}) }
+    inject(Slots.Projects.Section) { note ->
+        val state = this.page.state.value
+        BasicText("${note.text} of ${state.projects.size}")
+    }
 })
