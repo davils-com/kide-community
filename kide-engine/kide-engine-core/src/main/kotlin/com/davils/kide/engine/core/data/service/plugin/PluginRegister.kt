@@ -19,9 +19,12 @@ package com.davils.kide.engine.core.data.service.plugin
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kide.engine.core.data.dto.plugin.InstalledRecord
 import com.davils.kide.engine.core.data.dto.plugin.RegisterRecord
+import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
 import com.davils.kide.engine.core.infrastructure.archive.PublisherTrust
 import com.davils.kide.engine.core.infrastructure.archive.Signature
 import com.davils.kide.engine.core.infrastructure.isSaved
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.liveValueOf
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.konfig.store.Config
@@ -30,8 +33,10 @@ import com.davils.krypt.core.encoding.Base64
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.x509.Certificate
 import com.davils.krypt.x509.Certificates
+import kotlinx.coroutines.flow.map
 
 private const val POLICY: String = "policy"
+private const val UNSIGNED: String = "unsigned"
 
 internal val pluginsConfiguration: ConfigDefinition<RegisterRecord> = configuration(id = "plugins")
 
@@ -47,8 +52,10 @@ internal class PluginRegister(
     val isUserTrustAllowed: Boolean
         get() = enforced("userTrust", current.policy.isUserTrustAllowed, unset = true)
 
-    override val isUnsignedAllowed: Boolean
-        get() = isUnsignedRequested && enforced("unsigned", current.policy.isUnsignedAllowed, unset = true)
+    val unsigned: LiveValue<UnsignedRecord> =
+        liveValueOf(changes = config.value.map(::unsignedOf)) { unsignedOf(config.value.value) }
+
+    override val isUnsignedAllowed: Boolean get() = unsigned.current().isAllowed
 
     override fun anchors(): List<Certificate> {
         val named = enforced("publishers", current.policy.publishers, unset = emptyList())
@@ -77,6 +84,9 @@ internal class PluginRegister(
         return save { record -> record.copy(publishers = record.publishers + publisher) }
     }
 
+    suspend fun allowUnsigned(isAllowed: Boolean): Boolean =
+        save { record -> record.copy(isUnsignedAllowed = isAllowed) }
+
     suspend fun forgetUnused() {
         val _ = save(::used)
     }
@@ -85,6 +95,13 @@ internal class PluginRegister(
         save { record -> record.copy(installed = record.installed + (id to plugin)) }
 
     suspend fun remove(id: String): Boolean = save { record -> used(record.copy(installed = record.installed - id)) }
+
+    private fun unsignedOf(record: RegisterRecord): UnsignedRecord = UnsignedRecord(
+        isChosen = record.isUnsignedAllowed,
+        isRequested = isUnsignedRequested,
+        isForbidden = !enforced(UNSIGNED, record.policy.isUnsignedAllowed, unset = true),
+        isEnforced = config.isEnforced(JsonPointer.of(UNSIGNED)),
+    )
 
     private suspend fun save(change: (RegisterRecord) -> RegisterRecord): Boolean {
         val result = config.update(transform = change)

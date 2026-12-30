@@ -18,9 +18,11 @@ package com.davils.kide.engine.core.data.repository.plugin
 
 import com.davils.kaddon.archive.ArchiveLimits
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
+import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
 import com.davils.kide.engine.core.data.mapper.plugin.CandidateMapper
 import com.davils.kide.engine.core.data.mapper.plugin.PluginMapper
 import com.davils.kide.engine.core.data.mapper.plugin.RefusalMapper
+import com.davils.kide.engine.core.data.mapper.plugin.UnsignedMapper
 import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.domain.model.plugin.PluginCandidate
 import com.davils.kide.engine.core.domain.model.plugin.PluginOverview
@@ -29,10 +31,11 @@ import com.davils.kide.sdk.manifest.icon.PluginIcon
 import com.davils.kiro.application.core.data.Repository
 import com.davils.kiro.application.core.data.toDomainList
 import com.davils.kiro.application.core.domain.LiveValue
-import com.davils.kiro.application.core.domain.map
+import com.davils.kiro.application.core.domain.liveValueOf
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.size.DataSize
 import com.davils.kore.core.size.bytes
+import kotlinx.coroutines.flow.combine
 import kotlinx.io.bytestring.ByteString
 
 private val LARGEST: DataSize = ArchiveLimits.DEFAULT.archiveBytes.bytes
@@ -42,8 +45,12 @@ internal class PluginRepository(
     private val plugin: PluginMapper = PluginMapper(),
     private val candidate: CandidateMapper = CandidateMapper(),
     private val refusal: RefusalMapper = RefusalMapper(),
+    private val unsigned: UnsignedMapper = UnsignedMapper(),
 ) : Repository<PluginSource>(source) {
-    val overview: LiveValue<PluginOverview> = source.records.map(::overviewOf)
+    val overview: LiveValue<PluginOverview> =
+        liveValueOf(changes = combine(source.records.changes, source.unsigned.changes, ::overviewOf)) {
+            overviewOf(records = source.records.current(), allowance = source.unsigned.current())
+        }
 
     fun icons(): Map<String, PluginIcon?> = overview.current().plugins.associate { plugin -> plugin.id to plugin.icon }
 
@@ -63,15 +70,20 @@ internal class PluginRepository(
         return fault?.let(refusal::toDomain)
     }
 
+    suspend fun allowUnsigned(isAllowed: Boolean): Refusal? {
+        val fault = source.allowUnsigned(isAllowed)
+        return fault?.let(refusal::toDomain)
+    }
+
     suspend fun uninstall(id: String, isErasing: Boolean): Refusal? {
         val fault = source.uninstall(id = id, isErasing = isErasing)
         return fault?.let(refusal::toDomain)
     }
 
-    private fun overviewOf(records: List<PluginRecord>): PluginOverview = PluginOverview(
+    private fun overviewOf(records: List<PluginRecord>, allowance: UnsignedRecord): PluginOverview = PluginOverview(
         plugins = plugin.toDomainList(records),
         largest = LARGEST,
         isSafeMode = source.isSafeMode,
-        isUnsignedAllowed = source.isUnsignedAllowed,
+        unsigned = unsigned.toDomain(allowance),
     )
 }

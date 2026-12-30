@@ -26,6 +26,8 @@ import com.davils.kide.engine.core.presentation.window.settings.composable.plugi
 import com.davils.kide.engine.core.presentation.window.settings.composable.plugin.PluginDrop
 import com.davils.kide.engine.core.presentation.window.settings.composable.plugin.PluginItem
 import com.davils.kide.engine.core.presentation.window.settings.composable.plugin.RemoveDialog
+import com.davils.kide.engine.core.presentation.window.settings.composable.plugin.UnsignedDialog
+import com.davils.kide.engine.core.presentation.window.settings.composable.plugin.UnsignedField
 import com.davils.kide.engine.core.presentation.window.settings.composable.plugin.textOf
 import com.davils.kide.engine.core.presentation.window.settings.composable.search.Findable
 import com.davils.kide.engine.core.presentation.window.settings.composable.search.LocalSearchedPage
@@ -47,7 +49,7 @@ internal fun PluginsPage(controller: PluginsController) {
     val texts = EngineTexts.settings.plugins
     SettingsForm(title = texts.title, isFailed = false) {
         if (state.isSafeMode) Notice(texts.safeMode)
-        if (state.isUnsignedAllowed) Notice(texts.unsignedAllowed)
+        if (state.unsigned.isRequested) Notice(texts.unsignedAllowed)
         if (LocalSearchedPage.current.isWhole) PluginDrop(controller = controller, isEnabled = !state.isBusy)
         state.refusal?.let { refusal -> RefusalAlert(refusal) }
         if (state.plugins.isEmpty()) Text(texts.none.text())
@@ -58,7 +60,9 @@ internal fun PluginsPage(controller: PluginsController) {
                 }
             }
         }
+        UnsignedField(choice = state.unsigned.choice, isEnabled = !state.isBusy, controller = controller)
     }
+    UnsignedDialog(isOpen = state.isAsking, controller = controller)
     InstallDialog(offer = state.offer, controller = controller)
     RemoveDialog(plugin = state.leaving, controller = controller)
 }

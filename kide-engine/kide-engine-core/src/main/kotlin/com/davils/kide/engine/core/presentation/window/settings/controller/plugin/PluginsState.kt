@@ -19,6 +19,7 @@ package com.davils.kide.engine.core.presentation.window.settings.controller.plug
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
 import com.davils.kide.engine.core.domain.model.plugin.PluginOverview
 import com.davils.kide.engine.core.domain.model.plugin.Refusal
+import com.davils.kide.engine.core.domain.model.plugin.UnsignedPlugins
 import com.davils.kiro.application.core.controller.ControllerState
 
 internal data class PluginsState(
@@ -27,10 +28,11 @@ internal data class PluginsState(
     val leaving: InstalledPlugin? = null,
     val refusal: Refusal? = null,
     val isBusy: Boolean = false,
+    val isAsking: Boolean = false,
 ) : ControllerState {
     val plugins: List<InstalledPlugin> get() = overview.plugins
 
     val isSafeMode: Boolean get() = overview.isSafeMode
 
-    val isUnsignedAllowed: Boolean get() = overview.isUnsignedAllowed
+    val unsigned: UnsignedPlugins get() = overview.unsigned
 }

@@ -19,6 +19,7 @@ package com.davils.kide.engine.core.data.source.plugin
 import com.davils.kide.engine.core.data.dto.plugin.CandidateRecord
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
+import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
 import com.davils.kiro.application.core.data.DataSource
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kore.core.outcome.Outcome
@@ -26,14 +27,16 @@ import kotlinx.io.bytestring.ByteString
 
 internal interface PluginSource : DataSource {
     val records: LiveValue<List<PluginRecord>>
+    val unsigned: LiveValue<UnsignedRecord>
     val isSafeMode: Boolean
-    val isUnsignedAllowed: Boolean
 
     suspend fun inspect(archive: ByteString): Outcome<CandidateRecord, PluginFault>
 
     suspend fun install(archive: ByteString, isTrusting: Boolean): PluginFault?
 
     suspend fun enable(id: String, isEnabled: Boolean): PluginFault?
+
+    suspend fun allowUnsigned(isAllowed: Boolean): PluginFault?
 
     suspend fun uninstall(id: String, isErasing: Boolean): PluginFault?
 

@@ -31,8 +31,11 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -45,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
+import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.fixture.Dragged
@@ -64,6 +68,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import java.io.File
 
+private const val QUESTION: String = "Allow unsigned plugins?"
 private const val DROP: String = "Drop a plugin from this computer here, or click to choose a file."
 private const val INSTALL: String = "Install Ping 1.1.0?"
 private const val TRUST: String = "Trust and install"
@@ -127,6 +132,14 @@ private fun ComposeUiTest.awaitText(text: String) {
 }
 
 @OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.awaitGone(text: String) {
+    waitUntil(timeoutMillis = PATIENCE) {
+        val shown = onAllNodes(hasText(text))
+        shown.fetchSemanticsNodes().isEmpty()
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
 class PluginsPageTest : FunSpec({
     context("the page of the plugins") {
         test("shows what is installed, with the icon the plugin brings") {
@@ -143,7 +156,7 @@ class PluginsPageTest : FunSpec({
         }
 
         test("says when nothing is installed, and warns of the switches of the start") {
-            showing(PluginMock(isSafeMode = true, isUnsignedAllowed = true)) {
+            showing(PluginMock(isSafeMode = true, allowance = UnsignedRecord(isRequested = true))) {
                 onNodeWithText(NONE).assertIsDisplayed()
                 onNodeWithText("Kide was started in safe mode.", substring = true).assertIsDisplayed()
                 onNodeWithText("Kide accepts unsigned plugins", substring = true).assertIsDisplayed()
@@ -239,6 +252,33 @@ class PluginsPageTest : FunSpec({
             showing(PluginMock()) {
                 drop(archive) shouldBe true
                 awaitText("The file is not a plugin for Kide.")
+            }
+        }
+    }
+
+    context("the switch for unsigned plugins") {
+        test("asks before it is turned on, but not before it is turned off") {
+            val source = PluginMock()
+            showing(source) {
+                onNode(isToggleable()).performClick()
+                awaitText(QUESTION)
+                onNodeWithText("Cancel").performClick()
+                awaitGone(QUESTION)
+                source.unsigned.current().isAllowed shouldBe false
+                onNode(isToggleable()).performClick()
+                awaitText(QUESTION)
+                onNodeWithText("Allow").performClick()
+                waitUntil(timeoutMillis = PATIENCE) { source.unsigned.current().isAllowed }
+                onNode(isToggleable()).performClick()
+                waitUntil(timeoutMillis = PATIENCE) { !source.unsigned.current().isAllowed }
+            }
+        }
+
+        test("is locked where the administrator forbids them") {
+            showing(PluginMock(allowance = UnsignedRecord(isChosen = true, isForbidden = true))) {
+                val switch = onNode(isToggleable())
+                switch.assertIsOff()
+                switch.assertIsNotEnabled()
             }
         }
     }

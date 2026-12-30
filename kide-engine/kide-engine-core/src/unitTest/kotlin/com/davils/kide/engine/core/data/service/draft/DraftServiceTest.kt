@@ -132,6 +132,18 @@ class DraftServiceTest : FunSpec({
             drafted.records.current() shouldBe listOf(PingRecord)
         }
 
+        test("allows unsigned plugins when it is applied") {
+            val draft = DraftService()
+            val source = PluginMock()
+            val drafted = PluginDraftService(source = source, draft = draft)
+            drafted.allowUnsigned(true) shouldBe null
+            drafted.unsigned.current().isAllowed shouldBe true
+            source.unsigned.current().isAllowed shouldBe false
+            draft.records.current() shouldBe DraftRecord(changes = 1)
+            draft.apply() shouldBe true
+            source.unsigned.current().isAllowed shouldBe true
+        }
+
         test("forgets the switch of a removed plugin") {
             val draft = DraftService()
             val drafted = PluginDraftService(source = PluginMock(plugins = listOf(PingRecord)), draft = draft)

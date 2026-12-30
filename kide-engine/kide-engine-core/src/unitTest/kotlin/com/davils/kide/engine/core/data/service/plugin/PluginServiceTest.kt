@@ -18,11 +18,13 @@ package com.davils.kide.engine.core.data.service.plugin
 
 import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
+import com.davils.kide.engine.core.domain.model.Setting
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
 import com.davils.kide.engine.core.domain.model.plugin.PluginCandidate
 import com.davils.kide.engine.core.domain.model.plugin.PluginStatus
 import com.davils.kide.engine.core.domain.model.plugin.Refusal
 import com.davils.kide.engine.core.domain.model.plugin.RefusalReason
+import com.davils.kide.engine.core.domain.model.plugin.UnsignedPlugins
 import com.davils.kide.engine.core.fixture.PluginArchives
 import com.davils.kide.engine.core.fixture.await
 import com.davils.kide.engine.core.fixture.configFile
@@ -274,8 +276,10 @@ class PluginServiceTest : FunSpec({
             val options = PluginOptions(isUnsignedAllowed = true)
             running(root = tempdir(), shared = shared, options = options) { application ->
                 val plugins = application.plugins
-                plugins.overview.current().isUnsignedAllowed shouldBe false
+                plugins.overview.current().unsigned shouldBe UnsignedPlugins(choice = Setting(false, isEnforced = true))
                 plugins.refusalOf(archives.signed()) shouldBe RefusalReason.Blocked
+                plugins.refusalOf(archives.unsigned(id = OTHER)) shouldBe RefusalReason.Unsigned
+                plugins.allowUnsigned(true) shouldBe null
                 plugins.refusalOf(archives.unsigned(id = OTHER)) shouldBe RefusalReason.Unsigned
             }
         }
@@ -290,6 +294,65 @@ class PluginServiceTest : FunSpec({
                 val _ = plugins.await { found -> found.isNotEmpty() }
                 plugins.uninstall(id = PluginArchives.NOTE, isErasing = true) shouldBe null
                 plugins.offered(archives.signed()).isTrusted shouldBe false
+            }
+        }
+    }
+
+    context("an unsigned plugin") {
+        test("runs once the user allows it, also after a restart, and stops when that ends") {
+            val root = tempdir()
+            val archives = PluginArchives.create()
+            running(root) { application ->
+                val plugins = application.plugins
+                plugins.refusalOf(archives.unsigned()) shouldBe RefusalReason.Unsigned
+                plugins.allowUnsigned(true) shouldBe null
+                val overview = plugins.overview.current()
+                overview.unsigned.choice shouldBe Setting(true)
+                plugins.install(archive = archives.unsigned(), isTrusting = false) shouldBe null
+                plugins.only().status shouldBe PluginStatus.Running
+            }
+            running(root) { application ->
+                val plugins = application.plugins
+                val _ = plugins.await { found -> found.any { plugin -> plugin.status == PluginStatus.Running } }
+                plugins.allowUnsigned(false) shouldBe null
+                plugins.only().status shouldBe PluginStatus.Failed
+                plugins.only().refusal shouldBe Refusal(RefusalReason.Unsigned)
+                plugins.enable(id = PluginArchives.NOTE, isEnabled = true)?.reason shouldBe RefusalReason.Unsigned
+                plugins.allowUnsigned(true) shouldBe null
+                plugins.only().status shouldBe PluginStatus.Running
+            }
+        }
+
+        test("stops those that need it as well, and brings them back") {
+            val archives = PluginArchives.create()
+            running(tempdir()) { application ->
+                val plugins = application.plugins
+                plugins.allowUnsigned(true) shouldBe null
+                plugins.install(archive = archives.unsigned(), isTrusting = false) shouldBe null
+                val needs = "dependencies: [{ id: ${PluginArchives.NOTE}, range: ^1.0 }]"
+                val needy = archives.unsigned(id = OTHER, lines = listOf("sdk: ^1.0", needs))
+                plugins.trusting(archives.signed(needy)) shouldBe null
+                val needed = Refusal(RefusalReason.StillNeeded, plugins = listOf(OTHER))
+                plugins.enable(id = PluginArchives.NOTE, isEnabled = false) shouldBe needed
+                plugins.allowUnsigned(false) shouldBe null
+                val refusals = plugins.installed.associate { plugin -> plugin.id to plugin.refusal }
+                refusals shouldBe mapOf(
+                    PluginArchives.NOTE to Refusal(RefusalReason.Unsigned),
+                    OTHER to Refusal(RefusalReason.MissingPlugin, plugins = listOf(PluginArchives.NOTE)),
+                )
+                plugins.allowUnsigned(true) shouldBe null
+                val states = plugins.installed.map { plugin -> plugin.status }
+                states.toSet() shouldBe setOf(PluginStatus.Running)
+            }
+        }
+
+        test("leaves the signed ones alone") {
+            val archives = PluginArchives.create()
+            running(tempdir()) { application ->
+                val plugins = application.plugins
+                plugins.trusting(archives.signed()) shouldBe null
+                listOf(true, false).forEach { isAllowed -> plugins.allowUnsigned(isAllowed) shouldBe null }
+                plugins.only().status shouldBe PluginStatus.Running
             }
         }
     }

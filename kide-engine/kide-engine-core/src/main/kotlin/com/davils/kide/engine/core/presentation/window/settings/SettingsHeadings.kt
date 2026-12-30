@@ -31,6 +31,6 @@ internal val SettingsHeadings: Map<Route, List<Message>> = EngineTexts.settings.
         ),
         LanguageRoute to listOf(language.title, language.label),
         LogRoute to listOf(log.title, log.level.label, log.days.label, log.size.label, log.location),
-        PluginsRoute to listOf(plugins.title),
+        PluginsRoute to listOf(plugins.title, plugins.unsignedPlugins.label),
     )
 }

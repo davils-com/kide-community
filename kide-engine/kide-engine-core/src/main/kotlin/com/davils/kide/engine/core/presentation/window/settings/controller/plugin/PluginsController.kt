@@ -19,6 +19,7 @@ package com.davils.kide.engine.core.presentation.window.settings.controller.plug
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
 import com.davils.kide.engine.core.domain.model.plugin.Refusal
 import com.davils.kide.engine.core.domain.model.plugin.RefusalReason
+import com.davils.kide.engine.core.domain.usecase.plugin.AllowUnsignedPlugins
 import com.davils.kide.engine.core.domain.usecase.plugin.EnablePlugin
 import com.davils.kide.engine.core.domain.usecase.plugin.EnablePluginInput
 import com.davils.kide.engine.core.domain.usecase.plugin.InspectPlugin
@@ -41,6 +42,7 @@ internal class PluginsController(
     private val installPlugin: InstallPlugin,
     private val enablePlugin: EnablePlugin,
     private val uninstallPlugin: UninstallPlugin,
+    private val allowUnsignedPlugins: AllowUnsignedPlugins,
 ) : StatefulController<PluginsState>(initial = PluginsState(watchPlugins().current())) {
     override suspend fun onStart() {
         observe(watchPlugins().changes) { state, overview -> state.copy(overview = overview) }
@@ -64,6 +66,16 @@ internal class PluginsController(
         work { refuse(enablePlugin(EnablePluginInput(id = plugin.id, isEnabled = isEnabled))) }
     }
 
+    fun allowUnsigned(isAllowed: Boolean) {
+        update { state -> state.copy(isAsking = isAllowed) }
+        if (!isAllowed) work { refuse(allowUnsignedPlugins(false)) }
+    }
+
+    fun confirmUnsigned() {
+        update { state -> state.copy(isAsking = false) }
+        work { refuse(allowUnsignedPlugins(true)) }
+    }
+
     fun leave(plugin: InstalledPlugin) {
         update { state -> state.copy(leaving = plugin) }
     }
@@ -75,7 +87,7 @@ internal class PluginsController(
     }
 
     fun dismiss() {
-        update { state -> state.copy(offer = null, leaving = null) }
+        update { state -> state.copy(offer = null, leaving = null, isAsking = false) }
     }
 
     private suspend fun read(file: TransferFile) {

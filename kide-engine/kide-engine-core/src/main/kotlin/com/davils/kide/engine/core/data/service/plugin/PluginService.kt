@@ -23,6 +23,7 @@ import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.InstalledRecord
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
+import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
 import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.infrastructure.archive.PublisherVerifier
 import com.davils.kide.engine.core.infrastructure.archive.Signature
@@ -64,15 +65,14 @@ internal class PluginService(
 
     override val records: LiveValue<List<PluginRecord>> = list.records.asLiveValue()
 
-    override val isUnsignedAllowed: Boolean get() = register.isUnsignedAllowed
+    override val unsigned: LiveValue<UnsignedRecord> = register.unsigned
 
     suspend fun start() {
         changed {
             val unknown = register.installed.filterKeys { id -> list.find(id) == null }
             val stored = unknown.map { (id, installed) -> gate.stored(id, installed) }
-            log.start(isSafeMode = isSafeMode, isUnsignedAllowed = isUnsignedAllowed)
-            stored.forEach { plugin -> list.show(recordOf(plugin)) }
-            runner.loadAll(stored.filter { plugin -> plugin.installed.isEnabled && plugin.fault == null })
+            log.start(isSafeMode = isSafeMode, isUnsignedAllowed = register.isUnsignedAllowed)
+            run(stored)
             list.records.value.forEach { record -> log.found(record) }
         }
     }
@@ -111,6 +111,13 @@ internal class PluginService(
             log.enabled(id = id, isEnabled = isEnabled, fault = fault)
             fault
         }
+    }
+
+    override suspend fun allowUnsigned(isAllowed: Boolean): PluginFault? = changed {
+        val fault = PluginFault(FaultKind.NotSaved).takeUnless { register.allowUnsigned(isAllowed) }
+        log.unsigned(isAllowed = isAllowed, fault = fault)
+        if (fault == null) review()
+        fault
     }
 
     override suspend fun uninstall(id: String, isErasing: Boolean): PluginFault? = changed {
@@ -171,6 +178,24 @@ internal class PluginService(
         return fault
     }
 
+    private suspend fun run(plugins: List<StoredPlugin>) {
+        plugins.forEach { plugin -> list.show(recordOf(plugin)) }
+        runner.loadAll(plugins.filter { plugin -> plugin.installed.isEnabled && plugin.fault == null })
+    }
+
+    private suspend fun review() {
+        val running = list.records.value.filter { record -> record.isRunning && record.publisher == null }
+        val refused = running.takeUnless { register.isUnsignedAllowed }.orEmpty()
+        refused.forEach { record -> runner.halt(record.id) }
+        val waiting = list.records.value.filter { record ->
+            val kind = record.fault?.kind
+            record.isEnabled && !record.isRunning && (kind == null || kind in RECONSIDERED)
+        }
+        val ids = waiting.map { record -> record.id }
+        val installed = register.installed.filterKeys { id -> id in ids }
+        run(installed.map { (id, plugin) -> gate.stored(id, plugin) })
+    }
+
     private suspend fun discard(digest: String) {
         val isUsed = register.installed.values.any { installed -> installed.digest == digest }
         if (!isUsed) store.delete(digest)
@@ -208,4 +233,8 @@ internal class PluginService(
 
     private suspend fun <T> changed(change: suspend () -> T): T =
         withContext(NonCancellable) { changing.withLock { change() } }
+
+    private companion object {
+        val RECONSIDERED: Set<FaultKind> = setOf(FaultKind.Unsigned, FaultKind.MissingPlugin)
+    }
 }

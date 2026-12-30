@@ -38,6 +38,7 @@ import com.davils.kide.engine.core.domain.usecase.log.ChooseVerbosity
 import com.davils.kide.engine.core.domain.usecase.log.LimitLogAge
 import com.davils.kide.engine.core.domain.usecase.log.LimitLogSize
 import com.davils.kide.engine.core.domain.usecase.log.WatchProtocol
+import com.davils.kide.engine.core.domain.usecase.plugin.AllowUnsignedPlugins
 import com.davils.kide.engine.core.domain.usecase.plugin.ChangePluginSettings
 import com.davils.kide.engine.core.domain.usecase.plugin.EnablePlugin
 import com.davils.kide.engine.core.domain.usecase.plugin.InspectPlugin
@@ -86,6 +87,7 @@ internal fun pluginsControllerOf(repository: PluginRepository): PluginsControlle
     installPlugin = InstallPlugin(repository),
     enablePlugin = EnablePlugin(repository),
     uninstallPlugin = UninstallPlugin(repository),
+    allowUnsignedPlugins = AllowUnsignedPlugins(repository),
 )
 
 internal fun <T> pluginSettingsControllerOf(repository: PluginSettingsRepository<T>): PluginSettingsController<T> =

@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.data.service.draft
 
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
+import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
 import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kiro.application.core.data.Service
 import com.davils.kiro.application.core.domain.LiveValue
@@ -26,10 +27,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 
+private const val UNSIGNED: String = "unsigned"
+
 internal class PluginDraftService(private val source: PluginSource, draft: DraftService) :
     PluginSource by source,
     Service {
     private val drafted: DraftedRecords<List<PluginRecord>> = DraftedRecords(stored = source.records, draft = draft)
+
+    private val allowance: DraftedRecords<UnsignedRecord> = DraftedRecords(stored = source.unsigned, draft = draft)
 
     private val refusals: MutableStateFlow<Map<String, PluginFault>> = MutableStateFlow(emptyMap())
 
@@ -38,12 +43,20 @@ internal class PluginDraftService(private val source: PluginSource, draft: Draft
             explained(plugins = drafted.records.current(), refusals = refusals.value)
         }
 
+    override val unsigned: LiveValue<UnsignedRecord> = allowance.records
+
     override suspend fun enable(id: String, isEnabled: Boolean): PluginFault? {
         val save = suspend { isSwitched(id = id, isEnabled = isEnabled) }
         refusals.update { kept -> kept - id }
         val _ = drafted.write(name = id, save = save) { plugins ->
             plugins.map { plugin -> plugin.copy(isEnabled = isEnabled).takeIf { plugin.id == id } ?: plugin }
         }
+        return null
+    }
+
+    override suspend fun allowUnsigned(isAllowed: Boolean): PluginFault? {
+        val save = suspend { source.allowUnsigned(isAllowed) == null }
+        val _ = allowance.write(name = UNSIGNED, save = save) { record -> record.copy(isChosen = isAllowed) }
         return null
     }
 

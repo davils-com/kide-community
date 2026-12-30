@@ -48,11 +48,18 @@ its own and has no HTTP client, and the SDK offers none. Its attack surface is i
   is built in yet.
 - **An expired certificate stops a plugin**, because Kide reads no timestamp of a signature. The publisher signs the
   plugin again with a new one. Kide asks no server whether a certificate was revoked; block it in the policy.
-- **Unsigned plugins** run only when Kide was started with `--allow-unsigned-plugins`, which is meant for their
-  development and which a policy forbids. Kide says so on the page of the plugins and in the log.
+- **Unsigned plugins** run only when the user allows them in the settings, which asks first, or when Kide was started with
+  `--allow-unsigned-plugins`. Both are off at first and meant for the development of plugins. `unsigned: false` in the
+  policy forbids both. Whoever turns the setting off stops every unsigned plugin that runs, and those that need one. Kide
+  says so on the page of the plugins and in the log. Without a signature nobody can say where a plugin comes from; Kide
+  still notices when its file was changed after the installation.
 - **Kide downloads no plugins** and has no updates of its own for them. They come from files on this computer.
 - **The policy lies where only an administrator can write**, see
   [For administrators](README.md#plugins-for-administrators). A key `policy` in the file of a user has no effect.
+- **A notice may hold anything a plugin says.** Kide shows it as text, keeps at most 200 until it ends and writes neither
+  its title nor its text into the log or into a file.
+- **The arrangement of a project** names the pages that were open, with the values in their addresses. It lies with the
+  files of the user, never in the project, and goes with its entry in the list.
 - **The log records every decision**: what was found at a start, installed, switched, removed, trusted and refused, with
   the version and the digest of the plugin.
 - **The log goes to the standard error stream** and names ids, states and counts, never a secret or the message of an

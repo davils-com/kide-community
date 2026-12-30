@@ -26,7 +26,7 @@ import com.davils.kiro.ui.core.translation.text
 @Composable
 internal fun textOf(refusal: Refusal): String = messageOf(refusal).text()
 
-private fun messageOf(refusal: Refusal): Message {
+internal fun messageOf(refusal: Refusal): Message {
     val texts = EngineTexts.settings.plugins.refusal
     val plugins = refusal.plugins.joinToString()
     val messages = mapOf(

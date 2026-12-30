@@ -23,5 +23,5 @@ internal data class PluginOverview(
     val plugins: List<InstalledPlugin>,
     val largest: DataSize,
     val isSafeMode: Boolean = false,
-    val isUnsignedAllowed: Boolean = false,
+    val unsigned: UnsignedPlugins = UnsignedPlugins(),
 ) : DomainModel

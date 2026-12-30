@@ -17,6 +17,7 @@
 package com.davils.kide.engine.core.data.dto.plugin
 
 import com.davils.kiro.application.core.data.DataTransferObject
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -24,4 +25,6 @@ internal data class RegisterRecord(
     val installed: Map<String, InstalledRecord> = emptyMap(),
     val publishers: Map<String, String> = emptyMap(),
     val policy: PolicyRecord = PolicyRecord(),
+    @SerialName("unsigned")
+    val isUnsignedAllowed: Boolean = false,
 ) : DataTransferObject

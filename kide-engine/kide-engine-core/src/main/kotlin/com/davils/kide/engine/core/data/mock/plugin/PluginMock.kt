@@ -20,6 +20,7 @@ import com.davils.kide.engine.core.data.dto.plugin.CandidateRecord
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.PluginRecord
+import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
 import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kiro.application.core.data.Mock
 import com.davils.kiro.application.core.domain.LiveValue
@@ -35,10 +36,14 @@ internal class PluginMock(
     private val candidate: Outcome<CandidateRecord, PluginFault> = Outcome.Failure(PluginFault(FaultKind.NoPlugin)),
     private val fault: PluginFault? = null,
     override val isSafeMode: Boolean = false,
-    override val isUnsignedAllowed: Boolean = false,
+    allowance: UnsignedRecord = UnsignedRecord(),
 ) : PluginSource,
     Mock {
     private val kept: MutableStateFlow<List<PluginRecord>> = MutableStateFlow(plugins)
+
+    private val allowed: MutableStateFlow<UnsignedRecord> = MutableStateFlow(allowance)
+
+    override val unsigned: LiveValue<UnsignedRecord> = allowed.asLiveValue()
 
     override val records: LiveValue<List<PluginRecord>> = kept.asLiveValue()
 
@@ -56,6 +61,11 @@ internal class PluginMock(
             val changed = plugin.copy(isEnabled = isEnabled, isRunning = isEnabled)
             changed.takeIf { plugin.id == id } ?: plugin
         }
+    }
+
+    override suspend fun allowUnsigned(isAllowed: Boolean): PluginFault? {
+        if (fault == null) allowed.update { record -> record.copy(isChosen = isAllowed) }
+        return fault
     }
 
     override suspend fun uninstall(id: String, isErasing: Boolean): PluginFault? =

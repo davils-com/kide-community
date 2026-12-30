@@ -30,7 +30,7 @@ import com.davils.krypt.x509.Certificate
 import com.davils.krypt.x509.Certificates
 import com.davils.krypt.x509.path.TrustAnchor
 
-private const val UNSIGNED: String = "Unsigned plugins are allowed since the start of Kide"
+private const val UNSIGNED: String = "The settings or the start of Kide allow unsigned plugins"
 
 internal class PublisherVerifier(private val trust: PublisherTrust, events: EventBus) : ArchiveVerifier {
     private val certificates: Certificates = Certificates(Crypto())

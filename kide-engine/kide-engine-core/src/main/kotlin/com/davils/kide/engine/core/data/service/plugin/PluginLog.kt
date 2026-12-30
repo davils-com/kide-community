@@ -87,6 +87,14 @@ internal class PluginLog(private val logger: Logger) {
         }
     }
 
+    fun unsigned(isAllowed: Boolean, fault: PluginFault?) {
+        logger.log(levelOf(isAllowed || fault != null)) {
+            field(name = "allowed", value = isAllowed)
+            field(name = "fault", value = fault?.run { kind.name })
+            "Unsigned plugins were to be allowed or forbidden"
+        }
+    }
+
     fun uninstalled(id: String, isErasing: Boolean, fault: PluginFault?) {
         write(message = "A plugin was to be uninstalled", plugin = id, fault = fault) {
             field(name = "erased", value = isErasing)
