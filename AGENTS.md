@@ -186,6 +186,10 @@ a baseline. Build scripts and `build-logic` follow the same rules, although Dete
   it on. Detekt does not enforce this rule; reviews do.
 - **Never Material.** The interface is built from the components of Kiro and the foundation of Compose; `kide.compose`
   excludes every group of Material.
+- **A workaround always comes with two issues on GitHub**, opened in the same change. One lies in the repository that
+  has the problem, usually a library of Davils, and describes it with a way to reproduce it. The other lies in Kide,
+  names the workaround and says what has to change here once the first one is solved. Each links the other. No
+  workaround without both. A vulnerability is never reported in a public issue; it goes into a private advisory.
 
 ## Packages
 
