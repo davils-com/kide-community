@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **The plugin SDK in `kide-sdk-core`.** A plugin is one class that extends `Plugin` and describes its settings, its
-  pages, its menus, its shortcuts, its entries of the tray and its state in one block. It gets the files of Kide, its
-  log, its events and its windows ready to use, and `Sdk.version` names the version of the SDK that it declares its
-  range for.
+  pages, its menus, its part of the menu bar, its shortcuts, its entries of the tray and its state in one block. It
+  gets the files of Kide, its log, its events and its windows ready to use, and `Sdk.version` names the version of the
+  SDK that it declares its range for.
 - **Plugins at run time.** The page "Installed plugins" installs an archive by drag and drop or from a file, shows its
   publisher, its icon and what it asks for, and switches, updates and removes a plugin without a restart. Only signed
   plugins run, from publishers the user or an administrator trusts. `--safe-mode` starts without plugins and
@@ -32,13 +32,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its content, without tabs and without a margin.
   All of it works with the keyboard and the menu of a tab as well. The menu at the side has a search and its groups
   as dropdowns, and goes down to the bottom of the window. Its edge changes its width, which each project keeps, and in
-  a narrow window or with Alt+1 it collapses to its icons, which never go away.
+  a narrow window, with the button at its top or with Alt+1 it collapses to its icons, which never go away.
 - **Tool windows.** Icons at the right and at the bottom open them. `toolWindow` of the SDK registers one, with a badge
   and buttons in its head if it likes, and `testPlugin` shows it. A tool window moves to the other strip or into a window
   of its own, slides open and shut, and never becomes a tab. With `ToolWindowPlace.RightOnly` and `BottomOnly` a plugin
   keeps it at one strip. The three dots at the end of a strip hide its icons and bring them back.
+- **A menu bar** at the top left of a project, and the one of the system on macOS. It holds the projects, editing, the
+  view, the way back and forward, the tabs and windows, the log and "About Kide". What cannot be done now is grey, a
+  small window shows one button instead, and Alt or F10 and underlined letters lead through it without a mouse.
+  `menuBar` of the SDK adds entries to every one of its menus and menus of a plugin's own, with marks, lists that
+  change and the project of the window; `testPlugin` reads the bar and chooses its entries. An entry that fails is told
+  in the bell.
+- **New shortcuts:** Ctrl+Shift+N creates a project, Ctrl+O opens one and Ctrl+Q quits Kide, after every window was
+  asked.
+- **"About Kide"**, a dialog with the edition, the version, Java and the operating system, which copies them for a
+  report.
 - **A command palette** behind the magnifier in the title bar of a project and Ctrl+Shift+P. It finds the pages, the tool
-  windows, the commands, the settings and the recent projects.
+  windows, the commands, what plugins add to the menu bar, the settings and the recent projects.
 - **The plugins Git and Terminal** in `kide-plugin`, not delivered with Kide. Git has a tool window at the right and a
   page behind an entry in the menu, Terminal a tool window at the bottom; both are empty so far. `packPlugin` writes
   their archives.

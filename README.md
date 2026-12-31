@@ -113,6 +113,17 @@ class HelloPlugin : Plugin<Hello>({
         item(page, icon = IconKey("activity"))
         item(greetings)
     }
+    menuBar {
+        into(MenuBarSection.ViewTools) { item(page) }
+        menu(id = "hello", title = Message.of("Hello")) {
+            action(id = "greet", title = Message.of("Greet"), isEnabled = { hello -> hello.canGreet }) { hello ->
+                hello.greet()
+            }
+            toggle(id = "loud", title = Message.of("Loud"), isOn = { hello -> hello.isLoud }) { hello, isOn ->
+                hello.speak(isOn)
+            }
+        }
+    }
     tray { hello -> item(label = "Hello", onClick = hello::greet) }
 
     inject(Slots.Projects.Toolbar) { hello ->
@@ -123,6 +134,14 @@ class HelloPlugin : Plugin<Hello>({
 
 The settings of a plugin stand under "Plugins" and are found by the search. Plugins that belong together name the same
 `topic` in `settings`, a `SettingsTopic`, and share a dropdown there as soon as there are two of them.
+
+`menuBar` adds to the menu bar of Kide. `into` puts entries into one of its menus; `MenuBarSection` names every place
+there, and those of Kide always come first. `menu` adds a menu of its own beside "Window". Both take pages, actions,
+marks with `toggle`, one of several with `choice`, commands of the keyboard, submenus with `group` and lists that change
+with `entries`. What an entry shows follows the state of the plugin, and an entry that cannot be chosen now is grey
+instead of gone. Every action gets the project of its window in `project` and is grey without one, unless it says
+`needsProject = false`. If an action fails, the bell says which one; if the state of an entry fails, only that entry
+turns grey.
 
 `tray` adds entries to the menu of the tray, between those of Kide. One entry stands there itself, two or more share a
 submenu with the name of the plugin.
@@ -173,12 +192,15 @@ testPlugin(HelloPlugin(), settings = "name: Ada") {
     state.greet() shouldBe "Hello Ada"
     open(HelloRoute) shouldBe true
     tray.choose("Hello") shouldBe true
+    openProject("Nori")
+    menuBar.choose("Hello", "Greet") shouldBe true
 }
 ```
 
-`Window` draws the page or the tool window that `open` opened, `notices` holds what the plugin told the user, and
-`Added` draws what the plugin adds to a page within `runComposeUiTest`, and `pages` says what the page shows and what
-the plugin did there:
+`menuBar` reads the menu bar as the user sees it and chooses an entry by the way to it, the menus of Kide under their
+English names. `Window` draws the page or the tool window that `open` opened, `notices` holds what the plugin told the
+user, and `Added` draws what the plugin adds to a page within `runComposeUiTest`, and `pages` says what the page shows
+and what the plugin did there:
 
 ```kotlin
 setContent { Added(Slots.Projects.Toolbar) }
@@ -235,7 +257,7 @@ The menu at the left of a project opens a page as a tab, or brings it to the fro
 it beside the others. The icons at the right and at the bottom open the tool windows of the plugins.
 
 The menu goes from the title bar to the bottom of the window. Drag its edge to change its width, up to where only its
-icons are left; a double click on the edge brings the usual width back. The button in the title bar and Alt+1 collapse
+icons are left; a double click on the edge brings the usual width back. The button at its top and Alt+1 collapse
 it to its icons and expand it again, and in a narrow window it collapses by itself. Its icons never go away. Each
 project keeps the width and whether the menu is collapsed.
 
@@ -254,6 +276,10 @@ hidden still opens from the menu and from the command palette, which brings the 
 
 | Shortcut | Does |
 |---|---|
+| Alt, or F10 | Go into the menu bar, on Windows and Linux |
+| Ctrl+Shift+N | Create a project |
+| Ctrl+O | Open a project |
+| Ctrl+Q | Quit Kide |
 | Alt+1 | Collapse the menu to its icons, or expand it |
 | Ctrl+P | Search the menu |
 | Ctrl+Shift+P | Open the command palette |
@@ -269,6 +295,21 @@ Kide keeps the arrangement of each project on this computer, never in the direct
 it back, with every window at its place, or in the middle of the project when its screen is gone. A tab of a plugin that
 is not there keeps its place until the plugin is back. If the file with the arrangement is damaged, Kide puts it aside,
 begins with an empty one and says so.
+
+## Menu bar
+
+A project has a menu bar at the top left: "File", "Edit", "View", "Navigate", the menus of plugins, "Window" and "Help".
+Where the title bar has no room for them, they stand behind one button. What cannot be done now is grey and stays at its
+place. The start window, the settings and a page in a window of its own have no bar, but their shortcuts work.
+
+Alt or F10 leads into the bar, the arrows move in it, Enter chooses and Escape leads back to where you were. While Alt
+is held, a letter of each menu is underlined; Alt with that letter opens it, unless a shortcut such as Alt+1 has the
+same keys. "Edit" works with the text field you used last and copies nothing out of a field for a password.
+
+On macOS it is the menu bar of the system, the same for every window. "Settings", "About Kide" and "Quit" are in the
+menu "Kide" there, and the entries of "Edit" show no keys, because the text field handles them itself.
+
+"About Kide" shows the edition, the version, Java and the operating system, and copies them for a report.
 
 ## Tray
 

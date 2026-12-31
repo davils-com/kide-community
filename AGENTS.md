@@ -69,6 +69,7 @@ presentation/
       composable/           the composables of this window alone, one package per topic
       controller/           the controllers of the pages and their states, one package per page
       slot/                 what a plugin gets of the pages of the window: `Plugin<Name>Page` around the controller
+  menubar/                  the menu bar, its actions and what they do in every window
   tray/                     the menu of the tray
 ```
 
@@ -264,9 +265,9 @@ window of the settings changes them when the user applies the changes, and so do
 - **An administrator has the last word.** From weak to strong: the defaults in the code, the shared directory, the files
   of the user, the environment (`LOGGING_...`, for the log only) and the policy. A page locks an enforced value and says
   so. It never offers a change that cannot take effect.
-- **`SettingsEntrance` is the only way into the window.** The menu of the start window, the gear, the shortcut, the tray
-  and the menu of macOS all go through it, and it opens nothing before the onboarding is passed. An entry that would do
-  nothing is not shown. A new way uses it as well.
+- **`SettingsEntrance` is the only way into the window.** The menu of the start window, the gear, the shortcut, the
+  tray, the menu bar and the menu of macOS all go through it, and it opens nothing before the onboarding is passed. An
+  entry that would do nothing is not shown, in the menu bar it is grey. A new way uses it as well.
 - **Nothing applies before the user says so.** A destination of the settings wraps its source in a draft of
   `data/service/draft`, such as `AppearanceDraftService`, and calls `guardDraft`. A `write…` then only records an edit
   in the `DraftService` of the window, `records` shows it, and an edit that leads back to the stored value is none. The
@@ -353,7 +354,8 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
   Without a tab it shows `HomePage`. Kide builds nothing of this itself: what is missing goes into `docking` or
   `workspace` of Kiro.
 - **The menu of a project never goes away.** It spans the whole height, so the strip at the bottom begins beside it, and
-  it collapses to its icons, by the user or in a narrow window. `rememberMenuState` ties the sidebar of Kiro to
+  it collapses to its icons, by the user or in a narrow window. The button for that stands at its top, in both states at
+  the same place, and never in the title bar. `rememberMenuState` ties the sidebar of Kiro to
   `ProjectController`, both ways, because its edge and its icons open and close it as well. `ProjectMenus` keeps what
   the user chose in `state://projects/<key>/menu.yaml`; that a narrow window collapsed it is no choice and is not kept.
 - **An entry of the menu opens a page as a tab.** A plugin that has a tool window and an entry gives the entry a page of
@@ -367,8 +369,9 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
 - **A window opened from another one starts with `SUB_WINDOW_SIZE`**, 1280 by 720, the settings and every popped-out
   window included. The user can make it larger and smaller.
 - **The title bar of a project ends with the command palette, the bell and the gear**, in this order, in
-  `EngineTitleBar`. `CommandPalette` lists what is there already: the menu, the tool windows, the shortcuts, the index
-  of the settings and the recent projects. It has no entries of its own, so nothing is registered twice.
+  `EngineTitleBar`. `CommandPalette` lists what is there already: the menu, the tool windows, the shortcuts, what
+  plugins add to the menu bar, the index of the settings and the recent projects. It has no entries of its own, so
+  nothing is registered twice, and it shows nothing twice.
 - **A popped-out window belongs to its project.** `EngineWindows` finds the project through its owner, so it is never a
   main window, takes the focus for its project and closes with it. It is the only window besides the start window and
   those of the projects whose place is kept.
@@ -406,8 +409,8 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
   service needs is added to `PluginScope`, so that no plugin builds its own.
 - **Nothing goes over the network.** The engine has no HTTP client and the SDK offers none. Ask before anything of Kide
   opens a connection.
-- **One state per loaded plugin.** `start` creates it, and pages, menus, shortcuts and the tray all get the same
-  object.
+- **One state per loaded plugin.** `start` creates it, and pages, menus, the menu bar, shortcuts and the tray all get
+  the same object.
 - **YAML in `META-INF/kide`.** `plugin.yaml` is the only manifest and `icon.svg` beside it the picture, which needs no
   entry. A key nobody knows is refused.
 - **Unloading leaves nothing.** Whatever observes something of a plugin ends with it, or its classes stay in memory.
@@ -480,6 +483,26 @@ the position of a child, and never add a setting for it.
 `closing = WindowClosing.Children`: the windows opened from one are asked first, and they close together or not at all,
 so it stays visible while another one asks. With the last main window `MainWindowAddon.kt` stops the program, also when
 the settings or a window of a plugin would keep it running.
+
+## Menu bar
+
+- **`EngineMenuBar` describes the bar, `WindowCommands` does what it says.** Kiro draws it in the title bar of a project
+  on Windows and Linux and hands it to the system on macOS. `EngineWindows.hasMenuBar` alone decides which windows show
+  it. The commands are there in every window, so that a shortcut works where no bar is.
+- **An entry is a command of the keyboard wherever there is one.** Its title, its keys and what it does are described
+  once, in a `ShortcutAction` and its handler, and the bar, the shortcut and the palette share them. A new command of
+  Kide goes into `EngineActions` and never holds its action in the menu.
+- **Grey, never gone.** An entry that cannot be chosen now stays at its place. A list without items holds one grey entry
+  that says so. Before the onboarding is passed only "About Kide" and "Quit" work.
+- **macOS has a menu of its own for the application.** Settings, About and Quit are there and nowhere else, so
+  `isNative` leaves them out of the bar. Never add one of them twice.
+- **A plugin only adds.** Every section of the menus of Kide is a `MenuBarSection` of the SDK, where Kide stands first
+  and the plugins follow in the order of their ids. A new section gets its value there in the same change. A menu of a
+  plugin stands before "Window".
+- **A broken entry of a plugin stays alone.** If its state fails, the entry is grey; if its action fails, a notice names
+  it. The log names the id of the action, never its title.
+- **`EngineMenu` does the work outside of the click**, one after another, and `EngineWindows` opens and closes the
+  windows. Quitting asks every window first, like the tray.
 
 ## Tray
 
