@@ -17,7 +17,7 @@ for its look, its language and its log, and runs plugins. What the window holds 
 | `kide-sdk/kide-sdk-testing` | `testPlugin`, which runs a plugin in a test |
 | `kide-engine/kide-engine-core` | The engine: the application on [Kiro](https://github.com/davils-com/kiro), its splash screen and its window |
 | `kide-engine/kide-engine-desktop` | The program for the desktop |
-| `kide-plugin/kide-plugin-git` | The plugin Git, a tool window at the right with an entry in the menu; empty so far |
+| `kide-plugin/kide-plugin-git` | The plugin Git, a tool window at the right and a page behind an entry in the menu; empty so far |
 | `kide-plugin/kide-plugin-terminal` | The plugin Terminal, a tool window at the bottom; empty so far |
 
 A plugin compiles against the SDK and never against the engine.
@@ -234,6 +234,11 @@ An administrator skips the questions of the first start with `isCompleted: true`
 The menu at the left of a project opens a page as a tab, or brings it to the front when it is open. Ctrl and a click open
 it beside the others. The icons at the right and at the bottom open the tool windows of the plugins.
 
+The menu goes from the title bar to the bottom of the window. Drag its edge to change its width, up to where only its
+icons are left; a double click on the edge brings the usual width back. The button in the title bar and Alt+1 collapse
+it to its icons and expand it again, and in a narrow window it collapses by itself. Its icons never go away. Each
+project keeps the width and whether the menu is collapsed.
+
 The title bar holds three buttons. The magnifier opens the command palette, which finds the pages, the tool windows, the
 commands, the settings and the recent projects. The bell shows what Kide and its plugins have to say, with the number of
 what is unread, and the gear opens the settings.
@@ -249,7 +254,7 @@ hidden still opens from the menu and from the command palette, which brings the 
 
 | Shortcut | Does |
 |---|---|
-| Alt+1 | Show or hide the menu |
+| Alt+1 | Collapse the menu to its icons, or expand it |
 | Ctrl+P | Search the menu |
 | Ctrl+Shift+P | Open the command palette |
 | Ctrl+W | Close the tab |

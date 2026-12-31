@@ -31,15 +31,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dragged into another group, onto an edge or out of the window, where each becomes a window of its own that holds just
   its content, without tabs and without a margin.
   All of it works with the keyboard and the menu of a tab as well. The menu at the side has a search and its groups
-  as dropdowns, and gives way completely in a narrow window or with Alt+1.
+  as dropdowns, and goes down to the bottom of the window. Its edge changes its width, which each project keeps, and in
+  a narrow window or with Alt+1 it collapses to its icons, which never go away.
 - **Tool windows.** Icons at the right and at the bottom open them. `toolWindow` of the SDK registers one, with a badge
   and buttons in its head if it likes, and `testPlugin` shows it. A tool window moves to the other strip or into a window
-  of its own, and never becomes a tab. With `ToolWindowPlace.RightOnly` and `BottomOnly` a plugin keeps it at one strip.
-  The three dots at the end of a strip hide its icons and bring them back.
+  of its own, slides open and shut, and never becomes a tab. With `ToolWindowPlace.RightOnly` and `BottomOnly` a plugin
+  keeps it at one strip. The three dots at the end of a strip hide its icons and bring them back.
 - **A command palette** behind the magnifier in the title bar of a project and Ctrl+Shift+P. It finds the pages, the tool
   windows, the commands, the settings and the recent projects.
-- **The plugins Git and Terminal** in `kide-plugin`, not delivered with Kide. Git has a tool window at the right and an
-  entry in the menu, Terminal one at the bottom; both are empty so far. `packPlugin` writes their archives.
+- **The plugins Git and Terminal** in `kide-plugin`, not delivered with Kide. Git has a tool window at the right and a
+  page behind an entry in the menu, Terminal a tool window at the bottom; both are empty so far. `packPlugin` writes
+  their archives.
 - **The arrangement of a project comes back** with the next start: its tabs, splits, tool windows and windows, each on
   its screen. What a missing plugin showed keeps its place until the plugin is back. A damaged file never keeps a
   project from opening.

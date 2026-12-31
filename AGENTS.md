@@ -20,7 +20,7 @@ Davils will be licensed; they never live in this repository.
 | `kide-engine/kide-engine-core` | - | The engine: the application and its addons, the splash screen and the window; never published |
 | `kide-engine/kide-engine-desktop` | - | The program: `main` and nothing else; never published |
 | `kide-plugin` | - | The parent folder of the plugins of Kide itself, without a build file of its own |
-| `kide-plugin/kide-plugin-git` | - | The plugin Git: a tool window at the right and an entry in the menu; never published |
+| `kide-plugin/kide-plugin-git` | - | The plugin Git: a tool window at the right and a page in the menu; never published |
 | `kide-plugin/kide-plugin-terminal` | - | The plugin Terminal: a tool window at the bottom; never published |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by the plugins below |
 
@@ -352,6 +352,12 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
   and at the bottom, never at the left, where the menu stands. A plugin narrows that with `RightOnly` and `BottomOnly`.
   Without a tab it shows `HomePage`. Kide builds nothing of this itself: what is missing goes into `docking` or
   `workspace` of Kiro.
+- **The menu of a project never goes away.** It spans the whole height, so the strip at the bottom begins beside it, and
+  it collapses to its icons, by the user or in a narrow window. `rememberMenuState` ties the sidebar of Kiro to
+  `ProjectController`, both ways, because its edge and its icons open and close it as well. `ProjectMenus` keeps what
+  the user chose in `state://projects/<key>/menu.yaml`; that a narrow window collapsed it is no choice and is not kept.
+- **An entry of the menu opens a page as a tab.** A plugin that has a tool window and an entry gives the entry a page of
+  its own, as Git does, for a tool window never becomes a tab.
 - **A tool window never becomes a tab, and a popped-out window holds one view without tabs.** These are the `DockRules` of
   Kiro, which are its defaults; Kide checks neither by itself. An arrangement that was kept before is changed to follow
   them when it is loaded.
