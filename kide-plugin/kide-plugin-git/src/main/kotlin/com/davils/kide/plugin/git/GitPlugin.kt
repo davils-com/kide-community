@@ -23,6 +23,7 @@ import com.davils.kide.plugin.git.overview.OverviewRoute
 import com.davils.kide.plugin.git.texts.GitTexts
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.ToolWindowPlace
+import com.davils.kide.sdk.core.menubar.MenuBarSection
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 
@@ -39,4 +40,5 @@ internal class GitPlugin : Plugin<Unit>({
     ) { ChangesView() }
     val overview = page(route = OverviewRoute, id = "overview", title = GitTexts.title) { OverviewPage() }
     menu(Menus.Main) { item(overview, icon = ICON) }
+    menuBar { into(MenuBarSection.ViewTools) { item(overview, icon = ICON) } }
 })

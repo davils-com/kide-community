@@ -27,6 +27,7 @@ import com.davils.kide.sdk.testing.testPlugin
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.ui.components.docking.layout.DockEdge
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -56,6 +57,22 @@ class GitPluginTest : FunSpec({
                     waitUntil { onNodeWithText("Nothing to show yet").isDisplayed() }
                 }
                 unload() shouldBe true
+            }
+        }
+
+        test("shows its page from the menu bar while a project is open") {
+            testPlugin(GitPlugin()) {
+                val entry = menuBar.await("View", "Git")
+                entry.isEnabled shouldBe false
+                val _ = openProject("Nori")
+                menuBar.choose("View", "Git") shouldBe true
+                val [window] = navigation.windows
+                val workspace = window.workspace.shouldNotBeNull()
+                val pages = workspace.state.map { state -> state.views.filter { view -> view.tool == null } }
+                val [page] = withTimeout(PATIENCE) { pages.first { views -> views.isNotEmpty() } }
+                page.title.value shouldBe GitTexts.title
+                unload() shouldBe true
+                eventually(PATIENCE) { menuBar.labels() shouldBe emptyList() }
             }
         }
 
