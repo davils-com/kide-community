@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -115,6 +116,20 @@ class ProjectShellTest : FunSpec({
                 icon.performClick()
                 waitUntil { countOf(PAGE) == 1 }
                 source.menu() shouldBe MenuShapeRecord()
+            }
+        }
+
+        test("collapses to its icons and opens again with the button at its top, which keeps its place") {
+            shownProject(hasNote = true) { controller ->
+                val collapse = onNodeWithContentDescription("Collapse the menu")
+                val place = collapse.getBoundsInRoot()
+                collapse.performClick()
+                waitUntil { !controller.state.value.isMenuOpen }
+                waitForIdle()
+                val expand = onNodeWithContentDescription("Expand the menu")
+                expand.getBoundsInRoot() shouldBe place
+                expand.performClick()
+                waitUntil { controller.state.value.isMenuOpen }
             }
         }
 

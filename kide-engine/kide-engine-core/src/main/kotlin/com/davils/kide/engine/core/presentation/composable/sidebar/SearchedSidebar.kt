@@ -24,6 +24,7 @@ import com.davils.kiro.application.addon.navigation.widget.MenuSidebar
 import com.davils.kiro.application.addon.navigation.widget.MenuSidebarGroups
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHandler
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
+import com.davils.kiro.ui.components.sidebar.SidebarHeaderRow
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchField
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchHits
 import com.davils.kiro.ui.components.sidebar.search.rememberSidebarSearchState
@@ -35,6 +36,7 @@ internal fun <T : Any> SearchedSidebar(
     search: SidebarSearch<T>,
     modifier: Modifier = Modifier,
     isResizable: Boolean = false,
+    toggle: (@Composable () -> Unit)? = null,
     onSearch: () -> Unit = {},
 ) {
     val state = rememberSidebarSearchState<T>()
@@ -50,12 +52,15 @@ internal fun <T : Any> SearchedSidebar(
         groups = MenuSidebarGroups.Collapsible,
         filter = { _: MenuNode -> false }.takeIf { search.isSearching },
         header = {
-            SidebarSearchField(
-                query = search.query,
-                onQueryChange = search.onQueryChange,
-                state = state,
-                options = search.options,
-            )
+            val field = @Composable {
+                SidebarSearchField(
+                    query = search.query,
+                    onQueryChange = search.onQueryChange,
+                    state = state,
+                    options = search.options,
+                )
+            }
+            toggle?.let { leading -> SidebarHeaderRow(leading = leading, content = field) } ?: field()
         },
         empty = {
             SidebarSearchHits(

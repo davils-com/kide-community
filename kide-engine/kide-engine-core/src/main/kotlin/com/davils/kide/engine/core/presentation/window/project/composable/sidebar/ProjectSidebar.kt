@@ -42,7 +42,7 @@ private val SearchMenu: ShortcutAction =
     }
 
 @Composable
-internal fun ProjectSidebar(menu: MenuTree, nodes: List<MenuNode>, onSearch: () -> Unit) {
+internal fun ProjectSidebar(menu: MenuTree, nodes: List<MenuNode>, isOpen: Boolean, onSearch: () -> Unit) {
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     val texts = EngineTexts.project.search
@@ -57,7 +57,13 @@ internal fun ProjectSidebar(menu: MenuTree, nodes: List<MenuNode>, onSearch: () 
             scope.launch { menu.take(id) }
         },
     )
-    SearchedSidebar(menu = menu, search = search, isResizable = true, onSearch = onSearch)
+    SearchedSidebar(
+        menu = menu,
+        search = search,
+        isResizable = true,
+        toggle = { MenuToggle(isOpen) },
+        onSearch = onSearch,
+    )
 }
 
 internal suspend fun MenuTree.take(id: String) {

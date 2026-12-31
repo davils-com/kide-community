@@ -18,13 +18,11 @@ package com.davils.kide.engine.core.app.addon
 
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kide.engine.core.presentation.composable.SettingsButton
-import com.davils.kide.engine.core.presentation.window.project.composable.MenuToggle
 import com.davils.kide.engine.core.presentation.window.project.composable.ProjectMenu
 import com.davils.kide.engine.core.presentation.window.project.composable.ReturnButton
 import com.davils.kide.engine.core.presentation.window.project.composable.notice.NoticeBell
 import com.davils.kide.engine.core.presentation.window.project.composable.palette.PaletteButton
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
-import com.davils.kide.sdk.core.Menus
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.workspace.area.ViewActions
@@ -54,9 +52,6 @@ internal class EngineTitleBar(
         controller: ProjectController,
     ) {
         start {
-            session.router.menuOf(window = window, key = Menus.Main)?.let { menu ->
-                MenuToggle(menu = menu, controller = controller)
-            }
             ProjectMenu(
                 controller = controller,
                 onShow = { session.launch { windows.showStart() } },

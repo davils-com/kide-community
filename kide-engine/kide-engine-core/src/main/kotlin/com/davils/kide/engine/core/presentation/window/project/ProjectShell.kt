@@ -105,11 +105,19 @@ private fun ShellScope.Surface(controller: ProjectController) {
 private fun ShellScope.Workplace(controller: ProjectController, tree: MenuTree?, nodes: List<MenuNode>) {
     val scope = this
     ShortcutHandler(ToggleMenu) { controller.toggleMenu() }
-    SidebarProvider(state = rememberMenuState(controller), isShortcutEnabled = false) {
+    val sidebar = rememberMenuState(controller)
+    SidebarProvider(state = sidebar, isShortcutEnabled = false) {
         scope.WorkspaceArea(
             modifier = Modifier.weight(1f),
             sidebar = tree?.takeIf { nodes.isNotEmpty() }?.let { menu ->
-                { ProjectSidebar(menu = menu, nodes = nodes, onSearch = { controller.openMenu(isOpen = true) }) }
+                {
+                    ProjectSidebar(
+                        menu = menu,
+                        nodes = nodes,
+                        isOpen = sidebar.isOpen,
+                        onSearch = { controller.openMenu(isOpen = true) },
+                    )
+                }
             },
         )
     }

@@ -107,17 +107,13 @@ private fun ComposeUiTest.choose(text: String) {
 @OptIn(ExperimentalTestApi::class)
 class EngineTitleBarTest : FunSpec({
     context("the title bar") {
-        test("of a project shows its name once and leads to the menu, the palette, the notices and the settings") {
+        test("of a project shows its name once and leads to the palette, the notices and the settings") {
             running(tempdir()) { application ->
                 val window = application.openNote(tempdir())
                 val controller = application.engineWindows.controllerOf(window).shouldNotBeNull()
                 application.showBar(window = window, title = PROJECT) {
                     awaitText(PROJECT)
                     countOf(PROJECT) shouldBe 1
-                    press("Collapse the menu")
-                    waitUntil { !controller.state.value.isMenuOpen }
-                    press("Expand the menu")
-                    waitUntil { controller.state.value.isMenuOpen }
                     press("Command palette")
                     waitUntil { controller.state.value.isPaletteShown }
                     press("Settings")
