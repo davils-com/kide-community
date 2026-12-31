@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-package com.davils.kide.plugin.git
+package com.davils.kide.plugin.git.overview
 
 import com.davils.kiro.application.addon.navigation.route.Route
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data object GitRoute : Route
+internal data object OverviewRoute : Route

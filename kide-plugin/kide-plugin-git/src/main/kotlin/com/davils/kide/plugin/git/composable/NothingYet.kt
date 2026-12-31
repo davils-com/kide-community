@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.plugin.git
+package com.davils.kide.plugin.git.composable
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.davils.kide.plugin.git.texts.GitTexts
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.empty.Empty
 import com.davils.kiro.ui.components.empty.EmptyDescription
 import com.davils.kiro.ui.components.empty.EmptyHeader
@@ -36,8 +37,7 @@ import com.davils.kiro.ui.icons.lucide.GitBranch
 import com.davils.kiro.ui.icons.lucide.Lucide
 
 @Composable
-internal fun GitView() {
-    val texts = GitTexts.empty
+internal fun NothingYet(text: Message) {
     Box(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         contentAlignment = Alignment.Center,
@@ -47,8 +47,8 @@ internal fun GitView() {
                 EmptyMedia(variant = EmptyMediaVariant.Icon) {
                     Icon(icon = Lucide.GitBranch, contentDescription = null)
                 }
-                EmptyTitle(texts.title.text())
-                EmptyDescription(texts.text.text())
+                EmptyTitle(GitTexts.empty.title.text())
+                EmptyDescription(text.text())
             }
         }
     }

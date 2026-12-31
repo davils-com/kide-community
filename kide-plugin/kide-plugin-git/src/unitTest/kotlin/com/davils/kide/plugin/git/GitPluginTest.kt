@@ -20,6 +20,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kide.plugin.git.changes.ChangesRoute
 import com.davils.kide.plugin.git.texts.GitTexts
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.testing.testPlugin
@@ -31,6 +32,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -42,7 +44,7 @@ class GitPluginTest : FunSpec({
     context("the plugin Git") {
         test("adds a tool window that lies at the right of a project and nowhere else") {
             testPlugin(GitPlugin()) {
-                open(GitRoute) shouldBe true
+                open(ChangesRoute) shouldBe true
                 val [window] = navigation.windows
                 val workspace = window.workspace.shouldNotBeNull()
                 val [view] = workspace.state.value.views
@@ -57,7 +59,7 @@ class GitPluginTest : FunSpec({
             }
         }
 
-        test("adds an entry to the menu of a project that opens the tool window") {
+        test("adds an entry to the menu of a project that opens its page in a tab") {
             testPlugin(GitPlugin()) {
                 val [window] = navigation.awaitWindows(count = 1)
                 val menu = navigation.router.menuOf(window = window, key = Menus.Main).shouldNotBeNull()
@@ -66,7 +68,13 @@ class GitPluginTest : FunSpec({
                 item.label shouldBe GitTexts.title
                 menu.select(item).isSuccess shouldBe true
                 val workspace = window.workspace.shouldNotBeNull()
-                withTimeout(PATIENCE) { workspace.state.first { state -> state.views.size == 1 } }
+                val pages = workspace.state.map { state -> state.views.filter { view -> view.tool == null } }
+                val [page] = withTimeout(PATIENCE) { pages.first { views -> views.isNotEmpty() } }
+                page.title.value shouldBe GitTexts.title
+                runComposeUiTest {
+                    setContent { Window() }
+                    waitUntil { onNodeWithText("This page is ready", substring = true).isDisplayed() }
+                }
             }
         }
     }

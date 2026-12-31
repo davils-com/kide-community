@@ -14,10 +14,12 @@
 # limitations under the License.
 #
 
-# The name of the tool window at the right of every project and of its entry in the menu.
+# The name of the tool window at the right of every project, of the page of the plugin and of its entry in the menu.
 title: Git
 empty:
-  # In the middle of the tool window as long as it has nothing to show.
+  # In the middle of the tool window and of the page as long as they have nothing to show.
   title: Nothing to show yet
-  # Below that, what the user can expect.
-  text: This tool window is ready. The changes of the project come with a later version of this plugin.
+  # Below that in the tool window, what the user can expect.
+  tool: This tool window is ready. The changes of the project come with a later version of this plugin.
+  # Below that on the page, what the user can expect.
+  page: This page is ready. What it shows comes with a later version of this plugin.

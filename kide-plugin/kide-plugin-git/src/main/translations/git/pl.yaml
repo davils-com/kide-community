@@ -17,4 +17,5 @@
 title: Git
 empty:
   title: Jeszcze nic do pokazania
-  text: To okno narzędzi jest gotowe. Zmiany w projekcie pojawią się w późniejszej wersji tej wtyczki.
+  tool: To okno narzędzi jest gotowe. Zmiany w projekcie pojawią się w późniejszej wersji tej wtyczki.
+  page: Ta strona jest gotowa. Jej zawartość pojawi się w późniejszej wersji tej wtyczki.

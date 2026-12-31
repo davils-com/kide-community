@@ -17,4 +17,5 @@
 title: Git
 empty:
   title: Rien à afficher pour l’instant
-  text: Cette fenêtre d’outils est prête. Les modifications du projet arriveront avec une prochaine version de ce plugin.
+  tool: Cette fenêtre d’outils est prête. Les modifications du projet arriveront avec une prochaine version de ce plugin.
+  page: Cette page est prête. Son contenu arrivera avec une prochaine version de ce plugin.

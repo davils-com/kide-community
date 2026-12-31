@@ -16,6 +16,10 @@
 
 package com.davils.kide.plugin.git
 
+import com.davils.kide.plugin.git.changes.ChangesRoute
+import com.davils.kide.plugin.git.changes.ChangesView
+import com.davils.kide.plugin.git.overview.OverviewPage
+import com.davils.kide.plugin.git.overview.OverviewRoute
 import com.davils.kide.plugin.git.texts.GitTexts
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.ToolWindowPlace
@@ -26,12 +30,13 @@ private val ICON: IconKey = IconKey("git-branch")
 
 internal class GitPlugin : Plugin<Unit>({
     start {}
-    val git = toolWindow(
-        route = GitRoute,
+    val _ = toolWindow(
+        route = ChangesRoute,
         id = "changes",
         title = GitTexts.title,
         icon = ICON,
         place = ToolWindowPlace.RightOnly,
-    ) { GitView() }
-    menu(Menus.Main) { item(git, icon = ICON) }
+    ) { ChangesView() }
+    val overview = page(route = OverviewRoute, id = "overview", title = GitTexts.title) { OverviewPage() }
+    menu(Menus.Main) { item(overview, icon = ICON) }
 })

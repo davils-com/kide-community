@@ -17,4 +17,5 @@
 title: Git
 empty:
   title: Noch nichts zu sehen
-  text: Dieses Werkzeugfenster ist vorbereitet. Die Änderungen des Projekts kommen mit einer späteren Version dieses Plugins.
+  tool: Dieses Werkzeugfenster ist vorbereitet. Die Änderungen des Projekts kommen mit einer späteren Version dieses Plugins.
+  page: Diese Seite ist vorbereitet. Was sie zeigt, kommt mit einer späteren Version dieses Plugins.
