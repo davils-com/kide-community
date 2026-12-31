@@ -26,6 +26,7 @@ import com.davils.kide.sdk.core.slot.Slot
 import com.davils.kide.sdk.testing.internal.PluginHost
 import com.davils.kide.sdk.testing.internal.WorkspaceShell
 import com.davils.kide.sdk.testing.internal.page.SlotScopes
+import com.davils.kide.sdk.testing.menubar.TestMenuBar
 import com.davils.kide.sdk.testing.page.TestPages
 import com.davils.kiro.application.addon.desktop.testing.TestTray
 import com.davils.kiro.application.addon.navigation.route.Route
@@ -61,6 +62,13 @@ public class PluginTest<S : Any> internal constructor(private val host: PluginHo
      * @since 1.0.0
      */
     public val tray: TestTray get() = host.tray
+
+    /**
+     * The menu bar with what the plugin adds to it, to read and to choose.
+     *
+     * @since 1.0.0
+     */
+    public val menuBar: TestMenuBar = TestMenuBar(host)
 
     /**
      * The pages of Kide the plugin adds to with `inject`: what they show, and what the plugin did there.

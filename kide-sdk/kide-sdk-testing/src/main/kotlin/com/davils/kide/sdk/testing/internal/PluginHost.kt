@@ -45,10 +45,16 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import java.nio.file.Path
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import com.davils.katalog.core.path.Path as StoragePath
+
+private val SETTLING: Duration = 1.seconds
 
 internal class PluginHost private constructor(
     val navigation: TestNavigation,
@@ -80,7 +86,14 @@ internal class PluginHost private constructor(
 
     suspend fun window(): WindowHandle = navigation.awaitWindow(MainWindow)
 
-    suspend fun open(route: Route): Boolean = window().pages.navigate(route).isSuccess
+    suspend fun open(route: Route): Boolean {
+        val pages = window().pages
+        val known = navigation.router.destinations
+        val arrived = withTimeoutOrNull(SETTLING) {
+            known.first { found -> found.any { destination -> destination.routeClass == route::class } }
+        }
+        return arrived != null && pages.navigate(route).isSuccess
+    }
 
     suspend fun openProject(name: String, files: Map<String, ByteString>): Project =
         projects.open(disk = part(FileSystem), name = name, files = files)
@@ -151,6 +164,7 @@ internal class PluginHost private constructor(
             ) {
                 windows(MainWindow)
                 destinations(Start)
+                menus(KideBar)
             }
     }
 }

@@ -21,11 +21,16 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import com.davils.kide.sdk.core.ToolWindowPlace
+import com.davils.kide.sdk.core.menubar.MenuBarSection
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.action.shortcutAction
 import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.map
+
+private val Shout: ShortcutAction = shortcutAction(id = "com.davils.echo.shout", title = "Shout")
 
 internal class EchoPlugin(isBroken: Boolean = false, isTalkative: Boolean = false) : Plugin<Echo>({
     val settings = settings(defaults = EchoSettings(), title = Message.of("Echo")) {
@@ -44,7 +49,23 @@ internal class EchoPlugin(isBroken: Boolean = false, isTalkative: Boolean = fals
     projectTemplate(id = "echo", title = Message.of("Echo")) { echo ->
         text(path = "words/$name.txt", text = echo.word)
     }
-    val _ = page(EchoRoute, id = "echo", title = Message.of("Echo")) { _ -> }
+    val page = page(EchoRoute, id = "echo", title = Message.of("Echo")) { _ -> }
+    menuBar {
+        into(MenuBarSection.ViewTools) {
+            item(page, badge = { echo -> echo.counted.map { count -> Badge.Count(count) } })
+            command(Shout)
+        }
+        menu(id = "echo", title = Message.of("Echo")) {
+            action(id = "speak", title = Message.of("Speak")) { echo -> echo.speak() }
+            separator()
+            toggle(
+                id = "loud",
+                title = Message.of("Loud"),
+                isOn = { echo -> echo.counted.map { count -> count > 0 } },
+                needsProject = false,
+            ) { echo, isOn -> if (isOn) echo.speak() }
+        }
+    }
     val _ = toolWindow(
         route = EchoToolRoute,
         id = "spoken",

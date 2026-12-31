@@ -25,6 +25,9 @@ import com.davils.katalog.directories.HostPath
 import com.davils.katalog.local.local
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.core.domain.LiveValue
+import com.davils.kiro.application.core.domain.asLiveValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +44,8 @@ internal class TestProjects(private val directory: Directory) : Projects {
     override val open: StateFlow<List<Project>> = opened.asStateFlow()
 
     override val focused: StateFlow<Project?> = worked.asStateFlow()
+
+    override fun of(window: WindowHandle): LiveValue<Project?> = focused.asLiveValue()
 
     suspend fun open(disk: FileSystem, name: String, files: Map<String, ByteString>): Project {
         val scheme = Scheme.of("project-${count.incrementAndGet()}")

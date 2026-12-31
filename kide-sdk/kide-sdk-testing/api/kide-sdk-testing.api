@@ -4,6 +4,7 @@ public final class com/davils/kide/sdk/testing/PluginTest {
 	public final fun Window (Landroidx/compose/runtime/Composer;I)V
 	public final fun closeProject (Lcom/davils/kide/sdk/core/project/Project;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun createProject (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getMenuBar ()Lcom/davils/kide/sdk/testing/menubar/TestMenuBar;
 	public final fun getNavigation ()Lcom/davils/kiro/application/testing/TestNavigation;
 	public final fun getNotices ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getPages ()Lcom/davils/kide/sdk/testing/page/TestPages;
@@ -18,6 +19,24 @@ public final class com/davils/kide/sdk/testing/PluginTest {
 public final class com/davils/kide/sdk/testing/TestPluginKt {
 	public static final fun testPlugin (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun testPlugin$default (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kide/sdk/testing/menubar/TestMenuBar {
+	public static final field $stable I
+	public final fun await ([Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun await$default (Lcom/davils/kide/sdk/testing/menubar/TestMenuBar;[Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun choose ([Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun labels (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/testing/menubar/TestMenuEntry {
+	public static final field $stable I
+	public final fun getBadge ()Lcom/davils/kiro/application/addon/navigation/menu/Badge;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun isEnabled ()Z
+	public final fun isOn ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kide/sdk/testing/page/PageCall {
