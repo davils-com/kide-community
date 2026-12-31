@@ -114,10 +114,10 @@ class EngineTitleBarTest : FunSpec({
                 application.showBar(window = window, title = PROJECT) {
                     awaitText(PROJECT)
                     countOf(PROJECT) shouldBe 1
-                    press("Hide the menu")
-                    waitUntil { !controller.state.value.isMenuShown }
-                    press("Show the menu")
-                    waitUntil { controller.state.value.isMenuShown }
+                    press("Collapse the menu")
+                    waitUntil { !controller.state.value.isMenuOpen }
+                    press("Expand the menu")
+                    waitUntil { controller.state.value.isMenuOpen }
                     press("Command palette")
                     waitUntil { controller.state.value.isPaletteShown }
                     press("Settings")

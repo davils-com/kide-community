@@ -24,6 +24,7 @@ internal data class ProjectRecord(
     val name: String,
     val path: String,
     val root: Path,
+    val menu: MenuShapeRecord = MenuShapeRecord(),
     val isMissing: Boolean = false,
     val layoutFault: LayoutFault? = null,
 ) : DataTransferObject

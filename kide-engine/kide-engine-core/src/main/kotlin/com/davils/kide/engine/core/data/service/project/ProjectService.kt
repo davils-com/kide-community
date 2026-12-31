@@ -21,7 +21,7 @@ import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.local.local
-import com.davils.kide.engine.core.data.dto.project.LayoutFault
+import com.davils.kide.engine.core.data.dto.project.MenuShapeRecord
 import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectPlanRecord
@@ -80,6 +80,7 @@ private val PULSE: Duration = 2.seconds
 internal class ProjectService(
     private val files: FileSystem,
     private val project: ProjectFiles,
+    private val menus: ProjectMenus,
     private val offered: LiveValue<List<ProjectTemplate>>,
     private val log: ProjectLog,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -133,6 +134,13 @@ internal class ProjectService(
         }
     }
 
+    override suspend fun keepMenu(key: String, menu: MenuShapeRecord) {
+        val known = kept.value.find { record -> record.key == key }
+        if (known == null || known.menu == menu) return
+        change(key) { record -> record.copy(menu = menu) }
+        if (!menus.write(key = key, menu = menu)) log.unkept(key)
+    }
+
     suspend fun follow() {
         val watched = kept.map { records -> records.isNotEmpty() }
         watched.distinctUntilChanged().collectLatest { isAny ->
@@ -148,7 +156,7 @@ internal class ProjectService(
     }
 
     fun layoutOf(key: String): ProjectLayout = ProjectLayout(files = files, directory = states.placeOf(key)) { fault ->
-        kept.update { records -> records.map { found -> arranged(found, key, fault) } }
+        change(key) { record -> record.copy(layoutFault = fault) }
         log.arranged(key = key, fault = fault)
     }
 
@@ -165,7 +173,7 @@ internal class ProjectService(
             val known = kept.value.find { found -> found.key == record.key } ?: return
             val isMissing = !isReached && !isMountedAgain(known, place)
             if (isMissing == known.isMissing) return
-            kept.update { records -> records.map { found -> marked(found, record.key, isMissing) } }
+            change(record.key) { found -> found.copy(isMissing = isMissing) }
             log.found(key = record.key, isMissing = isMissing)
         }
     }
@@ -184,11 +192,11 @@ internal class ProjectService(
         }
     }
 
-    private fun arranged(record: ProjectRecord, key: String, fault: LayoutFault?): ProjectRecord =
-        record.takeUnless { found -> found.key == key } ?: record.copy(layoutFault = fault)
-
-    private fun marked(record: ProjectRecord, key: String, isMissing: Boolean): ProjectRecord =
-        record.takeUnless { found -> found.key == key } ?: record.copy(isMissing = isMissing)
+    private fun change(key: String, change: (ProjectRecord) -> ProjectRecord) {
+        kept.update { records ->
+            records.map { record -> record.takeUnless { found -> found.key == key } ?: change(record) }
+        }
+    }
 
     private suspend fun isMounted(scheme: Scheme, place: Path): Boolean {
         val mounted = files.mount(scheme) {
@@ -237,7 +245,8 @@ internal class ProjectService(
             is Outcome.Success -> {
                 val folder = place.fileName ?: place
                 val name = read.value.name ?: "$folder"
-                Outcome.Success(ProjectRecord(key = key, name = name, path = "$place", root = root))
+                val menu = menus.read(key)
+                Outcome.Success(ProjectRecord(key = key, name = name, path = "$place", root = root, menu = menu))
             }
         }
 

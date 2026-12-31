@@ -40,8 +40,8 @@ internal fun MenuToggle(menu: MenuTree, controller: ProjectController) {
     val nodes by menu.nodes.collectAsState()
     val state by controller.state.collectAsState()
     val texts = EngineTexts.project.sidebar
-    val hide = texts.hide.text()
-    val label = hide.takeIf { state.isMenuShown } ?: texts.show.text()
+    val collapse = texts.collapse.text()
+    val label = collapse.takeIf { state.isMenuOpen } ?: texts.expand.text()
     if (nodes.isEmpty()) return
     Button(
         onClick = controller::toggleMenu,

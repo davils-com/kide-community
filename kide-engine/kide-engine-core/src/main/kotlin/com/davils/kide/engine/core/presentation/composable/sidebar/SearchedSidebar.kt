@@ -34,7 +34,7 @@ internal fun <T : Any> SearchedSidebar(
     menu: MenuTree,
     search: SidebarSearch<T>,
     modifier: Modifier = Modifier,
-    collapsible: SidebarCollapsible = SidebarCollapsible.Icon,
+    isResizable: Boolean = false,
     onSearch: () -> Unit = {},
 ) {
     val state = rememberSidebarSearchState<T>()
@@ -45,7 +45,8 @@ internal fun <T : Any> SearchedSidebar(
     MenuSidebar(
         menu = menu,
         modifier = modifier.focusRegion(),
-        collapsible = collapsible,
+        collapsible = SidebarCollapsible.Icon,
+        isResizable = isResizable,
         groups = MenuSidebarGroups.Collapsible,
         filter = { _: MenuNode -> false }.takeIf { search.isSearching },
         header = {

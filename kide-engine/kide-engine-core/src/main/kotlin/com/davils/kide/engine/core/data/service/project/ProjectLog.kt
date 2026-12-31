@@ -23,6 +23,8 @@ import com.davils.kore.kheck.Logger
 import com.davils.kore.kheck.log
 import com.davils.kore.kheck.warn
 
+private const val PROJECT: String = "project"
+
 internal class ProjectLog(private val logger: Logger) {
     fun opened(key: String?, fault: ProjectFault?) {
         write(message = "A project was to be opened", key = key, fault = fault)
@@ -44,9 +46,16 @@ internal class ProjectLog(private val logger: Logger) {
     fun arranged(key: String, fault: LayoutFault?) {
         val level = LogLevel.Warn.takeIf { fault != null } ?: LogLevel.Info
         logger.log(level) {
-            field(name = "project", value = key)
+            field(name = PROJECT, value = key)
             field(name = "fault", value = fault?.name)
             "The layout of a project was to be kept"
+        }
+    }
+
+    fun unkept(key: String) {
+        logger.warn {
+            field(name = PROJECT, value = key)
+            "The width of the menu of a project cannot be kept"
         }
     }
 
@@ -60,7 +69,7 @@ internal class ProjectLog(private val logger: Logger) {
     private fun write(message: String, key: String?, fault: ProjectFault?) {
         val level = LogLevel.Warn.takeIf { fault != null } ?: LogLevel.Info
         logger.log(level) {
-            field(name = "project", value = key)
+            field(name = PROJECT, value = key)
             field(name = "fault", value = fault?.name)
             message
         }

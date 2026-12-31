@@ -19,6 +19,7 @@ package com.davils.kide.engine.core.fixture.project
 import com.davils.katalog.core.FileSystem
 import com.davils.kide.engine.core.data.service.project.ProjectFiles
 import com.davils.kide.engine.core.data.service.project.ProjectLog
+import com.davils.kide.engine.core.data.service.project.ProjectMenus
 import com.davils.kide.engine.core.data.service.project.ProjectService
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
 import com.davils.kiro.application.core.domain.asLiveValue
@@ -36,6 +37,7 @@ internal fun projectsOf(files: FileSystem, scope: CoroutineScope): ProjectServic
     return ProjectService(
         files = files,
         project = ProjectFiles(files = files, scope = scope),
+        menus = ProjectMenus(files = files, scope = scope),
         offered = templates.asLiveValue(),
         log = ProjectLog(Logger.None),
     )

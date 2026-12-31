@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.presentation.window.project.controller
 
 import com.davils.kide.engine.core.domain.model.Heading
 import com.davils.kide.engine.core.domain.model.notice.ShownNotice
+import com.davils.kide.engine.core.domain.model.project.MenuShape
 import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kide.engine.core.domain.model.project.RecentProject
 import com.davils.kiro.application.core.controller.ControllerState
@@ -28,7 +29,8 @@ internal data class ProjectState(
     val headings: List<Heading> = emptyList(),
     val recent: List<RecentProject> = emptyList(),
     val isWide: Boolean = true,
-    val isMenuShown: Boolean = true,
+    val menu: MenuShape = project?.menu ?: MenuShape(),
+    val isMenuOpen: Boolean = menu.isOpen,
     val isPaletteShown: Boolean = false,
 ) : ControllerState {
     val isMissing: Boolean get() = project?.isMissing == true

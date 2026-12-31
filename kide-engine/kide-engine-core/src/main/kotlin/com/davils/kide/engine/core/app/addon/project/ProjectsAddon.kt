@@ -22,6 +22,7 @@ import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kide.engine.core.data.service.project.ProjectFiles
 import com.davils.kide.engine.core.data.service.project.ProjectLog
+import com.davils.kide.engine.core.data.service.project.ProjectMenus
 import com.davils.kide.engine.core.data.service.project.ProjectService
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kide.sdk.core.project.template.ProjectTemplates
@@ -40,6 +41,7 @@ internal fun projectsAddon(): ProjectsAddon = createAddon(id = Projects.ADDON) {
         val service = ProjectService(
             files = files.get(),
             project = ProjectFiles(files = files.get(), scope = scope),
+            menus = ProjectMenus(files = files.get(), scope = scope),
             offered = offered.map { extensions -> extensions.map { extension -> extension.value } },
             log = ProjectLog(logger),
         )

@@ -18,12 +18,14 @@ package com.davils.kide.engine.core.data.repository.project
 
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectRecord
+import com.davils.kide.engine.core.data.mapper.project.MenuShapeMapper
 import com.davils.kide.engine.core.data.mapper.project.NewProjectMapper
 import com.davils.kide.engine.core.data.mapper.project.ProjectKindMapper
 import com.davils.kide.engine.core.data.mapper.project.ProjectMapper
 import com.davils.kide.engine.core.data.mapper.project.ProjectPlanMapper
 import com.davils.kide.engine.core.data.mapper.project.ProjectProblemMapper
 import com.davils.kide.engine.core.data.source.project.ProjectSource
+import com.davils.kide.engine.core.domain.model.project.MenuShape
 import com.davils.kide.engine.core.domain.model.project.NewProject
 import com.davils.kide.engine.core.domain.model.project.Project
 import com.davils.kide.engine.core.domain.model.project.ProjectKind
@@ -41,6 +43,7 @@ internal class ProjectRepository(
     private val plans: ProjectPlanMapper = ProjectPlanMapper(),
     private val problems: ProjectProblemMapper = ProjectProblemMapper(),
     private val drafts: NewProjectMapper = NewProjectMapper(),
+    private val menus: MenuShapeMapper = MenuShapeMapper(),
     kinds: ProjectKindMapper = ProjectKindMapper(),
 ) : Repository<ProjectSource>(source) {
     val projects: LiveValue<List<Project>> = source.records.map(mapper::toDomainList)
@@ -56,6 +59,10 @@ internal class ProjectRepository(
 
     suspend fun close(key: String) {
         source.close(key)
+    }
+
+    suspend fun keepMenu(key: String, menu: MenuShape) {
+        source.keepMenu(key = key, menu = menus.toDto(menu))
     }
 
     private fun resultOf(result: Outcome<ProjectRecord, ProjectFault>): Outcome<Project, ProjectProblem> =

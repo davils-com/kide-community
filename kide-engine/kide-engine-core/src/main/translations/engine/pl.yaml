@@ -234,9 +234,9 @@ project:
   choose: Wybierz stronę z menu albo otwórz okno narzędzi na krawędzi.
   back: Powrót do projektu
   sidebar:
-    toggle: Pokaż lub ukryj menu
-    show: Pokaż menu
-    hide: Ukryj menu
+    toggle: Zwiń lub rozwiń menu
+    expand: Rozwiń menu
+    collapse: Zwiń menu
   search:
     placeholder: Przeszukaj menu
     nothing: Nic nie znaleziono w menu

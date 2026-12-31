@@ -32,9 +32,9 @@ engine de project.palette.tools b6cb2840c6786f95
 engine de project.search.nothing 0b8407afec8ebdcc
 engine de project.search.placeholder fc7f50b0fcff21a7
 engine de project.show 6c28be1e1d419f52
-engine de project.sidebar.hide cbbcb8b68fac1d10
-engine de project.sidebar.show c7d9f4220a158a4a
-engine de project.sidebar.toggle b3352d78f9c05526
+engine de project.sidebar.collapse 4ca9018e603e3939
+engine de project.sidebar.expand beae149d28928ba4
+engine de project.sidebar.toggle f00e3b8b173fbbc8
 engine de settings.appearance.fontSize.hint b3c7a2531956e1f7
 engine de settings.appearance.fontSize.label 6d784d95c63833e6
 engine de settings.appearance.interfaceScale.hint 725905c801df27f3

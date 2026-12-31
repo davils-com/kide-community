@@ -234,9 +234,9 @@ project:
   choose: Wähle eine Seite aus dem Menü oder öffne ein Werkzeugfenster am Rand.
   back: Zurück ins Projekt
   sidebar:
-    toggle: Menü ein- oder ausblenden
-    show: Menü anzeigen
-    hide: Menü ausblenden
+    toggle: Menü ein- oder ausklappen
+    expand: Menü ausklappen
+    collapse: Menü einklappen
   search:
     placeholder: Menü durchsuchen
     nothing: Nichts im Menü gefunden

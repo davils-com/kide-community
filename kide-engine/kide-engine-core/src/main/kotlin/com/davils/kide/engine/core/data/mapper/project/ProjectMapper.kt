@@ -22,12 +22,14 @@ import com.davils.kiro.application.core.data.ToDomainMapper
 
 internal class ProjectMapper(
     private val layouts: LayoutProblemMapper = LayoutProblemMapper(),
+    private val menus: MenuShapeMapper = MenuShapeMapper(),
 ) : ToDomainMapper<ProjectRecord, Project> {
     override fun toDomain(dto: ProjectRecord): Project = Project(
         key = dto.key,
         name = dto.name,
         path = dto.path,
         root = dto.root,
+        menu = menus.toDomain(dto.menu),
         isMissing = dto.isMissing,
         layoutProblem = dto.layoutFault?.let(layouts::toDomain),
     )

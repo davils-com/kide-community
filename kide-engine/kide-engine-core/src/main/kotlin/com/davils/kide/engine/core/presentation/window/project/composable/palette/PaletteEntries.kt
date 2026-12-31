@@ -21,7 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import com.davils.kide.engine.core.presentation.window.project.composable.menuHitsOf
-import com.davils.kide.engine.core.presentation.window.project.composable.take
+import com.davils.kide.engine.core.presentation.window.project.composable.sidebar.take
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.widget.IconResolver

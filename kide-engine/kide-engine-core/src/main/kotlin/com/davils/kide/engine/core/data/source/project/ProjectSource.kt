@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.source.project
 
+import com.davils.kide.engine.core.data.dto.project.MenuShapeRecord
 import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectPlanRecord
@@ -37,4 +38,6 @@ internal interface ProjectSource : DataSource {
     suspend fun open(path: String): Outcome<ProjectRecord, ProjectFault>
 
     suspend fun close(key: String)
+
+    suspend fun keepMenu(key: String, menu: MenuShapeRecord)
 }

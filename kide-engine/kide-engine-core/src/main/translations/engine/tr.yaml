@@ -234,9 +234,9 @@ project:
   choose: Menüden bir sayfa seç veya kenardaki bir araç penceresini aç.
   back: Projeye dön
   sidebar:
-    toggle: Menüyü göster veya gizle
-    show: Menüyü göster
-    hide: Menüyü gizle
+    toggle: Menüyü daralt veya genişlet
+    expand: Menüyü genişlet
+    collapse: Menüyü daralt
   search:
     placeholder: Menüde ara
     nothing: Menüde bir şey bulunamadı

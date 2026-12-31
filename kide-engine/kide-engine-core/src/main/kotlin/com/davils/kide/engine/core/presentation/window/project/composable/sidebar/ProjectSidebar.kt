@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.presentation.window.project.composable
+package com.davils.kide.engine.core.presentation.window.project.composable.sidebar
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.davils.kide.engine.core.presentation.composable.sidebar.SearchedSidebar
 import com.davils.kide.engine.core.presentation.composable.sidebar.SidebarSearch
+import com.davils.kide.engine.core.presentation.window.project.composable.menuHitsOf
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
@@ -31,7 +32,6 @@ import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.action.shortcutAction
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.shortcut
-import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchOptions
 import com.davils.kiro.ui.core.translation.text
 import kotlinx.coroutines.launch
@@ -57,7 +57,7 @@ internal fun ProjectSidebar(menu: MenuTree, nodes: List<MenuNode>, onSearch: () 
             scope.launch { menu.take(id) }
         },
     )
-    SearchedSidebar(menu = menu, search = search, collapsible = SidebarCollapsible.Offcanvas, onSearch = onSearch)
+    SearchedSidebar(menu = menu, search = search, isResizable = true, onSearch = onSearch)
 }
 
 internal suspend fun MenuTree.take(id: String) {

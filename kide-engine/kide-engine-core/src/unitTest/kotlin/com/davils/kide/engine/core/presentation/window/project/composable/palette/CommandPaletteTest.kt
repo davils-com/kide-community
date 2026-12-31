@@ -87,9 +87,9 @@ class CommandPaletteTest : FunSpec({
 
         test("runs a command, for which it needs no key") {
             shownProject(hasNote = true) { controller ->
-                search(controller, query = "Show or hide the menu")
+                search(controller, query = "Collapse or expand the menu")
                 enter()
-                waitUntil { !controller.state.value.isMenuShown }
+                waitUntil { !controller.state.value.isMenuOpen }
             }
         }
 

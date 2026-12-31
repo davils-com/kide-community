@@ -28,6 +28,7 @@ import com.davils.kide.engine.core.domain.usecase.notice.RemoveNotice
 import com.davils.kide.engine.core.domain.usecase.notice.WatchNotices
 import com.davils.kide.engine.core.domain.usecase.project.CreateProject
 import com.davils.kide.engine.core.domain.usecase.project.ForgetProject
+import com.davils.kide.engine.core.domain.usecase.project.KeepMenu
 import com.davils.kide.engine.core.domain.usecase.project.OpenProject
 import com.davils.kide.engine.core.domain.usecase.project.PlanProject
 import com.davils.kide.engine.core.domain.usecase.project.RefreshRecentProjects
@@ -51,6 +52,7 @@ internal fun projectControllerOf(
 ): ProjectController = ProjectController(
     key = key,
     watchProject = WatchProject(projects),
+    keepMenu = KeepMenu(projects),
     watchNotices = WatchNotices(notices),
     readNotices = ReadNotices(notices),
     removeNotice = RemoveNotice(notices),

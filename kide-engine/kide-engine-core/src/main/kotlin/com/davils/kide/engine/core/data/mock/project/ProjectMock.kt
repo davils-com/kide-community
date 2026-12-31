@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.data.mock.project
 
 import com.davils.katalog.core.path.Path
 import com.davils.kide.engine.core.data.dto.project.LayoutFault
+import com.davils.kide.engine.core.data.dto.project.MenuShapeRecord
 import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
 import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectPlanRecord
@@ -55,13 +56,20 @@ internal class ProjectMock(templates: List<TemplateRecord> = emptyList()) : Proj
         fault?.let { found -> return Outcome.Failure(found) }
         val name = path.substringAfterLast('/')
         val key = path.hashCode().toHexString()
-        val record = ProjectRecord(key = key, name = name, path = path, root = Path.parse("project-$key://"))
+        val new = ProjectRecord(key = key, name = name, path = path, root = Path.parse("project-$key://"))
+        val record = kept.value.find { known -> known.key == key } ?: new
         kept.update { known -> known.filterNot { found -> found.key == key } + record }
         return Outcome.Success(record)
     }
 
     override suspend fun close(key: String) {
         kept.update { known -> known.filterNot { record -> record.key == key } }
+    }
+
+    override suspend fun keepMenu(key: String, menu: MenuShapeRecord) {
+        kept.update { known ->
+            known.map { record -> record.takeUnless { found -> found.key == key } ?: record.copy(menu = menu) }
+        }
     }
 
     fun lose(isMissing: Boolean) {

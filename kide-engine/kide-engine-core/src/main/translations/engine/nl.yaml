@@ -234,9 +234,9 @@ project:
   choose: Kies een pagina in het menu of open een hulpvenster aan de rand.
   back: Terug naar het project
   sidebar:
-    toggle: Menu weergeven of verbergen
-    show: Menu weergeven
-    hide: Menu verbergen
+    toggle: Menu in- of uitklappen
+    expand: Menu uitklappen
+    collapse: Menu inklappen
   search:
     placeholder: Menu doorzoeken
     nothing: Niets gevonden in het menu

@@ -404,12 +404,12 @@ project:
   # In the title bar of a window that was taken out of a project. It puts the tabs of the window back into the project.
   back: Back to the project
   sidebar:
-    # The name of the shortcut that shows and hides the menu at the side of a project.
-    toggle: Show or hide the menu
-    # The button in the title bar that shows the menu at the side of a project, for a screen reader.
-    show: Show the menu
-    # The same button while the menu is shown.
-    hide: Hide the menu
+    # The name of the shortcut that collapses the menu at the side of a project to its icons, and expands it again.
+    toggle: Collapse or expand the menu
+    # The button in the title bar that expands the menu at the side of a project, for a screen reader.
+    expand: Expand the menu
+    # The same button while the menu is expanded.
+    collapse: Collapse the menu
   search:
     # In the empty field that searches the menu of a project, and the name of its shortcut.
     placeholder: Search the menu

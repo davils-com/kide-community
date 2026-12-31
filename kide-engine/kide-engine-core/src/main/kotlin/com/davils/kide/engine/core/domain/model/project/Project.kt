@@ -24,6 +24,7 @@ internal data class Project(
     val name: String,
     val path: String,
     val root: Path,
+    val menu: MenuShape = MenuShape(),
     val isMissing: Boolean = false,
     val layoutProblem: LayoutProblem? = null,
 ) : DomainModel
