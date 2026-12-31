@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.presentation.composable.frame.PageColumn
 import com.davils.kide.engine.core.presentation.composable.frame.PageHeading
+import com.davils.kide.engine.core.presentation.composable.rememberDirectoryChoice
 import com.davils.kide.engine.core.presentation.composable.rememberNow
 import com.davils.kide.engine.core.presentation.composable.slot.ActionSlot
 import com.davils.kide.engine.core.presentation.composable.slot.SectionArea
@@ -43,7 +44,6 @@ import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
 import com.davils.kide.engine.core.presentation.window.start.composable.project.PathDialog
 import com.davils.kide.engine.core.presentation.window.start.composable.project.ProblemAlert
 import com.davils.kide.engine.core.presentation.window.start.composable.project.ProjectTable
-import com.davils.kide.engine.core.presentation.window.start.composable.project.rememberDirectoryChoice
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectsController
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectsState
 import com.davils.kide.engine.core.presentation.window.start.slot.PluginProjectsPage

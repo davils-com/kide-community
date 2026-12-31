@@ -21,6 +21,7 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
+import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
@@ -32,18 +33,20 @@ private const val ID: String = "com.davils.kide.main"
 
 internal fun mainWindowAddon(
     host: Deferred<Host>,
-    windows: EngineWindows,
-): Addon<UnconfiguredBuilder, Unconfigured, EngineWindows> = createAddon(id = ID) {
+    menu: EngineMenu,
+): Addon<UnconfiguredBuilder, Unconfigured, EngineMenu> = createAddon(id = ID) {
+    val windows = menu.windows
     val navigation = requires(Navigation)
     start {
         val running = host.await()
         val router = navigation.get().windows
         scope.launch { windows.follow() }
+        scope.launch { menu.follow() }
         scope.launch {
             router.awaitEnd(windows)
             running.scope.launch { val _ = running.stop() }
         }
-        windows
+        menu
     }
 }
 

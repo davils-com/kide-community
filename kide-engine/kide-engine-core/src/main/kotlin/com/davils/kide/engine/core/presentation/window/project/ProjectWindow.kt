@@ -51,7 +51,7 @@ internal fun projectWindow(
     origin = WindowOrigin.State
     memory = WindowMemory.Forget
     start(home)
-    menus(Menus.Main)
+    menus(Menus.Main, Menus.Bar)
     workspace {
         edges = setOf(DockEdge.End, DockEdge.Bottom)
         isActionRowShown = false

@@ -51,7 +51,6 @@ import com.davils.kide.engine.core.presentation.window.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.window.settings.settingsWindow
 import com.davils.kide.engine.core.presentation.window.start.pluginsEntry
 import com.davils.kide.engine.core.presentation.window.start.settingsEntry
-import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kide.sdk.core.settings.SettingsPages
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.navigation.Destinations
@@ -59,22 +58,13 @@ import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.WindowKinds
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
-import com.davils.kiro.application.addon.shortcut.ShortcutHandlings
-import com.davils.kiro.application.addon.shortcut.Shortcuts
-import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
-import com.davils.kiro.application.addon.shortcut.action.shortcutAction
-import com.davils.kiro.application.addon.shortcut.key.KeyModifier
-import com.davils.kiro.application.addon.shortcut.key.shortcut
-import com.davils.kiro.application.addon.shortcut.shortcutHandling
 import com.davils.kiro.application.addon.translation.Translation
 
 private const val ID: String = "com.davils.kide.settings"
 
-internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, SettingsEntrance>
+private const val FIRST: Int = -1
 
-private val ShowSettings: ShortcutAction = shortcutAction(id = "kide.settings", title = EngineTexts.settings.title) {
-    binding(shortcut("S", KeyModifier.Primary, KeyModifier.Alt))
-}
+internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, SettingsEntrance>
 
 internal fun settingsAddon(
     directories: StorageDirectories,
@@ -86,7 +76,6 @@ internal fun settingsAddon(
     val configs = requires(Config)
     val translator = requires(Translation)
     val router = requires(Navigation)
-    val _ = requires(Shortcuts)
     val draft = DraftService()
     val drafts = DraftRepository(draft)
     val guard = { context: EntryContext<*> ->
@@ -127,16 +116,16 @@ internal fun settingsAddon(
         pluginSettingsControllerOf(found)
     }
     extend(Destinations, settings)
-    extend(MenuEntries, settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin))
+    val menu = settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin)
+    extend(MenuEntries, menu, order = FIRST)
     val entrance = SettingsEntrance(
         gate = gate,
         window = window,
         windows = { router.get().windows },
         findHeadings = headings,
     )
-    extend(MenuEntries, pluginsEntry { entrance.open(PluginsRoute) })
-    extend(MenuEntries, settingsEntry { entrance.open() })
+    extend(MenuEntries, pluginsEntry { entrance.open(PluginsRoute) }, order = FIRST)
+    extend(MenuEntries, settingsEntry { entrance.open() }, order = FIRST)
     extend(WindowKinds, window)
-    extend(ShortcutHandlings, shortcutHandling(ShowSettings) { entrance.open() })
     start { entrance }
 }

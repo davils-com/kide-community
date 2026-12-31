@@ -28,6 +28,37 @@ tray:
   open: Kide öffnen
   quit: Kide beenden
 
+menuBar:
+  file: Datei
+  edit: Bearbeiten
+  view: Ansicht
+  navigate: Navigieren
+  window: Fenster
+  help: Hilfe
+  settings: Einstellungen…
+  plugins: Plugins…
+  palette: Befehlspalette…
+  sidebar: Menü ausgeklappt
+  tools: Werkzeugfenster
+  noTools: Keine Werkzeugfenster
+  projects: Offene Projekte
+  noProjects: Kein Projekt ist offen
+  log: Protokoll…
+  project:
+    new: Neues Projekt…
+    open: Projekt öffnen…
+    recent: Zuletzt geöffnet
+    nothing: Bisher nichts geöffnet
+    named: '{$project :string} ({$place :string})'
+
+about:
+  title: Über Kide
+  version: 'Version {$version :string}'
+  java: 'Java: {$java :string}'
+  system: 'System: {$system :string}'
+  copy: Angaben kopieren
+  close: Schließen
+
 settings:
   title: Einstellungen
   enforced: Von der Administration vorgegeben
@@ -264,6 +295,9 @@ notices:
   none:
     title: Keine Meldungen
     text: Wenn ein Plugin oder Kide dir etwas zu sagen hat, steht es hier.
+  failed:
+    title: '{$entry :string} hat nicht funktioniert'
+    text: Das Plugin hat einen Fehler gemeldet. Alles andere läuft weiter.
   crash:
     title: Eine Ansicht ist abgestürzt
     text: Alles andere läuft weiter. Du kannst die Ansicht neu laden.

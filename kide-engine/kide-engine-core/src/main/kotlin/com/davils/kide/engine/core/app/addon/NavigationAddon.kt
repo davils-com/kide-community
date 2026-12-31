@@ -19,10 +19,14 @@ package com.davils.kide.engine.core.app.addon
 import androidx.compose.runtime.Composable
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kide.engine.core.app.EngineShell
+import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
+import com.davils.kide.engine.core.app.addon.menubar.productFacts
 import com.davils.kide.engine.core.app.addon.plugin.PluginPages
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
 import com.davils.kide.engine.core.domain.model.product.Product
+import com.davils.kide.engine.core.presentation.menubar.EngineMenuBar
+import com.davils.kide.engine.core.presentation.menubar.WindowCommands
 import com.davils.kide.engine.core.presentation.window.engineWindowOptions
 import com.davils.kide.engine.core.presentation.window.project.rememberProjectWindowState
 import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
@@ -31,23 +35,36 @@ import com.davils.kide.engine.core.presentation.window.settings.rememberSettings
 import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
 import com.davils.kide.engine.core.presentation.window.start.rememberStartWindowState
 import com.davils.kide.engine.core.presentation.window.start.startMenu
+import com.davils.kide.sdk.core.Menus
 import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.menu.MenuOrder
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.ui.desktop
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.workspace.part
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.window.ChromeWindowState
 
 private const val MOST_REBUILDS: Int = 16
 
-internal fun HostBuilder.navigation(settings: SettingsAddon, windows: EngineWindows, plugins: PluginPages) {
+private val isNative: Boolean = DesktopPlatform.current() == DesktopPlatform.MacOs
+
+internal fun HostBuilder.navigation(
+    settings: SettingsAddon,
+    windows: EngineWindows,
+    plugins: PluginPages,
+    menu: EngineMenu,
+) {
     val bars = EngineTitleBar(windows = windows, onSettings = { openSettings(settings) })
+    val commands = WindowCommands(source = menu, details = productFacts(), isNative = isNative)
+    val bar = EngineMenuBar(source = menu, isNative = isNative)
     install(Navigation) {
         windows(windows.start, windows.project)
         windows.pages.run { destinations(projects, onboarding, creation, home) }
-        menus(startMenu(windows.pages.projects))
+        menus(startMenu(windows.pages.projects), bar.describe())
+        menuOrder = MenuOrder.ById
         ui {
-            shell(EngineShell { plugins.contributions })
+            shell(EngineShell(commands) { plugins.contributions })
             leaveDialog { request, confirmation -> DiscardDialog(request = request, confirmation = confirmation) }
             desktop {
                 name = Product.NAME
@@ -56,6 +73,8 @@ internal fun HostBuilder.navigation(settings: SettingsAddon, windows: EngineWind
                 titleBar { session, window, title ->
                     bars.fill(bar = this, session = session, window = window, title = title)
                 }
+                menuBar(key = Menus.Bar) { window -> windows.hasMenuBar(window) }
+                about { frontOf(this)?.let(commands.about::show) }
                 settings { openSettings(settings) }
                 failure(rebuilds = MOST_REBUILDS) { window, failure ->
                     plugins.recover(window = window, failure = failure)
@@ -68,6 +87,11 @@ internal fun HostBuilder.navigation(settings: SettingsAddon, windows: EngineWind
 internal suspend fun DesktopSession.openSettings(settings: SettingsAddon) {
     val addons = application.host.addons
     addons.find(settings)?.open()
+}
+
+private fun frontOf(session: DesktopSession): WindowHandle? {
+    val windows = session.router.windows
+    return windows.focused.value ?: windows.windows.value.firstOrNull()
 }
 
 @Composable

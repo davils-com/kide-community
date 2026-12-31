@@ -14,10 +14,11 @@
  * limitations under the License.
  */
 
-package com.davils.kide.engine.core.presentation.window.start.composable.project
+package com.davils.kide.engine.core.presentation.composable
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import com.davils.kiro.ui.transfer.content.path
@@ -27,6 +28,7 @@ import com.davils.kiro.ui.transfer.picker.LocalFilePicker
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 
 @Composable
 internal fun rememberDirectoryChoice(
@@ -39,11 +41,15 @@ internal fun rememberDirectoryChoice(
     val scope = rememberCoroutineScope()
     val chosen by rememberUpdatedState(onChoose)
     val unavailable by rememberUpdatedState(onUnavailable)
+    val turn = remember { Mutex() }
     return {
-        val _ = scope.launch {
-            val picked = picker.pickDirectory(DirectoryRequest(title = title, start = start))
-            picked.getOrNull()?.path?.let { path -> chosen("$path") }
-            if (picked.failureOrNull() == FilePickerFailure.Unavailable) unavailable()
+        if (turn.tryLock()) {
+            val choice = scope.launch {
+                val picked = picker.pickDirectory(DirectoryRequest(title = title, start = start))
+                picked.getOrNull()?.path?.let { path -> chosen("$path") }
+                if (picked.failureOrNull() == FilePickerFailure.Unavailable) unavailable()
+            }
+            val _ = choice.invokeOnCompletion { _ -> turn.unlock() }
         }
     }
 }

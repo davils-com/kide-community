@@ -34,12 +34,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import com.davils.kide.engine.core.presentation.composable.frame.PageHeading
 import com.davils.kide.engine.core.presentation.composable.frame.pageFrame
+import com.davils.kide.engine.core.presentation.composable.rememberDirectoryChoice
 import com.davils.kide.engine.core.presentation.composable.slot.SectionSlot
 import com.davils.kide.engine.core.presentation.composable.slot.rememberPageLink
 import com.davils.kide.engine.core.presentation.window.start.composable.project.ProblemAlert
 import com.davils.kide.engine.core.presentation.window.start.composable.project.messageOf
 import com.davils.kide.engine.core.presentation.window.start.composable.project.onSubmit
-import com.davils.kide.engine.core.presentation.window.start.composable.project.rememberDirectoryChoice
 import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectController
 import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectState
 import com.davils.kide.engine.core.presentation.window.start.slot.PluginNewProjectPage

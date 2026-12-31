@@ -33,14 +33,14 @@ internal fun menuHitsOf(nodes: List<MenuNode>, path: List<String> = emptyList())
             }
 
             is MenuNode.Action -> {
-                listOf(hitOf(id = node.id, label = node.label, icon = node.icon, path = path))
+                listOf(hitOf(id = node.id, label = node.label, icon = node.icon, path = path)).filter { node.isEnabled }
             }
 
             is MenuNode.Group -> {
                 menuHitsOf(nodes = node.children, path = path + node.label.text())
             }
 
-            is MenuNode.Separator -> {
+            is MenuNode.Command, is MenuNode.Separator -> {
                 emptyList()
             }
         }

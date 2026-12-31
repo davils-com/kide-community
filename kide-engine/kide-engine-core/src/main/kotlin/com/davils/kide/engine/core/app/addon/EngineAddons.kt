@@ -22,6 +22,7 @@ import com.davils.kaddon.core.service.Capability
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
 import com.davils.kide.engine.core.app.addon.log.logging
+import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
 import com.davils.kide.engine.core.app.addon.notice.noticesAddon
 import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
 import com.davils.kide.engine.core.app.addon.onboarding.onboardingAddon
@@ -87,11 +88,12 @@ internal fun HostBuilder.engineAddons(
             running.of(notices).service.show(notice = notice, source = plugin?.name, plugin = plugin?.id)
         },
     )
-    navigation(settings = settings, windows = windows, plugins = pages)
+    val menu = EngineMenu(access = access, windows = windows, gate = gate)
+    navigation(settings = settings, windows = windows, plugins = pages, menu = menu)
     install(plugins)
     install(contributions)
     install(notices)
     install(settings)
-    install(mainWindowAddon(host = host, windows = windows))
+    install(mainWindowAddon(host = host, menu = menu))
     desktop(settings = settings, gate = gate)
 }

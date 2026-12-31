@@ -28,6 +28,37 @@ tray:
   open: Kide’yi aç
   quit: Kide’den çık
 
+menuBar:
+  file: Dosya
+  edit: Düzen
+  view: Görünüm
+  navigate: Gezinme
+  window: Pencere
+  help: Yardım
+  settings: Ayarlar…
+  plugins: Eklentiler…
+  palette: Komut paleti…
+  sidebar: Menü açık
+  tools: Araç pencereleri
+  noTools: Araç penceresi yok
+  projects: Açık projeler
+  noProjects: Açık proje yok
+  log: Günlük…
+  project:
+    new: Yeni proje…
+    open: Proje aç…
+    recent: Son açılanlar
+    nothing: Henüz bir şey açılmadı
+    named: '{$project :string} ({$place :string})'
+
+about:
+  title: Kide hakkında
+  version: 'Sürüm {$version :string}'
+  java: 'Java: {$java :string}'
+  system: 'Sistem: {$system :string}'
+  copy: Bilgileri kopyala
+  close: Kapat
+
 settings:
   title: Ayarlar
   enforced: Yöneticiniz tarafından belirlendi
@@ -264,6 +295,9 @@ notices:
   none:
     title: Bildirim yok
     text: Bir eklentinin veya Kide’nin sana söyleyeceği bir şey olduğunda burada bulursun.
+  failed:
+    title: '{$entry :string} çalışmadı'
+    text: Eklenti bir hata bildirdi. Geri kalan her şey çalışmaya devam ediyor.
   crash:
     title: Bir görünüm çalışmayı durdurdu
     text: Diğer her şey devam ediyor. Görünümü yeniden yükleyebilirsin.

@@ -55,7 +55,7 @@ import com.davils.kide.sdk.core.project.Project as SharedProject
 
 private val WIDE: Dp = 800.dp
 
-private val ToggleMenu: ShortcutAction =
+internal val ToggleMenu: ShortcutAction =
     shortcutAction(id = "kide.project.menu", title = EngineTexts.project.sidebar.toggle) {
         binding(shortcut("1", KeyModifier.Alt))
     }
@@ -93,7 +93,12 @@ private fun ShellScope.Surface(controller: ProjectController) {
             scope.Workplace(controller = controller, tree = tree, nodes = nodes)
         }
     }
-    CommandPalette(controller = controller, workspace = window.workspace, tree = tree)
+    CommandPalette(
+        controller = controller,
+        workspace = window.workspace,
+        tree = tree,
+        bar = menu(Menus.Bar),
+    )
 }
 
 @Composable

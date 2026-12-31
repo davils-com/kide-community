@@ -25,12 +25,15 @@ import kotlinx.coroutines.flow.asStateFlow
 
 internal class OnboardingGate {
     private val kept: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val done: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val due: StateFlow<Boolean> = kept.asStateFlow()
+    val passed: StateFlow<Boolean> = done.asStateFlow()
     var isPassed: Boolean by mutableStateOf(false)
         private set
 
     fun tell(isDue: Boolean) {
         kept.value = isDue
         isPassed = !isDue
+        done.value = !isDue
     }
 }

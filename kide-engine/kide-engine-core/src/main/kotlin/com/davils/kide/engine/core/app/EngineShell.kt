@@ -21,6 +21,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.davils.kide.engine.core.presentation.composable.slot.Contribution
 import com.davils.kide.engine.core.presentation.composable.slot.LocalContributions
 import com.davils.kide.engine.core.presentation.composable.slot.NoContributions
+import com.davils.kide.engine.core.presentation.menubar.WindowCommands
 import com.davils.kide.engine.core.presentation.window.project.PROJECT_WINDOW
 import com.davils.kide.engine.core.presentation.window.project.ProjectShell
 import com.davils.kide.engine.core.presentation.window.settings.SETTINGS_WINDOW
@@ -33,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.shell.ShellScope
 import com.davils.kiro.application.core.domain.LiveValue
 
 internal class EngineShell(
+    private val commands: WindowCommands? = null,
     private val contributions: () -> LiveValue<List<Contribution<*>>> = { NoContributions },
 ) : Shell {
     private val plain: Shell = PlainShell()
@@ -47,6 +49,7 @@ internal class EngineShell(
         val shell = shells[window.kind.id] ?: plain
         val scope = this
         CompositionLocalProvider(LocalContributions provides contributions()) { with(shell) { scope.Content() } }
+        commands?.Content(window)
     }
 
     override fun toString(): String = "EngineShell"

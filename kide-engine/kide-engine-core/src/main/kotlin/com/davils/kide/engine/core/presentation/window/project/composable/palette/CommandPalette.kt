@@ -41,7 +41,7 @@ internal val ShowPalette: ShortcutAction =
     }
 
 @Composable
-internal fun CommandPalette(controller: ProjectController, workspace: Workspace?, tree: MenuTree?) {
+internal fun CommandPalette(controller: ProjectController, workspace: Workspace?, tree: MenuTree?, bar: MenuTree?) {
     val state by controller.state.collectAsState()
     val palette = rememberCommandState()
     val texts = EngineTexts.project.palette
@@ -50,11 +50,13 @@ internal fun CommandPalette(controller: ProjectController, workspace: Workspace?
     val pages = tree?.let { menu -> pageEntriesOf(menu) }.orEmpty()
     val names = pages.map { page -> page.label }
     val tools = workspace?.let { found -> toolEntriesOf(found) }.orEmpty()
-    val commands = runner?.let { found -> commandEntriesOf(found) }.orEmpty()
+    val menus = listOfNotNull(tree, bar)
+    val commands = runner?.let { found -> commandEntriesOf(runner = found, menus = menus) }.orEmpty()
+    val further = bar?.let { menu -> barEntriesOf(menu = menu, runner = runner, pages = names) }.orEmpty()
     val groups = listOf(
         PaletteGroup(heading = texts.pages.text(), entries = pages),
         PaletteGroup(heading = texts.tools.text(), entries = tools.filterNot { tool -> tool.label in names }),
-        PaletteGroup(heading = texts.commands.text(), entries = commands),
+        PaletteGroup(heading = texts.commands.text(), entries = commands + further),
         PaletteGroup(
             heading = EngineTexts.settings.title.text(),
             entries = settingEntriesOf(controller = controller, isWhole = palette.query.isNotBlank()),

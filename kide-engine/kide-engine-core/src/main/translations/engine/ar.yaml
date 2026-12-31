@@ -28,6 +28,37 @@ tray:
   open: فتح Kide
   quit: إنهاء Kide
 
+menuBar:
+  file: ملف
+  edit: تحرير
+  view: عرض
+  navigate: تنقل
+  window: نافذة
+  help: مساعدة
+  settings: الإعدادات…
+  plugins: الإضافات…
+  palette: لوحة الأوامر…
+  sidebar: القائمة موسعة
+  tools: نوافذ الأدوات
+  noTools: لا توجد نوافذ أدوات
+  projects: المشاريع المفتوحة
+  noProjects: لا يوجد مشروع مفتوح
+  log: السجل…
+  project:
+    new: مشروع جديد…
+    open: فتح مشروع…
+    recent: المفتوحة مؤخرًا
+    nothing: لم يُفتح شيء بعد
+    named: '{$project :string} ({$place :string})'
+
+about:
+  title: حول Kide
+  version: 'الإصدار {$version :string}'
+  java: 'Java: {$java :string}'
+  system: 'النظام: {$system :string}'
+  copy: نسخ البيانات
+  close: إغلاق
+
 settings:
   title: الإعدادات
   enforced: حدّده المسؤول
@@ -264,6 +295,9 @@ notices:
   none:
     title: لا توجد إشعارات
     text: عندما يكون لدى إضافة أو لدى Kide ما يخبرك به، تجده هنا.
+  failed:
+    title: 'لم ينجح {$entry :string}'
+    text: أبلغت الإضافة عن خطأ. يستمر كل شيء آخر في العمل.
   crash:
     title: توقف عرض عن العمل
     text: كل شيء آخر يستمر. يمكنك تحميل العرض من جديد.

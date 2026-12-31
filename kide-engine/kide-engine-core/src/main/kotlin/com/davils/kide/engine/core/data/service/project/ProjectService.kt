@@ -34,9 +34,12 @@ import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kide.sdk.core.project.template.ProjectFile
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.core.data.Service
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.application.core.domain.asLiveValue
+import com.davils.kiro.application.core.domain.liveValueOf
 import com.davils.kiro.application.core.domain.map
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
@@ -50,6 +53,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -95,6 +99,8 @@ internal class ProjectService(
     private val shared: MutableStateFlow<List<Project>> = MutableStateFlow(emptyList())
     private val worked: MutableStateFlow<Project?> = MutableStateFlow(null)
 
+    private val places: MutableStateFlow<Map<WindowId, String>> = MutableStateFlow(emptyMap())
+
     override val records: LiveValue<List<ProjectRecord>> = kept.asLiveValue()
 
     override val templates: LiveValue<List<TemplateRecord>> = offered.map { templates -> templates.map(::recordOf) }
@@ -102,6 +108,12 @@ internal class ProjectService(
     override val open: StateFlow<List<Project>> = shared.asStateFlow()
 
     override val focused: StateFlow<Project?> = worked.asStateFlow()
+
+    override fun of(window: WindowHandle): LiveValue<Project?> {
+        val shown = window.workspace?.owner ?: window
+        val changes = combine(flow = places, flow2 = shared) { _, _ -> projectIn(shown.id) }
+        return liveValueOf(changes) { projectIn(shown.id) }
+    }
 
     override suspend fun plan(project: NewProjectRecord): ProjectPlanRecord = withContext(dispatcher) {
         ProjectPlanRecord(path = placeOf(project)?.toString(), fault = faultOf(project))
@@ -127,6 +139,7 @@ internal class ProjectService(
         turn.withLock {
             val closing = kept.value.find { record -> record.key == key } ?: return
             kept.update { known -> known - closing }
+            places.update { known -> known.filterValues { place -> place != key } }
             shared.update { known -> known.filterNot { project -> project.root == closing.root } }
             worked.update { project -> project?.takeUnless { found -> found.root == closing.root } }
             val _ = files.unmount(closing.root.scheme)
@@ -161,8 +174,18 @@ internal class ProjectService(
     }
 
     fun focus(key: String?) {
-        val record = kept.value.find { found -> found.key == key } ?: return
-        worked.value = shared.value.find { project -> project.root == record.root }
+        worked.value = projectOf(key) ?: return
+    }
+
+    fun show(window: WindowId, key: String) {
+        places.update { known -> known + (window to key) }
+    }
+
+    private fun projectIn(window: WindowId): Project? = projectOf(places.value[window])
+
+    private fun projectOf(key: String?): Project? {
+        val record = kept.value.find { found -> found.key == key } ?: return null
+        return shared.value.find { project -> project.root == record.root }
     }
 
     private suspend fun check(record: ProjectRecord) {

@@ -19,8 +19,14 @@ package com.davils.kide.engine.core.presentation.window.project.composable.palet
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -32,12 +38,17 @@ import com.davils.kide.engine.core.fixture.project.ProjectParts
 import com.davils.kide.engine.core.fixture.project.awaitCount
 import com.davils.kide.engine.core.fixture.project.awaitText
 import com.davils.kide.engine.core.fixture.project.countOf
+import com.davils.kide.engine.core.fixture.project.note
 import com.davils.kide.engine.core.fixture.project.recentProject
 import com.davils.kide.engine.core.fixture.project.shownProject
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectLinks
 import com.davils.kide.engine.core.presentation.window.settings.AppearanceRoute
+import com.davils.kide.sdk.core.Menus
+import com.davils.kiro.application.addon.navigation.menu.menu
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.shortcut
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +57,8 @@ import kotlinx.coroutines.flow.update
 private const val PAGE: String = "the page of the note in Nori"
 private const val NOTE: String = "Note"
 private const val OTHER: String = "Second"
+private const val PIN: String = "Pin the note"
+private const val SORT: String = "Sort the notes"
 private const val FIELD: String = "Search for a page, tool window, command or setting"
 
 @OptIn(ExperimentalTestApi::class)
@@ -90,6 +103,27 @@ class CommandPaletteTest : FunSpec({
                 search(controller, query = "Collapse or expand the menu")
                 enter()
                 waitUntil { !controller.state.value.isMenuOpen }
+            }
+        }
+
+        test("shows what plugins add to the menu bar, nothing of it twice") {
+            val pinned = MutableStateFlow(0)
+            val bar = menu(Menus.Bar) {
+                group(label = "Desk") {
+                    item(destination = note)
+                    action(id = "notes.pin", label = PIN) { _ -> pinned.update { count -> count + 1 } }
+                    action(id = "notes.sort", label = SORT, shortcut = shortcut("J", KeyModifier.Primary)) { _ -> }
+                }
+            }
+            shownProject(hasNote = true, bar = bar) { controller ->
+                search(controller, query = "the note")
+                awaitCount(text = PIN, count = 1)
+                countOf(SORT) shouldBe 1
+                onNodeWithText(PIN).performClick()
+                waitUntil { pinned.value == 1 }
+                awaitCount(text = FIELD, count = 0)
+                search(controller, query = NOTE)
+                onAllNodes(hasText(NOTE) and hasAnyAncestor(isDialog())).assertCountEquals(2)
             }
         }
 

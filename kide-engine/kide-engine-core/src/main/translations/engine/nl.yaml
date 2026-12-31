@@ -28,6 +28,37 @@ tray:
   open: Kide openen
   quit: Kide afsluiten
 
+menuBar:
+  file: Bestand
+  edit: Bewerken
+  view: Beeld
+  navigate: Navigeren
+  window: Venster
+  help: Help
+  settings: Instellingen…
+  plugins: Plug-ins…
+  palette: Opdrachtenpalet…
+  sidebar: Menu uitgeklapt
+  tools: Hulpvensters
+  noTools: Geen hulpvensters
+  projects: Open projecten
+  noProjects: Er is geen project open
+  log: Logboek…
+  project:
+    new: Nieuw project…
+    open: Project openen…
+    recent: Onlangs geopend
+    nothing: Nog niets geopend
+    named: '{$project :string} ({$place :string})'
+
+about:
+  title: Over Kide
+  version: 'Versie {$version :string}'
+  java: 'Java: {$java :string}'
+  system: 'Systeem: {$system :string}'
+  copy: Gegevens kopiëren
+  close: Sluiten
+
 settings:
   title: Instellingen
   enforced: Ingesteld door uw beheerder
@@ -264,6 +295,9 @@ notices:
   none:
     title: Geen meldingen
     text: Als een plugin of Kide je iets te vertellen heeft, vind je het hier.
+  failed:
+    title: '{$entry :string} is niet gelukt'
+    text: De plug-in meldde een fout. Al het andere gaat door.
   crash:
     title: Een weergave werkt niet meer
     text: Al het andere gaat door. Je kunt de weergave opnieuw laden.

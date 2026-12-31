@@ -36,6 +36,63 @@ tray:
   # The entry in the menu of the tray that ends the application.
   quit: Quit Kide
 
+menuBar:
+  # The menu of the menu bar with the projects and the settings.
+  file: File
+  # The menu with undo, cut, copy and paste.
+  edit: Edit
+  # The menu with what is shown in the window.
+  view: View
+  # The menu that leads through the pages and tabs.
+  navigate: Navigate
+  # The menu with the tabs, the splits and the open projects.
+  window: Window
+  # The menu with the log and the version.
+  help: Help
+  # Opens the window with the settings.
+  settings: Settings…
+  # Opens the page with the plugins in the settings.
+  plugins: Plugins…
+  # Opens the command palette.
+  palette: Command palette…
+  # Marked while the menu at the side of a project shows its texts, not only its icons.
+  sidebar: Menu expanded
+  # The submenu with every tool window of the project.
+  tools: Tool windows
+  # In that submenu while no plugin offers a tool window.
+  noTools: No tool windows
+  # The submenu with the open projects.
+  projects: Open projects
+  # In that submenu while there is none.
+  noProjects: No project is open
+  # Opens the page with the log in the settings.
+  log: Log…
+  project:
+    # Opens the page for a new project.
+    new: New project…
+    # Asks for a directory and opens it as a project.
+    open: Open project…
+    # The submenu with the projects that were open before.
+    recent: Recently opened
+    # In that submenu while there is none.
+    nothing: Nothing opened before
+    # A project in that submenu whose name another one has as well. The place is its directory.
+    named: '{$project :string} ({$place :string})'
+
+about:
+  # The entry of the menu bar that opens the dialog with the version, and its name.
+  title: About Kide
+  # The version of Kide in that dialog.
+  version: 'Version {$version :string}'
+  # The Java runtime Kide runs on.
+  java: 'Java: {$java :string}'
+  # The operating system with its version.
+  system: 'System: {$system :string}'
+  # The button that copies all of it, for a screen reader.
+  copy: Copy details
+  # The button that closes the dialog.
+  close: Close
+
 settings:
   # The title of the window with the settings and the label of the button that opens it.
   title: Settings
@@ -453,6 +510,10 @@ notices:
   none:
     title: No notices
     text: When a plugin or Kide has something to tell you, you find it here.
+  # An entry of a plugin in the menu bar failed. The title names the entry.
+  failed:
+    title: '{$entry :string} did not work'
+    text: The plugin reported an error. Everything else goes on.
   # A tab or a tool window failed while it was drawn.
   crash:
     title: A view stopped working

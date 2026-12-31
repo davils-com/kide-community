@@ -19,6 +19,7 @@ package com.davils.kide.engine.core.fixture.plugin
 import androidx.compose.foundation.text.BasicText
 import com.davils.katalog.core.write
 import com.davils.kide.sdk.core.Menus
+import com.davils.kide.sdk.core.menubar.MenuBarSection
 import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.Plugin
 import com.davils.kide.sdk.core.settings.SettingsOption
@@ -59,6 +60,12 @@ internal class NotePlugin : Plugin<Note>({
     menu(Menus.Main) { item(page) }
     projectTemplate(id = "notes", title = Message.of("Notes")) { note ->
         text(path = "notes/$name.md", text = note.text)
+    }
+    menuBar {
+        into(MenuBarSection.ViewTools) {
+            item(page)
+            action(id = "pin", title = Message.of("Pin the note")) { note -> error("${note.text} has no pin") }
+        }
     }
     tray { note -> item(label = note.text, onClick = {}) }
     inject(Slots.Projects.Section) { note ->

@@ -49,6 +49,7 @@ import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.project.currentProject
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.menu.IconKey
+import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
@@ -72,7 +73,7 @@ internal suspend fun openedIn(projects: ProjectRepository): String {
     return opened.getOrNull().shouldNotBeNull().key
 }
 
-private val note = destination<NoteRoute, PluginsController>(id = "note", path = "note") {
+internal val note = destination<NoteRoute, PluginsController>(id = "note", path = "note") {
     decode { NoteRoute }
     title { _ -> NOTE }
     controller { _ -> pluginsControllerOf(PluginRepository(PluginMock())) }
@@ -90,6 +91,7 @@ internal suspend fun shownProject(
     source: ProjectMock = ProjectMock(),
     parts: ProjectParts = ProjectParts(),
     width: Dp = Dp.Unspecified,
+    bar: Menu? = null,
     test: ComposeUiTest.(controller: ProjectController) -> Unit,
 ) {
     scoped { scope ->
@@ -106,6 +108,7 @@ internal suspend fun shownProject(
             windows(windowKind<NoController>(id = DRAFT) { start(waiting, DraftRoute) }, kind)
             destinations(waiting, home, note)
             if (hasNote) menu(Menus.Main) { item(destination = note, icon = IconKey("activity")) }
+            bar?.let { described -> menus(described) }
         }
         val opened = navigation.router.windows.open(kind = kind, route = HomeRoute(key))
         val window = opened.shouldBeInstanceOf<WindowOpenResult.Opened>().window

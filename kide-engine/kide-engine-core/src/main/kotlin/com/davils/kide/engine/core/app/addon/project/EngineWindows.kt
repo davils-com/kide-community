@@ -24,7 +24,10 @@ import com.davils.kide.engine.core.presentation.window.project.HomeRoute
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectLinks
 import com.davils.kide.engine.core.presentation.window.project.projectWindow
+import com.davils.kide.engine.core.presentation.window.start.NewProjectRoute
 import com.davils.kide.engine.core.presentation.window.start.startWindow
+import com.davils.kiro.application.addon.navigation.stack.Launch
+import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
@@ -38,6 +41,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+private val SINGLE: NavigationOptions = NavigationOptions(launch = Launch.SingleTop)
 
 internal class EngineWindows(
     private val access: EngineAccess,
@@ -60,6 +65,7 @@ internal class EngineWindows(
         home = pages.home,
         layoutOf = { key -> access.service.layoutOf(key) },
     ) { key, window ->
+        access.service.show(window = window.id, key = key)
         projectControllerOf(
             key = key,
             projects = access.projects,
@@ -71,6 +77,8 @@ internal class EngineWindows(
     }
 
     fun isMain(window: WindowHandle): Boolean = window.part == null && (window.kind == start || window.kind == project)
+
+    fun hasMenuBar(window: WindowHandle): Boolean = window.part == null && window.kind == project
 
     fun controllerOf(window: WindowHandle): ProjectController? = window.controllerOf(project)
 
@@ -87,6 +95,26 @@ internal class EngineWindows(
         val _ = access.windows.open(start)
     }
 
+    suspend fun create() {
+        showStart()
+        val window = open.find { window -> window.kind == start } ?: return
+        val _ = window.pages.navigate(NewProjectRoute, SINGLE)
+    }
+
+    suspend fun open(path: String) {
+        val open = OpenProject(projects = access.projects, recent = access.recent)
+        if (enter { open(path) } != null) showStart()
+    }
+
+    suspend fun closeProjectOf(window: WindowHandle) {
+        val key = keyOf(window) ?: return
+        windowOf(key)?.let { found -> close(found) }
+    }
+
+    fun focusProject(key: String) {
+        val _ = windowOf(key)?.let(access.windows::focus)
+    }
+
     suspend fun close(window: WindowHandle) {
         turn.withLock {
             val isOnly = open.count(::isMain) == 1
@@ -100,13 +128,8 @@ internal class EngineWindows(
         onClose = { leave(key) },
         onOpen = { route -> val _ = window.workspace?.open(route) },
         onSettings = { route -> access.settings.open(route) },
-        onProject = ::change,
+        onProject = ::open,
     )
-
-    private suspend fun change(path: String) {
-        val open = OpenProject(projects = access.projects, recent = access.recent)
-        if (enter { open(path) } != null) showStart()
-    }
 
     private fun leave(key: String) {
         val _ = leaving.trySend(key)

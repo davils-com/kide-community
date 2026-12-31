@@ -18,8 +18,12 @@ package com.davils.kide.engine.core.app.addon.notice
 
 import com.davils.kaddon.core.extension.Extension
 import com.davils.kide.engine.core.data.service.notice.NoticeService
+import com.davils.kide.engine.core.texts.EngineTexts
+import com.davils.kide.sdk.core.notice.Notice
+import com.davils.kide.sdk.core.notice.NoticeLevel
 import com.davils.kide.sdk.core.plugin.PluginHandle
 import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -37,7 +41,19 @@ internal class PluginNotices(private val service: NoticeService, private val for
     }
 
     private suspend fun hear(handle: PluginHandle) {
-        handle.notices.collect { notice -> service.show(notice = notice, source = handle.name, plugin = handle.id) }
+        coroutineScope {
+            launch { handle.failures.collect { entry -> show(notice = failureOf(entry), handle = handle) } }
+            handle.notices.collect { notice -> show(notice = notice, handle = handle) }
+        }
         service.release(plugin = handle.id, formats = formats())
+    }
+
+    private fun show(notice: Notice, handle: PluginHandle) {
+        service.show(notice = notice, source = handle.name, plugin = handle.id)
+    }
+
+    private fun failureOf(entry: Message): Notice {
+        val texts = EngineTexts.notices.failed
+        return Notice(title = texts.title(entry.text(formats())), text = texts.text, level = NoticeLevel.Error)
     }
 }

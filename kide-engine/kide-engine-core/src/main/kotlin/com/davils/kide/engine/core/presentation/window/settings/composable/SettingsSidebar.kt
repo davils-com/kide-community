@@ -91,5 +91,5 @@ private fun hitOf(heading: Heading, nodes: List<MenuNode>): SidebarSearchHit<Hea
 private fun labelOf(node: MenuNode): Message? = when (node) {
     is MenuNode.Item -> node.label
     is MenuNode.Group -> node.label
-    is MenuNode.Action, is MenuNode.Separator -> null
+    is MenuNode.Action, is MenuNode.Command, is MenuNode.Separator -> null
 }

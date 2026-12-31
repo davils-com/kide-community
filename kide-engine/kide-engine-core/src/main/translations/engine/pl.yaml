@@ -28,6 +28,37 @@ tray:
   open: Otwórz Kide
   quit: Zakończ Kide
 
+menuBar:
+  file: Plik
+  edit: Edycja
+  view: Widok
+  navigate: Nawigacja
+  window: Okno
+  help: Pomoc
+  settings: Ustawienia…
+  plugins: Wtyczki…
+  palette: Paleta poleceń…
+  sidebar: Menu rozwinięte
+  tools: Okna narzędzi
+  noTools: Brak okien narzędzi
+  projects: Otwarte projekty
+  noProjects: Żaden projekt nie jest otwarty
+  log: Dziennik…
+  project:
+    new: Nowy projekt…
+    open: Otwórz projekt…
+    recent: Ostatnio otwarte
+    nothing: Nic jeszcze nie otwarto
+    named: '{$project :string} ({$place :string})'
+
+about:
+  title: O programie Kide
+  version: 'Wersja {$version :string}'
+  java: 'Java: {$java :string}'
+  system: 'System: {$system :string}'
+  copy: Kopiuj dane
+  close: Zamknij
+
 settings:
   title: Ustawienia
   enforced: Ustawione przez administratora
@@ -264,6 +295,9 @@ notices:
   none:
     title: Brak powiadomień
     text: Gdy wtyczka lub Kide ma ci coś do przekazania, znajdziesz to tutaj.
+  failed:
+    title: '{$entry :string}: nie udało się'
+    text: Wtyczka zgłosiła błąd. Wszystko inne działa dalej.
   crash:
     title: Widok przestał działać
     text: Wszystko inne działa dalej. Możesz wczytać widok ponownie.

@@ -32,18 +32,25 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kide.engine.core.app.EngineShell
+import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
+import com.davils.kide.engine.core.app.addon.menubar.productFacts
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kide.engine.core.app.addon.settings.SettingsEntrance
 import com.davils.kide.engine.core.data.repository.OnboardingRepository
 import com.davils.kide.engine.core.presentation.composable.slot.Contribution
+import com.davils.kide.engine.core.presentation.menubar.WindowCommands
 import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
 import com.davils.kide.engine.core.presentation.window.start.ProjectsRoute
 import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
+import com.davils.kide.sdk.core.Menus
 import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.kiro.application.addon.shortcut.Shortcuts
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHost
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.ui.core.ApplicationThemeProvider
@@ -67,11 +74,18 @@ internal val Application.windowRouter: WindowRouter
         return addons.find(Navigation).shouldNotBeNull().windows
     }
 
-internal val Application.engineWindows: EngineWindows
+internal val Application.engineMenu: EngineMenu
     get() {
         val addons = host.addons
-        return addons.find(MAIN, EngineWindows::class).shouldNotBeNull()
+        return addons.find(MAIN, EngineMenu::class).shouldNotBeNull()
     }
+
+internal val Application.engineWindows: EngineWindows get() = engineMenu.windows
+
+internal fun Application.menuBarOf(window: WindowHandle): MenuTree {
+    val router = host.addons.find(Navigation).shouldNotBeNull()
+    return router.menuOf(window = window, key = Menus.Bar).shouldNotBeNull()
+}
 
 internal val Application.settingsEntrance: SettingsEntrance
     get() {
@@ -108,11 +122,15 @@ internal val Application.contributions: LiveValue<List<Contribution<*>>>
 @OptIn(ExperimentalTestApi::class)
 internal fun Application.showWindow(window: WindowHandle, width: Dp = Dp.Unspecified, test: ComposeUiTest.() -> Unit) {
     val router = host.addons.find(Navigation).shouldNotBeNull()
+    val keymap = host.addons.find(Shortcuts).shouldNotBeNull()
+    val commands = WindowCommands(source = engineMenu, details = productFacts(), isNative = false)
     runComposeUiTest {
         setContent {
             ApplicationThemeProvider(theme = Theme.dark()) {
-                Box(Modifier.width(width)) {
-                    WindowContent(router = router, window = window, shell = EngineShell { contributions })
+                ShortcutHost(keymap) {
+                    Box(Modifier.width(width)) {
+                        WindowContent(router = router, window = window, shell = EngineShell(commands) { contributions })
+                    }
                 }
             }
         }
