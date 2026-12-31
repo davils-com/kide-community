@@ -18,23 +18,9 @@ package com.davils.kide.sdk.core.plugin.internal
 
 import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.notice.Notices
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.receiveAsFlow
 
-private const val WAITING: Int = 64
-
-internal class NoticeChannel : Notices {
-    private val channel: Channel<Notice> = Channel(capacity = WAITING, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-
-    val shown: Flow<Notice> = channel.receiveAsFlow()
-
+internal class NoticeChannel(private val channel: TellingChannel<Notice>) : Notices {
     override fun show(notice: Notice) {
-        val _ = channel.trySend(notice)
-    }
-
-    fun close() {
-        val _ = channel.close()
+        channel.tell(notice)
     }
 }

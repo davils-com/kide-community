@@ -19,18 +19,22 @@ package com.davils.kide.sdk.core.plugin
 import com.davils.kaddon.manifest.AddonManifest
 import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.internal.isInvolvedIn
+import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.Flow
 
 /**
  * What the engine holds of a plugin that is loaded.
  *
  * @property notices what the plugin tells the user, for one collector. It ends when the plugin is unloaded.
+ * @property failures the titles of its entries of the menu bar that failed when the user chose them, for one collector.
+ *   It ends when the plugin is unloaded.
  * @since 1.0.0
  */
 public class PluginHandle internal constructor(
     private val manifest: AddonManifest,
     private val loader: ClassLoader,
     public val notices: Flow<Notice>,
+    public val failures: Flow<Message>,
 ) {
     /**
      * The id of the plugin.

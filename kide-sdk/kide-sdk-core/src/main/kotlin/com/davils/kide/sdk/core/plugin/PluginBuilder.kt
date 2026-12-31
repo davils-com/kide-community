@@ -26,10 +26,14 @@ import com.davils.kaddon.manifest.AddonManifest
 import com.davils.kide.sdk.core.Capabilities
 import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.ToolWindowPlace
+import com.davils.kide.sdk.core.menubar.MenuBarBuilder
+import com.davils.kide.sdk.core.menubar.internal.MenuBarLink
+import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.internal.NoticeChannel
 import com.davils.kide.sdk.core.plugin.internal.PluginContext
 import com.davils.kide.sdk.core.plugin.internal.PluginResources
 import com.davils.kide.sdk.core.plugin.internal.PluginState
+import com.davils.kide.sdk.core.plugin.internal.TellingChannel
 import com.davils.kide.sdk.core.plugin.internal.ToolBadge
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
@@ -54,6 +58,7 @@ import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuBuilder
@@ -73,6 +78,7 @@ import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.kore.core.annotation.DavilsDsl
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.descriptors.elementNames
 import kotlin.reflect.KClass
@@ -98,6 +104,12 @@ public class PluginBuilder<S : Any> internal constructor(
     private val state: PluginState<S> = PluginState()
     private var hasSettings: Boolean = false
     private var hasTray: Boolean = false
+    private var hasMenuBar: Boolean = false
+    private val failedEntries: TellingChannel<Message> = TellingChannel()
+    private val router: Dependency<Router> by lazy { setup.requires(Navigation) }
+    private val projects: Dependency<Projects> by lazy {
+        setup.requires(id = AddonId(Projects.ADDON), type = Projects::class)
+    }
     private val slots: MutableSet<String> = mutableSetOf()
     private val badges: MutableList<ToolBadge<S>> = mutableListOf()
     private var start: (suspend PluginScope.() -> S)? = null
@@ -316,6 +328,46 @@ public class PluginBuilder<S : Any> internal constructor(
     }
 
     /**
+     * Adds to the menu bar: entries to the menus of Kide, and menus of its own.
+     *
+     * ```
+     * menuBar {
+     *     into(MenuBarSection.ViewTools) { item(history) }
+     *     menu(id = "git", title = Texts.git) {
+     *         action(id = "commit", title = Texts.commit, isEnabled = { git -> git.hasChanges }) { git ->
+     *             git.commit()
+     *         }
+     *         toggle(id = "blame", title = Texts.blame, isOn = { git -> git.isBlameShown }) { git, isOn ->
+     *             git.showBlame(isOn)
+     *         }
+     *     }
+     * }
+     * ```
+     *
+     * On macOS the bar belongs to the system and is there for every window. On Windows and Linux it stands in the
+     * title bar of a project. An entry gets the window it was chosen in with its project, and the state of the plugin.
+     * What it throws is contained, and Kide tells the user which entry failed.
+     *
+     * @param block describes what the plugin adds.
+     * @throws IllegalArgumentException if the plugin already described its part of the menu bar, or the part breaks a
+     *   rule.
+     * @since 1.0.0
+     */
+    public fun menuBar(block: MenuBarBuilder<S>.() -> Unit) {
+        require(!hasMenuBar) { "A plugin describes its part of the menu bar once" }
+        hasMenuBar = true
+        val link = MenuBarLink(
+            plugin = "${manifest.id}",
+            state = state.current,
+            windows = { router.get().windows },
+            projects = projects::get,
+            onFailure = failedEntries::tell,
+            follow = ::followed,
+        )
+        setup.extend(MenuEntries, menuOf(Menus.Bar) { MenuBarBuilder(bar = this, link = link).block() })
+    }
+
+    /**
      * Adds something to a page of Kide, beside what stands there.
      *
      * ```
@@ -430,13 +482,12 @@ public class PluginBuilder<S : Any> internal constructor(
         badge: ((state: S) -> Flow<Badge?>)?,
         actions: (@Composable RowScope.(state: S) -> Unit)?,
     ): ToolBuilder<NoController>.() -> Unit {
-        val followed = badge?.let { find -> ToolBadge(tool = idOf(id), find = find) }
-        followed?.let(badges::add)
+        val followed = badge?.let { find -> followed(owner = idOf(id), find = find) }
         return {
             this.icon = icon
             this.edge = place.edge
             this.edges = place.edges
-            this.badge = followed?.shown
+            this.badge = followed
             actions?.let { draw -> actions { _ -> this@PluginBuilder.Content { found -> draw(found) } } }
         }
     }
@@ -448,36 +499,41 @@ public class PluginBuilder<S : Any> internal constructor(
 
     internal fun complete() {
         val create = checkNotNull(start) { "The plugin ${manifest.id} declares no start" }
-        val router = setup.requires(Navigation)
+        val windows = router
         val files = setup.requires(FileSystem)
-        val projects = projectsOrNull()
+        val opened = projects.takeIf { Capabilities.PROJECTS in manifest.capabilities }
         val close = stop
-        val notices = NoticeChannel()
+        val notices = TellingChannel<Notice>()
         manifest.capabilities.forEach(setup::uses)
-        setup.extend(PluginHandles, PluginHandle(manifest = manifest, loader = loader, notices = notices.shown))
+        setup.extend(PluginHandles, handleOf(notices))
         setup.start {
             val context = PluginContext(
                 addon = this,
                 manifest = manifest,
-                windows = router.get().windows,
-                notices = notices,
+                windows = windows.get().windows,
+                notices = NoticeChannel(notices),
                 shared = files,
-                opened = projects,
+                opened = opened,
             )
-            val opened = state.open { context.create() }
-            badges.forEach { badge -> scope.launch { badge.follow(state = opened, log = logger) } }
-            opened
+            val created = state.open { context.create() }
+            badges.forEach { badge -> scope.launch { badge.follow(state = created, log = logger) } }
+            created
         }
         setup.stop { _ ->
             state.close(close)
             notices.close()
+            failedEntries.close()
         }
     }
 
     private fun running(): S = checkNotNull(state.current.value) { "The plugin ${manifest.id} does not run" }
 
-    private fun projectsOrNull(): Dependency<Projects>? {
-        if (Capabilities.PROJECTS !in manifest.capabilities) return null
-        return setup.requires(id = AddonId(Projects.ADDON), type = Projects::class)
+    private fun followed(owner: String, find: (state: S) -> Flow<Badge?>): StateFlow<Badge?> {
+        val badge = ToolBadge(owner = owner, find = find)
+        badges += badge
+        return badge.shown
     }
+
+    private fun handleOf(notices: TellingChannel<Notice>): PluginHandle =
+        PluginHandle(manifest = manifest, loader = loader, notices = notices.told, failures = failedEntries.told)
 }

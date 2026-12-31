@@ -9,6 +9,7 @@ public final class com/davils/kide/sdk/core/Capabilities {
 public final class com/davils/kide/sdk/core/Menus {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Menus;
+	public final fun getBar ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
 	public final fun getMain ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
 	public final fun getSettings ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
 	public final fun getStart ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
@@ -28,6 +29,67 @@ public final class com/davils/kide/sdk/core/ToolWindowPlace : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kide/sdk/core/ToolWindowPlace;
 	public static fun values ()[Lcom/davils/kide/sdk/core/ToolWindowPlace;
+}
+
+public final class com/davils/kide/sdk/core/menubar/MenuBarBuilder {
+	public static final field $stable I
+	public final fun into (Lcom/davils/kide/sdk/core/menubar/MenuBarSection;Lkotlin/jvm/functions/Function1;)V
+	public final fun menu (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kide/sdk/core/menubar/MenuBarEntries {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kide/sdk/core/menubar/internal/MenuBarLink;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun action (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;)V
+	public static synthetic fun action$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
+	public final fun choice (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;)V
+	public static synthetic fun choice$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
+	public final fun command (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;)V
+	public static synthetic fun command$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;ILjava/lang/Object;)V
+	public final fun entries (Lkotlin/jvm/functions/Function2;ILkotlin/jvm/functions/Function2;)V
+	public static synthetic fun entries$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun group (Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun group$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;)V
+	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;)V
+	public static synthetic fun item$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ILjava/lang/Object;)V
+	public static synthetic fun item$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;ILjava/lang/Object;)V
+	public final fun separator ()V
+	public final fun toggle (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;)V
+	public static synthetic fun toggle$default (Lcom/davils/kide/sdk/core/menubar/MenuBarEntries;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;ILjava/lang/Object;)V
+}
+
+public final class com/davils/kide/sdk/core/menubar/MenuBarSection : java/lang/Enum {
+	public static final field Companion Lcom/davils/kide/sdk/core/menubar/MenuBarSection$Companion;
+	public static final field EditClipboard Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field EditHistory Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field EditSelection Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field FileProjects Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field FileSettings Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field HelpAbout Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field HelpSupport Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field MENUS Ljava/lang/String;
+	public static final field NavigateHistory Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field NavigateTabs Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field ViewLayout Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field ViewTools Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field WindowProjects Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static final field WindowTabs Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMenu ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+	public static fun values ()[Lcom/davils/kide/sdk/core/menubar/MenuBarSection;
+}
+
+public final class com/davils/kide/sdk/core/menubar/MenuBarSection$Companion {
+}
+
+public final class com/davils/kide/sdk/core/menubar/MenuBarWindow {
+	public static final field $stable I
+	public final fun getProject ()Lcom/davils/kide/sdk/core/project/Project;
+	public final fun open (Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kide/sdk/core/notice/Notice {
@@ -232,6 +294,7 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public final fun idOf (Ljava/lang/String;)Ljava/lang/String;
 	public final fun inject (Lcom/davils/kide/sdk/core/slot/Slot;Lkotlin/jvm/functions/Function4;)V
 	public final fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)V
+	public final fun menuBar (Lkotlin/jvm/functions/Function1;)V
 	public final fun page (Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final synthetic fun page (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
 	public final fun pathOf (Ljava/lang/String;)Ljava/lang/String;
@@ -252,6 +315,7 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 
 public final class com/davils/kide/sdk/core/plugin/PluginHandle {
 	public static final field $stable I
+	public final fun getFailures ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getNotices ()Lkotlinx/coroutines/flow/Flow;
@@ -307,6 +371,7 @@ public abstract interface class com/davils/kide/sdk/core/project/Projects {
 	public static final field Companion Lcom/davils/kide/sdk/core/project/Projects$Companion;
 	public abstract fun getFocused ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getOpen ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun of (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;)Lcom/davils/kiro/application/core/domain/LiveValue;
 }
 
 public final class com/davils/kide/sdk/core/project/Projects$Companion {

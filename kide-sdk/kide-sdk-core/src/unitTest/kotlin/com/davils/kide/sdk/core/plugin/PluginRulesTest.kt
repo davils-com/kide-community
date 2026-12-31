@@ -25,6 +25,7 @@ import com.davils.kide.sdk.core.fixture.ProbeSettings
 import com.davils.kide.sdk.core.fixture.hosted
 import com.davils.kide.sdk.core.fixture.load
 import com.davils.kide.sdk.core.fixture.unload
+import com.davils.kide.sdk.core.menubar.MenuBarSection
 import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.application.addon.shortcut.action.shortcutAction
 import com.davils.kiro.translation.core.message.Message
@@ -38,6 +39,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.isActive
 
 private val ID: AddonId = AddonId("com.davils.probe")
@@ -62,6 +64,18 @@ private val BROKEN: List<PluginBuilder<Unit>.() -> Unit> = listOf(
     {
         start {}
         repeat(2) { tray {} }
+    },
+    {
+        start {}
+        repeat(2) { menuBar {} }
+    },
+    {
+        start {}
+        menuBar { repeat(2) { menu(id = "probe", title = TITLE) {} } }
+    },
+    {
+        start {}
+        menuBar { into(MenuBarSection.ViewTools) { entries({ flowOf(listOf(1)) }, limit = 21) { _ -> } } }
     },
     {
         start {}

@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-internal class ToolBadge<S : Any>(private val tool: String, private val find: (state: S) -> Flow<Badge?>) {
+internal class ToolBadge<S : Any>(private val owner: String, private val find: (state: S) -> Flow<Badge?>) {
     private val kept: MutableStateFlow<Badge?> = MutableStateFlow(null)
 
     val shown: StateFlow<Badge?> = kept.asStateFlow()
@@ -43,9 +43,9 @@ internal class ToolBadge<S : Any>(private val tool: String, private val find: (s
 
     private fun tell(failure: Throwable, log: Logger) {
         log.warn {
-            field(name = "tool", value = tool)
+            field(name = "owner", value = owner)
             field(name = "failure", value = failure.javaClass.name)
-            "The badge of a tool window failed"
+            "The badge of a plugin failed"
         }
     }
 }

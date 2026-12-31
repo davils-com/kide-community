@@ -16,6 +16,8 @@
 
 package com.davils.kide.sdk.core.project
 
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.core.domain.LiveValue
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -42,6 +44,15 @@ public interface Projects {
      * @since 1.0.0
      */
     public val focused: StateFlow<Project?>
+
+    /**
+     * Finds the project of a window, also of one a tab or a tool window was taken out into.
+     *
+     * @param window the window.
+     * @return the project while it is open, and `null` for a window that belongs to none, such as the settings.
+     * @since 1.0.0
+     */
+    public fun of(window: WindowHandle): LiveValue<Project?>
 
     /**
      * The addon that offers the projects.

@@ -46,4 +46,13 @@ public object Menus {
      * @since 1.0.0
      */
     public val Settings: MenuKey = menuKey(id = "settings")
+
+    /**
+     * The menu bar: that of the system on macOS, and the one in the title bar of every window with a project elsewhere.
+     * A plugin adds to it with [menuBar][com.davils.kide.sdk.core.plugin.PluginBuilder.menuBar], which knows the state
+     * of the plugin and the project of the window.
+     *
+     * @since 1.0.0
+     */
+    public val Bar: MenuKey = menuKey(id = "bar")
 }
