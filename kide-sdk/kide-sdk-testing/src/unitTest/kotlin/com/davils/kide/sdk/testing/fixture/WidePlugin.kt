@@ -73,6 +73,14 @@ internal class WidePlugin : Plugin<Unit>({
             page.rescale(percent = state.interfaceScales.last())
         }
     }
+    inject(Slots.Themes.Section) {
+        Act {
+            page.choose(THEME)
+            page.create(Night)
+            page.change(id = THEME, scheme = Night)
+            page.remove(THEME)
+        }
+    }
     inject(Slots.Language.Section) {
         Act {
             val languages = page.state.value.languages

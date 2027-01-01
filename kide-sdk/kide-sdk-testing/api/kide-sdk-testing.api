@@ -4,10 +4,12 @@ public final class com/davils/kide/sdk/testing/PluginTest {
 	public final fun Window (Landroidx/compose/runtime/Composer;I)V
 	public final fun closeProject (Lcom/davils/kide/sdk/core/project/Project;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun createProject (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getConfigurations ()Lcom/davils/kiro/application/testing/configuration/ConfigurationContract;
 	public final fun getMenuBar ()Lcom/davils/kide/sdk/testing/menubar/TestMenuBar;
 	public final fun getNavigation ()Lcom/davils/kiro/application/testing/TestNavigation;
 	public final fun getNotices ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getPages ()Lcom/davils/kide/sdk/testing/page/TestPages;
+	public final fun getServices ()Lcom/davils/kide/sdk/core/service/Services;
 	public final fun getState ()Ljava/lang/Object;
 	public final fun getTray ()Lcom/davils/kiro/application/addon/desktop/testing/TestTray;
 	public final fun open (Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -17,8 +19,8 @@ public final class com/davils/kide/sdk/testing/PluginTest {
 }
 
 public final class com/davils/kide/sdk/testing/TestPluginKt {
-	public static final fun testPlugin (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun testPlugin$default (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun testPlugin (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lcom/davils/kide/sdk/core/service/ServiceMode;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun testPlugin$default (Lcom/davils/kide/sdk/core/plugin/Plugin;Ljava/lang/String;Lcom/davils/kide/sdk/core/service/ServiceMode;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/davils/kide/sdk/testing/menubar/TestMenuBar {
@@ -64,5 +66,6 @@ public final class com/davils/kide/sdk/testing/page/TestPages {
 	public final fun getLog ()Lcom/davils/kide/sdk/testing/page/TestPage;
 	public final fun getNewProject ()Lcom/davils/kide/sdk/testing/page/TestPage;
 	public final fun getProjects ()Lcom/davils/kide/sdk/testing/page/TestPage;
+	public final fun getThemes ()Lcom/davils/kide/sdk/testing/page/TestPage;
 }
 

@@ -31,14 +31,20 @@ import com.davils.kide.sdk.core.menubar.internal.MenuBarLink
 import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.internal.NoticeChannel
 import com.davils.kide.sdk.core.plugin.internal.PluginContext
+import com.davils.kide.sdk.core.plugin.internal.PluginOffer
 import com.davils.kide.sdk.core.plugin.internal.PluginResources
 import com.davils.kide.sdk.core.plugin.internal.PluginState
 import com.davils.kide.sdk.core.plugin.internal.TellingChannel
 import com.davils.kide.sdk.core.plugin.internal.ToolBadge
+import com.davils.kide.sdk.core.plugin.internal.missingCapability
+import com.davils.kide.sdk.core.plugin.internal.servicesOf
 import com.davils.kide.sdk.core.project.Projects
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
 import com.davils.kide.sdk.core.project.template.ProjectTemplateBuilder
 import com.davils.kide.sdk.core.project.template.ProjectTemplates
+import com.davils.kide.sdk.core.service.ServiceLife
+import com.davils.kide.sdk.core.service.ServicesBuilder
+import com.davils.kide.sdk.core.service.internal.isOffered
 import com.davils.kide.sdk.core.settings.SettingsPage
 import com.davils.kide.sdk.core.settings.SettingsPageBuilder
 import com.davils.kide.sdk.core.settings.SettingsPages
@@ -50,6 +56,7 @@ import com.davils.kide.sdk.core.slot.Injections
 import com.davils.kide.sdk.core.slot.Slot
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.Configurations
+import com.davils.kiro.application.addon.config.OnInvalidText
 import com.davils.kiro.application.addon.config.configurationOf
 import com.davils.kiro.application.addon.desktop.TrayEntries
 import com.davils.kiro.application.addon.desktop.tray.TrayEntry
@@ -59,6 +66,7 @@ import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.Themes
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuBuilder
@@ -67,6 +75,8 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.DestinationBuilder
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.theme.ThemeEntry
+import com.davils.kiro.application.addon.navigation.theme.ThemeOrigin
 import com.davils.kiro.application.addon.navigation.workspace.ToolBuilder
 import com.davils.kiro.application.addon.shortcut.ShortcutHandlings
 import com.davils.kiro.application.addon.shortcut.Shortcuts
@@ -74,6 +84,7 @@ import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.shortcutHandling
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.translation.core.message.Message
+import com.davils.kiro.ui.core.scheme.ColorScheme
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.kore.core.annotation.DavilsDsl
@@ -85,6 +96,8 @@ import kotlin.reflect.KClass
 import com.davils.kiro.application.addon.navigation.menu.menu as menuOf
 
 private val TEMPLATE_ID: Regex = Regex("[a-z][a-z0-9-]*")
+
+private val ENVIRONMENT: AddonId = AddonId(PluginEnvironment.ADDON)
 
 /**
  * Describes a [Plugin]: its state and what it adds to Kide. Everything it adds disappears when it is unloaded.
@@ -105,12 +118,14 @@ public class PluginBuilder<S : Any> internal constructor(
     private var hasSettings: Boolean = false
     private var hasTray: Boolean = false
     private var hasMenuBar: Boolean = false
+    private var described: ServicesBuilder? = null
     private val failedEntries: TellingChannel<Message> = TellingChannel()
     private val router: Dependency<Router> by lazy { setup.requires(Navigation) }
     private val projects: Dependency<Projects> by lazy {
         setup.requires(id = AddonId(Projects.ADDON), type = Projects::class)
     }
     private val slots: MutableSet<String> = mutableSetOf()
+    private val themes: MutableSet<String> = mutableSetOf()
     private val badges: MutableList<ToolBadge<S>> = mutableListOf()
     private var start: (suspend PluginScope.() -> S)? = null
     private var stop: suspend (state: S) -> Unit = {}
@@ -136,6 +151,39 @@ public class PluginBuilder<S : Any> internal constructor(
      */
     public fun stop(block: suspend (state: S) -> Unit) {
         stop = block
+    }
+
+    /**
+     * Describes the services of the plugin: what it is made of, how long each part lives and what stands in for it in
+     * a test. They are ready when [start] runs, and Kide closes them when the plugin is unloaded.
+     *
+     * ```
+     * services {
+     *     live { single<Git> { GitProcess(files = service()) } }
+     *     mock { single<Git> { GitMock() } }
+     *     perProject<Repository> { Repository(git = service(), project = service()) }
+     * }
+     * start { Commits(git = service()) }
+     * page(HistoryRoute, id = "history", title = Texts.history) { _ -> HistoryPage(currentService<Repository>()) }
+     * ```
+     *
+     * @param block describes the services.
+     * @throws IllegalArgumentException if the plugin already described its services, or one of them is described twice,
+     *   belongs to Kide or lives in a project without the capability `kide.projects`.
+     * @since 1.0.0
+     */
+    public fun services(block: ServicesBuilder.() -> Unit) {
+        require(described == null) { "A plugin describes its services once" }
+        val builder = ServicesBuilder()
+        builder.block()
+        builder.entries.forEach { entry ->
+            require(!entry.key.isOffered) { "The service ${entry.key} belongs to Kide" }
+        }
+        val isPerProject = builder.entries.any { entry -> entry.life == ServiceLife.Project }
+        require(!isPerProject || Capabilities.PROJECTS in manifest.capabilities) {
+            missingCapability(plugin = manifest.id, capability = Capabilities.PROJECTS)
+        }
+        described = builder
     }
 
     /**
@@ -197,7 +245,10 @@ public class PluginBuilder<S : Any> internal constructor(
         builder.block()
         val page = SettingsPage(plugin = manifest.id, definition = definition, title = title, fields = builder.build())
         val configs = setup.requires(Config)
-        setup.extend(Configurations, configurationOf(definition = definition, defaults = defaults))
+        val configuration = configurationOf(definition = definition, defaults = defaults) {
+            onInvalid = OnInvalidText.Defaults
+        }
+        setup.extend(Configurations, configuration)
         setup.extend(SettingsPages, page)
         val route = SettingsRoute(manifest.id)
         val topics = listOfNotNull(SettingsTopic.Plugins, topic)
@@ -368,6 +419,28 @@ public class PluginBuilder<S : Any> internal constructor(
     }
 
     /**
+     * Adds a theme to those the user can choose in the settings. While the plugin does not run, Kide shows its own in
+     * place of it.
+     *
+     * ```
+     * theme(
+     *     id = "night-meadow",
+     *     scheme = ColorScheme(name = "Night meadow", isDark = true, base = mapOf(BaseColor.Accent to Mint)),
+     * )
+     * ```
+     *
+     * @param id the id of the theme within the plugin, a name in lower case such as `night-meadow`.
+     * @param scheme its name, the appearance it is made for and its colors.
+     * @throws IllegalArgumentException if [id] is not valid or the plugin already added a theme with it.
+     * @since 1.0.0
+     */
+    public fun theme(id: String, scheme: ColorScheme) {
+        require(TEMPLATE_ID.matches(id)) { "The id of a theme consists of lower-case letters, digits and hyphens" }
+        require(themes.add(id)) { "The plugin already added the theme $id" }
+        setup.extend(Themes, ThemeEntry(id = idOf(id), scheme = scheme, origin = ThemeOrigin.Application))
+    }
+
+    /**
      * Adds something to a page of Kide, beside what stands there.
      *
      * ```
@@ -393,7 +466,11 @@ public class PluginBuilder<S : Any> internal constructor(
             slot = slot,
             loader = loader,
             isRunning = { state.visible != null },
-        ) { state.visible?.let { found -> PluginResources(loader) { content(found) } } }
+        ) {
+            state.visible?.let { found ->
+                PluginResources(loader = loader, services = state.services) { content(found) }
+            }
+        }
         setup.extend(Injections, injection)
     }
 
@@ -494,7 +571,9 @@ public class PluginBuilder<S : Any> internal constructor(
 
     @Composable
     private fun Content(content: @Composable (state: S) -> Unit) {
-        PluginResources(loader) { state.visible?.let { found -> content(found) } }
+        PluginResources(loader = loader, services = state.services) {
+            state.visible?.let { found -> content(found) }
+        }
     }
 
     internal fun complete() {
@@ -507,7 +586,7 @@ public class PluginBuilder<S : Any> internal constructor(
         manifest.capabilities.forEach(setup::uses)
         setup.extend(PluginHandles, handleOf(notices))
         setup.start {
-            val context = PluginContext(
+            val offer = PluginOffer(
                 addon = this,
                 manifest = manifest,
                 windows = windows.get().windows,
@@ -515,12 +594,17 @@ public class PluginBuilder<S : Any> internal constructor(
                 shared = files,
                 opened = opened,
             )
-            val created = state.open { context.create() }
+            val environment = addons.find(ENVIRONMENT, PluginEnvironment::class) ?: PluginEnvironment()
+            val services = environment.servicesOf(offer = offer, described = described ?: ServicesBuilder())
+            state.serve(services)
+            val created = state.open { services.opened { PluginContext(offer, services).create() } }
             badges.forEach { badge -> scope.launch { badge.follow(state = created, log = logger) } }
             created
         }
         setup.stop { _ ->
             state.close(close)
+            state.services?.close()
+            state.serve(null)
             notices.close()
             failedEntries.close()
         }

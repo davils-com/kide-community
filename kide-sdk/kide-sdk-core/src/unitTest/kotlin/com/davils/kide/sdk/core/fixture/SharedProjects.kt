@@ -46,6 +46,11 @@ internal class SharedProjects : Projects {
         worked.value = project
         return project
     }
+
+    fun close() {
+        opened.value = emptyList()
+        worked.value = null
+    }
 }
 
 internal val SharedProjectsAddon: Addon<UnconfiguredBuilder, Unconfigured, SharedProjects> =

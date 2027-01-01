@@ -22,6 +22,7 @@ import com.davils.kide.sdk.core.page.home.HomePage
 import com.davils.kide.sdk.core.page.language.LanguagePage
 import com.davils.kide.sdk.core.page.log.LogPage
 import com.davils.kide.sdk.core.page.project.ProjectsPage
+import com.davils.kide.sdk.core.page.theme.ThemesPage
 
 /**
  * The places on the pages of Kide where a plugin adds something with `inject`.
@@ -108,6 +109,20 @@ public object Slots {
          * @since 1.0.0
          */
         public val Section: Slot<PageScope<AppearancePage>> = Slot(id = "appearance.section")
+    }
+
+    /**
+     * The places on the page with the themes in the settings.
+     *
+     * @since 1.0.0
+     */
+    public object Themes {
+        /**
+         * A section of its own below the themes, hidden while the user searches or edits a theme.
+         *
+         * @since 1.0.0
+         */
+        public val Section: Slot<PageScope<ThemesPage>> = Slot(id = "themes.section")
     }
 
     /**

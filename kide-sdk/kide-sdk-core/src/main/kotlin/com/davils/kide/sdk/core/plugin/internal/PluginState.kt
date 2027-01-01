@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import com.davils.kide.sdk.core.service.internal.PluginServices
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +32,14 @@ internal class PluginState<S : Any> {
     var visible: S? by Snapshot.withMutableSnapshot { mutableStateOf(null) }
         private set
 
+    var services: PluginServices? by Snapshot.withMutableSnapshot { mutableStateOf(null) }
+        private set
+
     val current: StateFlow<S?> = states.asStateFlow()
+
+    fun serve(services: PluginServices?) {
+        this.services = services
+    }
 
     suspend fun open(create: suspend () -> S): S {
         val created = create()

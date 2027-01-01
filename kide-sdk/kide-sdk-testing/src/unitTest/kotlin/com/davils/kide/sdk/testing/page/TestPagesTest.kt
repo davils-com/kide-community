@@ -29,6 +29,8 @@ import com.davils.kide.sdk.testing.PluginTest
 import com.davils.kide.sdk.testing.fixture.ACT
 import com.davils.kide.sdk.testing.fixture.DAYS
 import com.davils.kide.sdk.testing.fixture.MEBIBYTES
+import com.davils.kide.sdk.testing.fixture.Night
+import com.davils.kide.sdk.testing.fixture.THEME
 import com.davils.kide.sdk.testing.fixture.WidePlugin
 import com.davils.kide.sdk.testing.testPlugin
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
@@ -50,6 +52,8 @@ private fun PluginTest<*>.click(slot: Slot<*>, text: String = ACT) {
 }
 
 @OptIn(ExperimentalTestApi::class)
+private const val CREATE: String = "create"
+
 class TestPagesTest : FunSpec({
     context("what a plugin adds to a page") {
         test("is drawn, and what it does with the projects is remembered") {
@@ -60,7 +64,7 @@ class TestPagesTest : FunSpec({
                 pages.projects.calls shouldBe listOf(
                     PageCall("search", "nori"),
                     PageCall("sort", ProjectColumn.Name, false),
-                    PageCall("create"),
+                    PageCall(CREATE),
                     PageCall("open", NORI),
                     PageCall("forget", NORI),
                 )
@@ -74,19 +78,30 @@ class TestPagesTest : FunSpec({
                 click(Slots.NewProject.Section)
                 click(Slots.Home.Section)
                 val names = pages.newProject.calls.map { call -> call.action }
-                names shouldBe listOf("rename", "relocate", "choose", "create", "cancel")
+                names shouldBe listOf("rename", "relocate", "choose", CREATE, "cancel")
                 pages.home.calls shouldBe listOf(PageCall("close"))
             }
         }
 
         test("reaches the settings") {
             testPlugin(WidePlugin()) {
-                val slots = listOf(Slots.Appearance.Section, Slots.Language.Section, Slots.Log.Section)
+                val slots = listOf(
+                    Slots.Appearance.Section,
+                    Slots.Themes.Section,
+                    Slots.Language.Section,
+                    Slots.Log.Section,
+                )
                 slots.forEach { slot -> click(slot) }
                 pages.appearance.calls shouldBe listOf(
                     PageCall("recolor", ColorMode.Dark),
                     PageCall("resize", LARGEST),
                     PageCall("rescale", WIDEST),
+                )
+                pages.themes.calls shouldBe listOf(
+                    PageCall("choose", THEME),
+                    PageCall(CREATE, Night),
+                    PageCall("change", THEME, Night),
+                    PageCall("remove", THEME),
                 )
                 pages.language.calls shouldBe listOf(PageCall("speak", "en"))
                 pages.log.calls shouldBe listOf(

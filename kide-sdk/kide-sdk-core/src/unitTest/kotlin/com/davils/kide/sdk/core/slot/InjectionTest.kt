@@ -93,6 +93,7 @@ class InjectionTest : FunSpec({
                 Slots.Home.Toolbar,
                 Slots.Home.Section,
                 Slots.Appearance.Section,
+                Slots.Themes.Section,
                 Slots.Language.Section,
                 Slots.Log.Section,
             )

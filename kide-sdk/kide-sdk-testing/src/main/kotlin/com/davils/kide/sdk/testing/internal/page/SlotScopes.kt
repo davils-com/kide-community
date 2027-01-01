@@ -46,6 +46,7 @@ internal class SlotScopes(private val pages: TestPages) {
             Slots.Home.Toolbar to home,
             Slots.Home.Section to home,
             Slots.Appearance.Section to PageScope(CalledAppearancePage(page = pages.appearance, access = access)),
+            Slots.Themes.Section to PageScope(CalledThemesPage(page = pages.themes, access = access)),
             Slots.Language.Section to PageScope(CalledLanguagePage(page = pages.language, access = access)),
             Slots.Log.Section to PageScope(CalledLogPage(page = pages.log, access = access)),
         )

@@ -151,7 +151,7 @@ class MenuBarTest : FunSpec({
                 val _ = bar.await { found -> actionIn(found, "Bold")?.isOn == true }
                 bar.run(bar.awaitEnabled("blue")) shouldBe true
                 val _ = bar.await { found -> actionIn(found, "blue")?.isOn == true }
-                actionIn(bar.nodes.value, "red")?.isOn shouldBe false
+                val _ = bar.await { found -> actionIn(found, "red")?.isOn == false }
                 bar.run(bar.awaitEnabled("Open")) shouldBe true
                 desk.read.value shouldContainExactly listOf("sort in Nori", "true in MenuBarWindow(hasProject=true)")
             }

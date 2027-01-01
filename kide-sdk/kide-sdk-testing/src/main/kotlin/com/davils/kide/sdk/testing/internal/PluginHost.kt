@@ -25,7 +25,10 @@ import com.davils.katalog.core.write
 import com.davils.katalog.directories.HostPath
 import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kide.sdk.core.plugin.PluginEnvironment
 import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.service.Services
 import com.davils.kide.sdk.core.slot.Injection
 import com.davils.kide.sdk.core.slot.Slot
 import com.davils.kide.sdk.testing.internal.page.CollectedInjections
@@ -41,6 +44,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.testing.TestNavigation
 import com.davils.kiro.application.testing.testNavigation
+import com.davils.konfig.core.ConfigDefinition
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CoroutineScope
@@ -61,7 +65,12 @@ internal class PluginHost private constructor(
     private val id: AddonId,
     private val scope: CoroutineScope,
     private val projects: TestProjects,
+    private val collected: CollectedServices,
 ) {
+    val services: Services get() = collected.found
+
+    val project: StateFlow<Project?> get() = projects.focused
+
     val tray: TestTray
         get() {
             val extensions = part(CollectedTray)
@@ -71,6 +80,12 @@ internal class PluginHost private constructor(
         }
 
     val notices: StateFlow<List<Notice>> get() = part(CollectedNotices)
+
+    val configurations: List<ConfigDefinition<*>>
+        get() {
+            val pages = part(CollectedSettings).values.value
+            return pages.map { page -> page.value.definition }
+        }
 
     @Suppress("UNCHECKED_CAST")
     fun injectionTo(slot: Slot<*>): Injection<Any>? {
@@ -138,33 +153,46 @@ internal class PluginHost private constructor(
             root: Path,
             plugin: Plugin<S>,
             settings: String?,
+            services: CollectedServices,
         ): Pair<PluginHost, S> {
             val addon = plugin.addon()
             val projects = TestProjects(root.resolve("projects"))
-            val navigation = navigationOf(scope = scope, root = root, projects = projects)
-            val host = PluginHost(navigation = navigation, id = addon.id, scope = scope, projects = projects)
+            val navigation =
+                navigationOf(scope = scope, root = root, projects = openProjects(projects), services = services.addon)
+            val host = PluginHost(
+                navigation = navigation,
+                id = addon.id,
+                scope = scope,
+                projects = projects,
+                collected = services,
+            )
             settings?.let { text -> host.configure(text) }
             return host to host.load(addon)
         }
 
-        private suspend fun navigationOf(scope: CoroutineScope, root: Path, projects: TestProjects): TestNavigation =
-            testNavigation(
-                scope = scope,
-                host = {
-                    install(FileSystem) { directories { portableRoot = HostPath.parse("$root") } }
-                    install(Shortcuts)
-                    install(Config)
-                    install(CollectedSettings)
-                    install(CollectedTray)
-                    install(CollectedTemplates)
-                    install(CollectedInjections)
-                    install(CollectedNotices)
-                    install(openProjects(projects))
-                },
-            ) {
-                windows(MainWindow)
-                destinations(Start)
-                menus(KideBar)
-            }
+        private suspend fun navigationOf(
+            scope: CoroutineScope,
+            root: Path,
+            projects: Addon<UnconfiguredBuilder, Unconfigured, Projects>,
+            services: Addon<UnconfiguredBuilder, Unconfigured, PluginEnvironment>,
+        ): TestNavigation = testNavigation(
+            scope = scope,
+            host = {
+                install(FileSystem) { directories { portableRoot = HostPath.parse("$root") } }
+                install(Shortcuts)
+                install(Config)
+                install(CollectedSettings)
+                install(CollectedTray)
+                install(CollectedTemplates)
+                install(CollectedInjections)
+                install(CollectedNotices)
+                install(projects)
+                install(services)
+            },
+        ) {
+            windows(MainWindow)
+            destinations(Start)
+            menus(KideBar)
+        }
     }
 }

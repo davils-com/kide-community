@@ -25,6 +25,7 @@ import com.davils.kide.sdk.core.page.language.LanguagePageState
 import com.davils.kide.sdk.core.page.language.PageLanguage
 import com.davils.kide.sdk.core.page.log.LogPageState
 import com.davils.kide.sdk.core.page.project.ProjectsPageState
+import com.davils.kide.sdk.core.page.theme.ThemesPageState
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kore.kheck.LogLevel
@@ -75,6 +76,13 @@ public class TestPages internal constructor() {
             interfaceScales = listOf(PERCENT, PERCENT + PERCENT),
         ),
     )
+
+    /**
+     * The page with the themes, at first without any.
+     *
+     * @since 1.0.0
+     */
+    public val themes: TestPage<ThemesPageState> = TestPage(ThemesPageState(themes = emptyList()))
 
     /**
      * The page with the language, at first in English.

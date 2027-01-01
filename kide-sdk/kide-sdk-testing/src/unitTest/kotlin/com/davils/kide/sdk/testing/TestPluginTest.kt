@@ -70,6 +70,16 @@ class TestPluginTest : FunSpec({
             }
         }
 
+        test("checks that no settings of an earlier version are lost") {
+            testPlugin(EchoPlugin()) { configurations.verify() }
+        }
+
+        test("starts with its defaults when its settings are broken") {
+            listOf("word: [", "word: { a: 1 }").forEach { broken ->
+                testPlugin(EchoPlugin(), settings = broken) { state.word shouldBe WORD }
+            }
+        }
+
         test("shows its tool window with a badge and buttons of its own") {
             testPlugin(EchoPlugin()) {
                 open(EchoToolRoute) shouldBe true

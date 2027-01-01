@@ -27,9 +27,12 @@ import com.davils.kide.sdk.core.page.log.LogPageState
 import com.davils.kide.sdk.core.page.project.ProjectColumn
 import com.davils.kide.sdk.core.page.project.ProjectsPageState
 import com.davils.kide.sdk.core.page.project.RecentProject
+import com.davils.kide.sdk.core.page.theme.PageTheme
+import com.davils.kide.sdk.core.page.theme.ThemesPageState
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.translation.core.message.Message
+import com.davils.kiro.ui.core.scheme.ColorScheme
 import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -40,6 +43,7 @@ import kotlin.time.Instant
 private const val PERCENT: Int = 100
 private const val POINTS: Int = 14
 private const val SECRET: String = "secret"
+private const val NIGHT: String = "night"
 
 class PageStateTest : FunSpec({
     context("what a page shows") {
@@ -69,6 +73,21 @@ class PageStateTest : FunSpec({
     }
 
     context("what a page of the settings shows") {
+        test("names the themes, those chosen and whether own ones are allowed") {
+            val scheme = ColorScheme(name = SECRET, isDark = true)
+            val theme = PageTheme(id = NIGHT, scheme = scheme, isOwn = true)
+            val given = mutableListOf(theme)
+            val state = ThemesPageState(themes = given, darkTheme = PageValue(NIGHT), areOwnThemesAllowed = false)
+            given.clear()
+            state.themes shouldBe listOf(theme)
+            state.lightTheme shouldBe PageValue(null)
+            state.areOwnThemesAllowed shouldBe false
+            "$state" shouldNotContain SECRET
+            "$theme" shouldBe "PageTheme(night)"
+            setOf(theme, PageTheme(id = NIGHT, scheme = scheme, isOwn = true)).size shouldBe 1
+            theme shouldNotBe PageTheme(id = NIGHT, scheme = scheme)
+        }
+
         test("names every value and whether it is locked") {
             val appearance = AppearancePageState(
                 colorMode = PageValue(value = ColorMode.Dark, isLocked = true),

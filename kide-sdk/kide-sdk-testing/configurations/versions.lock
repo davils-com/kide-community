@@ -1,0 +1,4 @@
+# The frozen versions of the configuration catalog: the SHA-256 of the normalized schema of every exported version, without description, title, examples, $comment and deprecated.
+# Each line reads <id> <version> <sha256>. A released version never changes; never edit this file.
+format 1
+com-davils-echo 1 99a439f77c252bbeaf57b5d80e7395350b505503e59fb9d25bc7d6cd5a890d3c

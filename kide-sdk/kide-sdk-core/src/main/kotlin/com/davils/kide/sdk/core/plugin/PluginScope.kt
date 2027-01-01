@@ -22,6 +22,7 @@ import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
 import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.service.Services
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.kheck.Logger
@@ -31,11 +32,14 @@ import kotlinx.coroutines.CoroutineScope
  * What Kide hands to a running plugin. Everything here is ready to use and shared with the engine, so a plugin never
  * creates a scope or a logger of its own.
  *
+ * It finds the services the plugin describes with `services` and those of Kide, see [Services]. The state of the plugin
+ * takes it as [Services] for what it asks for later, such as the services of a project.
+ *
  * Thread-safe. It works until the plugin is unloaded.
  *
  * @since 1.0.0
  */
-public interface PluginScope {
+public interface PluginScope : Services {
     /**
      * The manifest of the plugin.
      *

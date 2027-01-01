@@ -16,52 +16,39 @@
 
 package com.davils.kide.sdk.core.plugin.internal
 
-import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.AddonLookup
-import com.davils.kaddon.core.addon.Dependency
-import com.davils.kaddon.core.service.Capability
 import com.davils.kaddon.manifest.AddonManifest
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
-import com.davils.kide.sdk.core.Capabilities
 import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.plugin.PluginScope
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.service.Services
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.kheck.Logger
 import kotlinx.coroutines.CoroutineScope
 
-internal class PluginContext(
-    private val addon: AddonContext,
-    override val manifest: AddonManifest,
-    override val windows: WindowRouter,
-    override val notices: Notices,
-    private val shared: Dependency<FileSystem>,
-    private val opened: Dependency<Projects>?,
-) : PluginScope {
-    override val scope: CoroutineScope get() = addon.scope
+internal class PluginContext(private val offer: PluginOffer, services: Services) :
+    PluginScope,
+    Services by services {
+    override val manifest: AddonManifest get() = offer.manifest
 
-    override val files: FileSystem
-        get() {
-            check(Capabilities.FILES in manifest.capabilities) { missing(Capabilities.FILES) }
-            return shared.get()
-        }
+    override val scope: CoroutineScope get() = offer.scope
 
-    override val projects: Projects
-        get() {
-            val found = checkNotNull(opened) { missing(Capabilities.PROJECTS) }
-            return found.get()
-        }
+    override val files: FileSystem get() = offer.files
 
-    override val data: Path = Path.parse("data://plugins/${manifest.id}")
+    override val data: Path get() = offer.data
 
-    override val log: Logger get() = addon.logger
+    override val projects: Projects get() = offer.projects
 
-    override val events: EventBus get() = addon.events
+    override val notices: Notices get() = offer.notices
 
-    override val plugins: AddonLookup get() = addon.addons
+    override val log: Logger get() = offer.log
 
-    private fun missing(capability: Capability): String =
-        missingCapability(plugin = manifest.id, capability = capability)
+    override val events: EventBus get() = offer.events
+
+    override val windows: WindowRouter get() = offer.windows
+
+    override val plugins: AddonLookup get() = offer.plugins
 }

@@ -19,13 +19,19 @@ package com.davils.kide.sdk.core.plugin.internal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import com.davils.kide.sdk.core.service.internal.LocalServices
+import com.davils.kide.sdk.core.service.internal.PluginServices
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.JvmResourceReader
 import org.jetbrains.compose.resources.LocalResourceReader
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-internal fun PluginResources(loader: ClassLoader, content: @Composable () -> Unit) {
+internal fun PluginResources(loader: ClassLoader, services: PluginServices?, content: @Composable () -> Unit) {
     val reader = remember(loader) { JvmResourceReader(loader) }
-    CompositionLocalProvider(LocalResourceReader provides reader, content = content)
+    CompositionLocalProvider(
+        LocalResourceReader provides reader,
+        LocalServices provides services,
+        content = content,
+    )
 }

@@ -17,6 +17,9 @@
 package com.davils.kide.sdk.testing
 
 import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kide.sdk.core.service.ServiceMode
+import com.davils.kide.sdk.core.service.ServicesBuilder
+import com.davils.kide.sdk.testing.internal.CollectedServices
 import com.davils.kide.sdk.testing.internal.PluginHost
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -38,12 +41,23 @@ import kotlin.io.path.deleteRecursively
  * }
  * ```
  *
+ * A plugin that describes its services runs with those for a test, or with single ones replaced:
+ *
+ * ```
+ * testPlugin(GitPlugin(), mode = ServiceMode.Mock, replacements = { single<Clock> { StoppedClock } }) {
+ *     services.service<Git>().branch shouldBe "main"
+ * }
+ * ```
+ *
  * The plugin reads its `META-INF/kide/plugin.yaml` from the resources of the project, gets the capabilities named there
  * as in Kide, and keeps its files in a directory that is deleted afterwards.
  *
  * @param S what the plugin creates in its `start`.
  * @param plugin the plugin.
  * @param settings the settings of the plugin as YAML, or `null` for its defaults.
+ * @param mode the variant of its services: [ServiceMode.Mock] runs it without the outside world.
+ * @param replacements describes services that take the place of those of the plugin and of Kide, by their type and
+ *   name.
  * @param dispatcher what the plugin and [block] run on.
  * @param block the test.
  * @throws IllegalStateException if the plugin does not start.
@@ -53,6 +67,8 @@ import kotlin.io.path.deleteRecursively
 public suspend fun <S : Any> testPlugin(
     plugin: Plugin<S>,
     settings: String? = null,
+    mode: ServiceMode = ServiceMode.Live,
+    replacements: ServicesBuilder.() -> Unit = {},
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     block: suspend PluginTest<S>.() -> Unit,
 ) {
@@ -60,7 +76,13 @@ public suspend fun <S : Any> testPlugin(
     val root = createTempDirectory("kide-plugin")
     try {
         withContext(dispatcher) {
-            val (host, state) = PluginHost.started(scope = scope, root = root, plugin = plugin, settings = settings)
+            val (host, state) = PluginHost.started(
+                scope = scope,
+                root = root,
+                plugin = plugin,
+                settings = settings,
+                services = CollectedServices(mode = mode, replacements = replacements),
+            )
             val test = PluginTest(host = host, state = state)
             test.block()
             host.stop()

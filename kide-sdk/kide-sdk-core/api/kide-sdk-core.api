@@ -280,6 +280,36 @@ public final class com/davils/kide/sdk/core/page/project/RecentProject {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kide/sdk/core/page/theme/PageTheme {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/core/scheme/ColorScheme;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/core/scheme/ColorScheme;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getScheme ()Lcom/davils/kiro/ui/core/scheme/ColorScheme;
+	public fun hashCode ()I
+	public final fun isOwn ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kide/sdk/core/page/theme/ThemesPage : com/davils/kide/sdk/core/page/Page {
+	public abstract fun change (Ljava/lang/String;Lcom/davils/kiro/ui/core/scheme/ColorScheme;)V
+	public abstract fun choose (Ljava/lang/String;)V
+	public abstract fun create (Lcom/davils/kiro/ui/core/scheme/ColorScheme;)V
+	public abstract fun remove (Ljava/lang/String;)V
+}
+
+public final class com/davils/kide/sdk/core/page/theme/ThemesPageState {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;Z)V
+	public synthetic fun <init> (Ljava/util/List;Lcom/davils/kide/sdk/core/page/PageValue;Lcom/davils/kide/sdk/core/page/PageValue;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAreOwnThemesAllowed ()Z
+	public final fun getDarkTheme ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getLightTheme ()Lcom/davils/kide/sdk/core/page/PageValue;
+	public final fun getThemes ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
 public class com/davils/kide/sdk/core/plugin/Plugin : com/davils/kaddon/core/addon/AddonEntry {
 	public static final field $stable I
 	protected fun <init> (Lkotlin/jvm/functions/Function1;)V
@@ -301,6 +331,7 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public final fun projectTemplate (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function3;)V
 	public static synthetic fun projectTemplate$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
 	public final fun requires (Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kaddon/core/addon/Dependency;
+	public final fun services (Lkotlin/jvm/functions/Function1;)V
 	public final fun settings (Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/settings/topic/SettingsTopic;Lkotlin/jvm/functions/Function1;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
 	public final synthetic fun settings (Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/settings/topic/SettingsTopic;Lkotlin/jvm/functions/Function1;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
 	public static synthetic fun settings$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/settings/topic/SettingsTopic;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kide/sdk/core/plugin/PluginSettings;
@@ -308,9 +339,26 @@ public final class com/davils/kide/sdk/core/plugin/PluginBuilder {
 	public final fun shortcut (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lkotlin/jvm/functions/Function2;)V
 	public final fun start (Lkotlin/jvm/functions/Function2;)V
 	public final fun stop (Lkotlin/jvm/functions/Function2;)V
+	public final fun theme (Ljava/lang/String;Lcom/davils/kiro/ui/core/scheme/ColorScheme;)V
 	public final synthetic fun toolWindow (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/ToolWindowPlace;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
 	public static synthetic fun toolWindow$default (Lcom/davils/kide/sdk/core/plugin/PluginBuilder;Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kide/sdk/core/ToolWindowPlace;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/route/Destination;
 	public final fun tray (Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/davils/kide/sdk/core/plugin/PluginEnvironment {
+	public static final field $stable I
+	public static final field ADDON Ljava/lang/String;
+	public static final field Companion Lcom/davils/kide/sdk/core/plugin/PluginEnvironment$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kide/sdk/core/service/ServiceMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/davils/kide/sdk/core/service/ServiceMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMode ()Lcom/davils/kide/sdk/core/service/ServiceMode;
+	public final fun getOnServices ()Lkotlin/jvm/functions/Function1;
+	public final fun getReplacements ()Lkotlin/jvm/functions/Function1;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/plugin/PluginEnvironment$Companion {
 }
 
 public final class com/davils/kide/sdk/core/plugin/PluginHandle {
@@ -327,7 +375,7 @@ public final class com/davils/kide/sdk/core/plugin/PluginHandlesKt {
 	public static final fun getPluginHandles ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 
-public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope {
+public abstract interface class com/davils/kide/sdk/core/plugin/PluginScope : com/davils/kide/sdk/core/service/Services {
 	public abstract fun getData ()Lcom/davils/katalog/core/path/Path;
 	public abstract fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public abstract fun getFiles ()Lcom/davils/katalog/core/FileSystem;
@@ -412,6 +460,89 @@ public final class com/davils/kide/sdk/core/project/template/ProjectTemplateBuil
 
 public final class com/davils/kide/sdk/core/project/template/ProjectTemplatesKt {
 	public static final fun getProjectTemplates ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kide/sdk/core/service/CurrentServicesKt {
+	public static final synthetic fun currentService (Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Ljava/lang/Object;
+	public static final fun currentServices (Landroidx/compose/runtime/Composer;I)Lcom/davils/kide/sdk/core/service/Services;
+}
+
+public abstract interface class com/davils/kide/sdk/core/service/ServiceLife {
+}
+
+public final class com/davils/kide/sdk/core/service/ServiceLife$Call : com/davils/kide/sdk/core/service/ServiceLife {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/service/ServiceLife$Call;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/service/ServiceLife$Plugin : com/davils/kide/sdk/core/service/ServiceLife {
+	public static final field $stable I
+	public synthetic fun <init> (Lkotlin/time/Duration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getExpiry-FghU774 ()Lkotlin/time/Duration;
+}
+
+public final class com/davils/kide/sdk/core/service/ServiceLife$Project : com/davils/kide/sdk/core/service/ServiceLife {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/service/ServiceLife$Project;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/service/ServiceLife$Window : com/davils/kide/sdk/core/service/ServiceLife {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/service/ServiceLife$Window;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/service/ServiceMode : java/lang/Enum {
+	public static final field Live Lcom/davils/kide/sdk/core/service/ServiceMode;
+	public static final field Mock Lcom/davils/kide/sdk/core/service/ServiceMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kide/sdk/core/service/ServiceMode;
+	public static fun values ()[Lcom/davils/kide/sdk/core/service/ServiceMode;
+}
+
+public abstract interface class com/davils/kide/sdk/core/service/ServiceScope : com/davils/kide/sdk/core/service/Services {
+	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+}
+
+public abstract interface class com/davils/kide/sdk/core/service/Services {
+	public abstract fun find (Lkotlin/reflect/KType;Ljava/lang/String;)Ljava/lang/Object;
+	public static synthetic fun find$default (Lcom/davils/kide/sdk/core/service/Services;Lkotlin/reflect/KType;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun of (Lcom/davils/kide/sdk/core/project/Project;)Lcom/davils/kide/sdk/core/service/Services;
+	public abstract fun of (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;)Lcom/davils/kide/sdk/core/service/Services;
+}
+
+public final class com/davils/kide/sdk/core/service/ServicesBuilder {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun describe (Lkotlin/reflect/KType;Ljava/lang/String;Lcom/davils/kide/sdk/core/service/ServiceLife;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
+	public final fun describeEarly (Lkotlin/reflect/KType;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
+	public final synthetic fun early (Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun early$default (Lcom/davils/kide/sdk/core/service/ServicesBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final synthetic fun factory (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun factory$default (Lcom/davils/kide/sdk/core/service/ServicesBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun live (Lkotlin/jvm/functions/Function1;)V
+	public final fun mock (Lkotlin/jvm/functions/Function1;)V
+	public final synthetic fun perProject (Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun perProject$default (Lcom/davils/kide/sdk/core/service/ServicesBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final synthetic fun perWindow (Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun perWindow$default (Lcom/davils/kide/sdk/core/service/ServicesBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final synthetic fun single-hhJSO8g (Ljava/lang/String;Lkotlin/time/Duration;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun single-hhJSO8g$default (Lcom/davils/kide/sdk/core/service/ServicesBuilder;Ljava/lang/String;Lkotlin/time/Duration;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/service/ServicesKt {
+	public static final synthetic fun service (Lcom/davils/kide/sdk/core/service/Services;Ljava/lang/String;)Ljava/lang/Object;
+	public static synthetic fun service$default (Lcom/davils/kide/sdk/core/service/Services;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public abstract interface class com/davils/kide/sdk/core/settings/SettingsField {
@@ -604,5 +735,11 @@ public final class com/davils/kide/sdk/core/slot/Slots$Projects {
 	public final fun getRow ()Lcom/davils/kide/sdk/core/slot/Slot;
 	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
 	public final fun getToolbar ()Lcom/davils/kide/sdk/core/slot/Slot;
+}
+
+public final class com/davils/kide/sdk/core/slot/Slots$Themes {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kide/sdk/core/slot/Slots$Themes;
+	public final fun getSection ()Lcom/davils/kide/sdk/core/slot/Slot;
 }
 

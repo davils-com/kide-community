@@ -17,11 +17,15 @@
 package com.davils.kide.sdk.testing
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.project.ProjectContent
+import com.davils.kide.sdk.core.service.Services
 import com.davils.kide.sdk.core.slot.Slot
 import com.davils.kide.sdk.testing.internal.PluginHost
 import com.davils.kide.sdk.testing.internal.WorkspaceShell
@@ -33,6 +37,7 @@ import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.testing.TestNavigation
+import com.davils.kiro.application.testing.configuration.ConfigurationContract
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.io.bytestring.encodeToByteString
 
@@ -84,6 +89,27 @@ public class PluginTest<S : Any> internal constructor(private val host: PluginHo
      */
     public val notices: StateFlow<List<Notice>> get() = host.notices
 
+    /**
+     * The services of the plugin and those of Kide, as the plugin finds them.
+     *
+     * @since 1.0.0
+     */
+    public val services: Services get() = host.services
+
+    /**
+     * The settings the plugin declares, to check that none a released version wrote is lost to this one.
+     *
+     * ```
+     * testPlugin(HelloPlugin()) { configurations.verify() }
+     * ```
+     *
+     * It compares them with the directory `configurations` of the module, which belongs in the repository, and freezes
+     * a new version there when the test runs with the environment variable [ConfigurationContract.FREEZING].
+     *
+     * @since 1.0.0
+     */
+    public val configurations: ConfigurationContract get() = ConfigurationContract(host.configurations)
+
     private val scopes: SlotScopes = SlotScopes(pages)
 
     /**
@@ -125,7 +151,12 @@ public class PluginTest<S : Any> internal constructor(private val host: PluginHo
     @Composable
     public fun Window() {
         val window by produceState<WindowHandle?>(initialValue = null) { value = host.window() }
-        window?.let { found -> WindowContent(router = navigation.router, window = found, shell = WorkspaceShell) }
+        val project by host.project.collectAsState()
+        val shown = window ?: return
+        val content = remember(shown) {
+            movableContentOf { WindowContent(router = navigation.router, window = shown, shell = WorkspaceShell) }
+        }
+        project?.let { open -> ProjectContent(open) { content() } } ?: content()
     }
 
     /**
