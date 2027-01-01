@@ -1,0 +1,4 @@
+# The frozen versions of the configuration catalog: the SHA-256 of the normalized schema of every exported version, without description, title, examples, $comment and deprecated.
+# Each line reads <id> <version> <sha256>. A released version never changes; never edit this file.
+format 1
+com-davils-kide-mail 1 52e00bc1d92c631f090f8cfbf826478c5ba5070ff3f14f6da67b536d3f170aa2

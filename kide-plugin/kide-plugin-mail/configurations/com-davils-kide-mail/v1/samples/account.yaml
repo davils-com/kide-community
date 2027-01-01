@@ -1,0 +1,20 @@
+$version: 1
+isNotifying: false
+accounts:
+  - id: 0b8f1c1e-6a53-4f0e-9f0b-0d2f5a1c7e11
+    address: ada@example.com
+    name: Ada
+    user: ada
+    imap:
+      host: imap.example.com
+      port: 993
+      isStartTls: false
+    smtp:
+      host: smtp.example.com
+      port: 587
+      isStartTls: true
+    isCopying: false
+contacts:
+  - address: bob@example.com
+    name: Bob
+  - address: eve@example.com

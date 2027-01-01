@@ -1,0 +1,145 @@
+{
+    "$defs": {
+        "com.davils.kide.plugin.mail.data.dto.account.AccountRecord": {
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "imap": {
+                    "$ref": "#/$defs/com.davils.kide.plugin.mail.data.dto.account.ServerRecord"
+                },
+                "isCopying": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "signature": {
+                    "type": "string"
+                },
+                "smtp": {
+                    "$ref": "#/$defs/com.davils.kide.plugin.mail.data.dto.account.ServerRecord"
+                },
+                "user": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "address",
+                "user",
+                "imap",
+                "smtp"
+            ],
+            "type": "object"
+        },
+        "com.davils.kide.plugin.mail.data.dto.account.ContactRecord": {
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "address"
+            ],
+            "type": "object"
+        },
+        "com.davils.kide.plugin.mail.data.dto.account.MailSettings": {
+            "properties": {
+                "accounts": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.mail.data.dto.account.AccountRecord"
+                    },
+                    "type": "array"
+                },
+                "contacts": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.mail.data.dto.account.ContactRecord"
+                    },
+                    "type": "array"
+                },
+                "isAdvancing": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isKeeping": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isNotifying": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isQuoting": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isSigning": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isThreaded": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isUnified": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "reading": {
+                    "default": "Opened",
+                    "enum": [
+                        "Opened",
+                        "Delayed",
+                        "Never"
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kide.plugin.mail.data.dto.account.ServerRecord": {
+            "properties": {
+                "host": {
+                    "type": "string"
+                },
+                "isStartTls": {
+                    "type": "boolean"
+                },
+                "port": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "host",
+                "port"
+            ],
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.plugin.mail.data.dto.account.MailSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
