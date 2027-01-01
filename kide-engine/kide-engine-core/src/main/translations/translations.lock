@@ -103,11 +103,14 @@ engine de settings.draft.reset daee7606b339f3c3
 engine de settings.enforced dc7d098a46f87d6f
 engine de settings.failure.description eef7b3ac6c4a9dc4
 engine de settings.failure.title b0140a613fff0b62
+engine de settings.font.usual da5475fef4c0c78a
 engine de settings.language.draft 7c983a2a9f39c1b4
 engine de settings.language.hint 8a5a0285a040ecf1
 engine de settings.language.label a4616df1ba9031c4
 engine de settings.language.system 9fe4a76f433a3288
 engine de settings.language.title a4fe65264ef7dbb3
+engine de settings.list.remove c3812fc4acb861d5
+engine de settings.list.unnamed e504e61521948e34
 engine de settings.log.days.hint 5d59a7391a75ae89
 engine de settings.log.days.label d700ae891af53b37
 engine de settings.log.level.debug 47fc5bfb5680bd7a

@@ -35,10 +35,13 @@ import com.davils.kiro.ui.window.titlebar.WindowTitle
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
 
 internal class EngineTitleBar(
-    private val engine: EngineContainer,
+    engine: EngineContainer,
     private val kinds: EngineKinds,
     private val isMocked: Boolean = false,
 ) {
+    private val windows: EngineWindows by lazy { engine.get<EngineWindows>() }
+    private val settings: SettingsEntrance by lazy { engine.get<SettingsEntrance>() }
+
     fun fill(bar: WindowTitleBarScope, session: DesktopSession, window: WindowHandle, title: String) {
         val controller = kinds.controllerOf(window)
         if (isMocked) bar.end { MockBadge() }
@@ -57,8 +60,6 @@ internal class EngineTitleBar(
         window: WindowHandle,
         controller: ProjectController,
     ) {
-        val windows = engine.get<EngineWindows>()
-        val settings = engine.get<SettingsEntrance>()
         start {
             ProjectMenu(
                 controller = controller,

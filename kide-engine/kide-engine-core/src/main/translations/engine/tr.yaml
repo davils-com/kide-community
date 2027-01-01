@@ -72,6 +72,11 @@ settings:
       description: Değişiklikleriniz henüz uygulanmadı ve kaybolacak.
       discard: Vazgeç
       stay: Düzenlemeye devam et
+  font:
+    usual: Olağan yazı tipi
+  list:
+    unnamed: Adsız
+    remove: Kaldır
   failure:
     title: Ayar kaydedilemedi
     description: Önceki değer geçerli kalır.

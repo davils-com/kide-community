@@ -25,6 +25,8 @@ import com.davils.kide.engine.core.app.EngineContainer
 import com.davils.kide.engine.core.app.EngineOptions
 import com.davils.kide.engine.core.app.OnboardingGate
 import com.davils.kide.engine.core.app.addon.log.logging
+import com.davils.kide.engine.core.app.addon.plugin.foldersAddon
+import com.davils.kide.engine.core.app.addon.plugin.statesAddon
 import com.davils.kide.engine.core.app.addon.project.EngineKinds
 import com.davils.kide.engine.core.app.addon.project.projectsAddon
 import com.davils.kide.engine.core.app.addon.settings.settingsAddon
@@ -32,6 +34,7 @@ import com.davils.kide.engine.core.app.module.EnginePlatform
 import com.davils.kide.engine.core.app.module.engineModule
 import com.davils.kide.engine.core.app.module.platformModule
 import com.davils.kide.sdk.core.Capabilities
+import com.davils.kide.sdk.core.terminal.terminalExchange
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.FileSystemBuilder
@@ -44,7 +47,8 @@ import kotlinx.coroutines.Deferred
 
 private const val LOGGER: String = "com.davils.kide"
 
-private val GRANTED: Set<Capability> = setOf(Capabilities.FILES, Capabilities.PAGES, Capabilities.PROJECTS)
+private val GRANTED: Set<Capability> =
+    setOf(Capabilities.FILES, Capabilities.PAGES, Capabilities.PROJECTS, Capabilities.TERMINALS)
 
 internal fun HostBuilder.engineAddons(
     host: Deferred<Host>,
@@ -66,6 +70,9 @@ internal fun HostBuilder.engineAddons(
     container(EnginePlatform(host = host, options = options, places = places, gate = gate, kinds = kinds))
     navigation(engine = engine, kinds = kinds, options = options)
     install(projectsAddon())
+    install(statesAddon())
+    install(terminalExchange())
+    install(foldersAddon(places))
     install(settingsAddon(engine = engine, kinds = kinds))
     install(mainWindowAddon(engine))
     desktop(engine = engine, gate = gate, options = options)

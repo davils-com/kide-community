@@ -26,7 +26,6 @@ import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.OnInvalidText
 import com.davils.kiro.application.addon.config.crash.crashReports
 import com.davils.kiro.application.addon.logging.config.logging
-import com.davils.kiro.application.addon.navigation.config.appearance
 import com.davils.kiro.application.addon.shortcut.config.shortcuts
 import com.davils.kiro.application.addon.translation.config.language
 
@@ -34,7 +33,7 @@ internal fun HostBuilder.config() {
     install(Config) {
         logging(defaults = LOGGING_DEFAULTS, onInvalid = OnInvalidText.Defaults)
         language()
-        appearance()
+        connect(AppearanceConnector())
         shortcuts()
         crashReports()
         configuration(onboardingConfiguration, defaults = OnboardingRecord()) { onInvalid = OnInvalidText.Defaults }

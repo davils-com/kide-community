@@ -26,7 +26,7 @@ internal fun StorageDirectories.hostLocationOf(path: String): String {
     return "${hostPathOf(parsed) ?: path}"
 }
 
-private fun StorageDirectories.hostPathOf(path: Path): HostPath? {
+internal fun StorageDirectories.hostPathOf(path: Path): HostPath? {
     val area = StorageArea.entries.find { area -> area.identifier == path.scheme.value }
     val root = area?.let(::pathOrNull) ?: return null
     return path.segments.fold(root) { place, name -> place.resolve(name) }

@@ -37,9 +37,10 @@ internal class StateFile<T>(
     private val files: FileSystem,
     private val scope: CoroutineScope,
     private val maxBytes: Long = MAX_BYTES,
+    formerIds: List<String> = emptyList(),
     private val onFault: (FileFaultRecord) -> Unit,
 ) {
-    private val opener: StateOpener<T> = StateOpener(definition = definition, files = files)
+    private val opener: StateOpener<T> = StateOpener(definition = definition, files = files, formerIds = formerIds)
     private val turn: Mutex = Mutex()
     private val told: MutableMap<Path, FileFault> = mutableMapOf()
 
@@ -65,7 +66,8 @@ internal class StateFile<T>(
             maxResourceSize = maxBytes
         }
         try {
-            val opening = opener.open(store = store, root = place.root)
+            val lost = StateOpening<T>(config = null, fault = FileFault.Unread)
+            val opening = lost.takeUnless { opener.isTakenOver(place) } ?: opener.open(store = store, root = place.root)
             tell(place = place, fault = opening.fault)
             block(opening)
         } finally {

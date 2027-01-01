@@ -29,6 +29,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kide.engine.core.domain.model.product.ProductDetails
+import com.davils.kide.engine.core.fixture.PrimaryKey
 import com.davils.kide.engine.core.fixture.menubar.MenuBarMock
 import com.davils.kide.engine.core.fixture.project.awaitCount
 import com.davils.kide.engine.core.fixture.project.awaitText
@@ -128,9 +129,9 @@ class WindowCommandsTest : FunSpec({
         test("run with their keys wherever the user is") {
             val source = MenuBarMock()
             commanded(source) {
-                press(Key.N, listOf(Key.CtrlLeft, Key.ShiftLeft))
-                press(Key.S, listOf(Key.CtrlLeft, Key.AltLeft))
-                press(Key.Q, listOf(Key.CtrlLeft))
+                press(Key.N, listOf(PrimaryKey, Key.ShiftLeft))
+                press(Key.S, listOf(PrimaryKey, Key.AltLeft))
+                press(Key.Q, listOf(PrimaryKey))
                 source.calls.value shouldContainExactly listOf("create", "settings start", "quit")
             }
         }
@@ -156,11 +157,11 @@ class WindowCommandsTest : FunSpec({
         test("rest until Kide is set up, except for quitting and what is about Kide") {
             val source = MenuBarMock(isReady = false)
             commanded(source) { runner ->
-                press(Key.N, listOf(Key.CtrlLeft, Key.ShiftLeft))
-                press(Key.O, listOf(Key.CtrlLeft))
+                press(Key.N, listOf(PrimaryKey, Key.ShiftLeft))
+                press(Key.O, listOf(PrimaryKey))
                 source.calls.value shouldBe emptyList()
                 runner.canRun(EngineActions.ShowAbout) shouldBe true
-                press(Key.Q, listOf(Key.CtrlLeft))
+                press(Key.Q, listOf(PrimaryKey))
                 source.calls.value shouldContainExactly listOf("quit")
             }
         }

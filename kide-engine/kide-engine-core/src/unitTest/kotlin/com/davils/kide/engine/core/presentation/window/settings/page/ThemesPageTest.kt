@@ -23,6 +23,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -52,6 +53,7 @@ import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.ColorRole
 import com.davils.kiro.ui.core.color.TerminalColor
+import com.davils.kiro.ui.core.color.TerminalColors
 import com.davils.kiro.ui.core.color.hexColor
 import com.davils.kiro.ui.core.scheme.BaseColor
 import com.davils.kiro.ui.core.scheme.ColorScheme
@@ -75,11 +77,21 @@ private const val TERMINAL: String = "Terminal"
 
 private const val COPIED: String = "my-dark-theme"
 
+private const val ACCENT: String = "Hex value of Accent"
+
+private const val BASE: String = "Base colors"
+
 private const val RED: String = "#ff0000"
+
+private const val WEAK: String = "Hard to read on"
+
+private const val TRANSLUCENT: String = "#ff80402b"
 
 private const val FAILED: String = "That did not work"
 
 private val Red: Color = Color(0xFFFF0000)
+
+private val Translucent: Color = Color(0x2BFF8040)
 
 private val PLAIN: AppearanceRecord = AppearanceRecord(textScale = 1f, interfaceScale = 1f)
 
@@ -217,9 +229,9 @@ class ThemesPageTest : FunSpec({
                 press(EDIT)
                 onNode(hasSetTextAction() and hasText(NAME)).performTextReplacement(RENAMED)
                 waitUntil { themes.schemeOf(NightRecord.id)?.name == RENAMED }
-                fill(label = "Hex value of Accent", text = "#ff00")
+                fill(label = ACCENT, text = "#ff00")
                 themes.baseOf(NightRecord.id) shouldBe Night.base
-                fill(label = "Hex value of Accent", text = RED)
+                fill(label = ACCENT, text = RED)
                 waitUntil { themes.baseOf(NightRecord.id)[BaseColor.Accent] == Red }
                 press("Reset Accent")
                 waitUntil { themes.baseOf(NightRecord.id).isEmpty() }
@@ -241,7 +253,7 @@ class ThemesPageTest : FunSpec({
             val themes = ThemeMock(records = listOf(NightRecord))
             shown(themes = themes) {
                 press(EDIT)
-                open("Base colors")
+                open(BASE)
                 open(TERMINAL)
                 fill(label = "Hex value of Red", text = RED)
                 waitUntil { themes.schemeOf(NightRecord.id)?.terminal == mapOf(TerminalColor.Red to Red) }
@@ -264,11 +276,38 @@ class ThemesPageTest : FunSpec({
             }
         }
 
+        test("takes a color that shines through where one may, and leaves it out elsewhere") {
+            val themes = ThemeMock(records = listOf(NightRecord))
+            shown(themes = themes) {
+                press(EDIT)
+                fill(label = ACCENT, text = TRANSLUCENT)
+                themes.baseOf(NightRecord.id) shouldBe Night.base
+                open(BASE)
+                open("Single colors")
+                fill(label = "Hex value of ${ColorRole.StrokeDefault.path}", text = TRANSLUCENT)
+                waitUntil { themes.schemeOf(NightRecord.id)?.roles == mapOf(ColorRole.StrokeDefault to Translucent) }
+                press("Choose ${ColorRole.StrokeDefault.path}")
+                onNodeWithContentDescription("Hex color").assertTextContains(value = TRANSLUCENT, ignoreCase = true)
+            }
+        }
+
+        test("says everything a color of the terminal is hard to read on") {
+            val floor = TerminalColors.of(Night.colors).background
+            val faint = Night.copy(terminal = mapOf(TerminalColor.Red to floor))
+            shown(themes = ThemeMock(records = listOf(ThemeRecord(id = "faint", scheme = faint)))) {
+                press(EDIT)
+                open(BASE)
+                isShown(WEAK) shouldBe false
+                open(TERMINAL)
+                waitUntil { isShown(WEAK) }
+            }
+        }
+
         test("says which color is hard to read on which") {
             val gray = Night.copy(base = mapOf(BaseColor.Subtle to checkNotNull(hexColor("#333333"))))
             shown(themes = ThemeMock(records = listOf(ThemeRecord(id = "gray", scheme = gray)))) {
                 press(EDIT)
-                waitUntil { isShown("Hard to read on") }
+                waitUntil { onAllNodesWithText(text = WEAK, substring = true).fetchSemanticsNodes().size > 1 }
             }
         }
     }

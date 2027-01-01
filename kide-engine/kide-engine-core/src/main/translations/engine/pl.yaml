@@ -72,6 +72,11 @@ settings:
       description: Zmiany nie zostały jeszcze zastosowane i zostaną utracone.
       discard: Odrzuć
       stay: Edytuj dalej
+  font:
+    usual: Zwykła czcionka
+  list:
+    unnamed: Bez nazwy
+    remove: Usuń
   failure:
     title: Nie udało się zapisać ustawienia
     description: Nadal obowiązuje poprzednia wartość.

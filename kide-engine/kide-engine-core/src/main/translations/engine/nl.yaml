@@ -72,6 +72,11 @@ settings:
       description: Je wijzigingen zijn nog niet toegepast en gaan verloren.
       discard: Verwerpen
       stay: Verder bewerken
+  font:
+    usual: Gebruikelijk lettertype
+  list:
+    unnamed: Naamloos
+    remove: Verwijderen
   failure:
     title: De instelling kon niet worden opgeslagen
     description: De vorige waarde blijft van kracht.

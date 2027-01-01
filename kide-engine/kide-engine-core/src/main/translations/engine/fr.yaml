@@ -72,6 +72,11 @@ settings:
       description: Vos modifications ne sont pas encore appliquées et seront perdues.
       discard: Abandonner
       stay: Continuer
+  font:
+    usual: Police habituelle
+  list:
+    unnamed: Sans nom
+    remove: Supprimer
   failure:
     title: Le réglage n’a pas pu être enregistré
     description: La valeur précédente reste en vigueur.

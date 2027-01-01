@@ -72,6 +72,11 @@ settings:
       description: Los cambios aún no se han aplicado y se perderán.
       discard: Descartar
       stay: Seguir editando
+  font:
+    usual: Fuente habitual
+  list:
+    unnamed: Sin nombre
+    remove: Quitar
   failure:
     title: No se pudo guardar el ajuste
     description: El valor anterior sigue vigente.

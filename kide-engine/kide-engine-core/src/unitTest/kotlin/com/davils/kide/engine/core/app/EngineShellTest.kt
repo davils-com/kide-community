@@ -33,6 +33,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -65,6 +66,7 @@ import com.davils.kide.engine.core.data.service.draft.DraftService
 import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
 import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.fixture.EnglishHeadings
+import com.davils.kide.engine.core.fixture.PrimaryKey
 import com.davils.kide.engine.core.fixture.controller.appearanceControllerOf
 import com.davils.kide.engine.core.fixture.controller.languageControllerOf
 import com.davils.kide.engine.core.fixture.controller.logControllerOf
@@ -99,6 +101,8 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
 private const val LOG: String = "Log"
+private const val APPEARANCE: String = "Appearance"
+private const val THEMES: String = "Themes"
 private const val LEVEL: String = "Level"
 private const val INTERFACE: String = "Interface"
 private const val SEARCH: String = "Search settings"
@@ -263,6 +267,20 @@ class EngineShellTest : FunSpec({
             }
         }
 
+        test("keeps the appearance and the themes together in a dropdown of their own") {
+            showingSettings {
+                countOf(THEMES) shouldBe 1
+                val groups = onAllNodes(hasText(APPEARANCE) and hasClickAction())
+                groups.onFirst().performClick()
+                waitUntil { countOf(THEMES) == 0 }
+                onNode(hasText("Language") and hasClickAction()).assertIsDisplayed()
+                groups.onFirst().performClick()
+                waitUntil { countOf(THEMES) == 1 }
+                onNode(hasText(THEMES) and hasClickAction()).performClick()
+                waitUntil { countOf("New theme") == 1 }
+            }
+        }
+
         test("leaves only what matches while the user types, and shows everything again afterwards") {
             showingSettings {
                 onNodeWithContentDescription(SEARCH).performTextInput("scale")
@@ -279,7 +297,7 @@ class EngineShellTest : FunSpec({
 
         test("goes to the chosen setting with the keyboard") {
             showingSettings {
-                onNode(isRoot()).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.F) } }
+                onNode(isRoot()).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.F) } }
                 waitForIdle()
                 onNode(isFocused()).performTextInput("language of")
                 waitUntil { countOf(LANGUAGE) == 2 }

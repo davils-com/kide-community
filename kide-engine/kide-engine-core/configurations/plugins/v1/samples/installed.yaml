@@ -1,0 +1,13 @@
+$version: 1
+unsigned: true
+installed:
+  com.davils.kide.git:
+    version: 1.0.0
+    digest: 4c73958e8f1aadeb816d5d29a0c8757650f8d500a98aaff906fa615c2eb743dc
+    publisher: null
+    enabled: true
+  com.davils.kide.terminal:
+    version: 1.0.0
+    digest: 6b53fe14903f3c45dd8e93dbc9329a3461dbb6d4e359757c7b59fe3339a7e391
+    publisher: null
+    enabled: true

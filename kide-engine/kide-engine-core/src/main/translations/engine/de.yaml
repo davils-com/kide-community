@@ -72,6 +72,11 @@ settings:
       description: Deine Änderungen sind noch nicht übernommen und gehen sonst verloren.
       discard: Verwerfen
       stay: Weiter bearbeiten
+  font:
+    usual: Übliche Schrift
+  list:
+    unnamed: Ohne Namen
+    remove: Entfernen
   failure:
     title: Die Einstellung konnte nicht gespeichert werden
     description: Der bisherige Wert gilt weiter.

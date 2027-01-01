@@ -28,13 +28,16 @@ import com.davils.kide.engine.core.data.service.state.StatePlace
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
-import com.davils.kiro.application.addon.navigation.workspace.workspaceConfiguration
+import com.davils.konfig.core.ConfigDefinition
+import com.davils.konfig.core.configuration
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val MAX_BYTES: Long = 2L * 1_024 * 1_024
+
+internal val workspaceConfiguration: ConfigDefinition<WorkspaceRecord> = configuration(id = "workspace")
 
 internal class ProjectLayout(
     private val files: FileSystem,

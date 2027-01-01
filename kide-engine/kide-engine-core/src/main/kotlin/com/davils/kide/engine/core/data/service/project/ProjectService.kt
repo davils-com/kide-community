@@ -83,6 +83,14 @@ private suspend fun contentOf(offered: List<ProjectTemplate>, template: String?,
     return described.getOrNull()
 }
 
+private suspend fun FileSystem.isMounted(scheme: Scheme, place: Path): Boolean {
+    val mounted = mount(scheme) {
+        isWatched = false
+        local { root = HostPath.parse("$place") }
+    }
+    return mounted is FileResult.Success
+}
+
 private val PULSE: Duration = 2.seconds
 
 internal class ProjectService(
@@ -121,6 +129,11 @@ internal class ProjectService(
         val shown = window.workspace?.owner ?: window
         val changes = combine(flow = places, flow2 = shared) { _, _ -> projectIn(shown.id) }
         return liveValueOf(changes) { projectIn(shown.id) }
+    }
+
+    override fun folderOf(project: Project): String? {
+        val record = kept.value.find { record -> record.root == project.root }
+        return record?.path
     }
 
     override suspend fun plan(project: NewProjectRecord): ProjectPlanRecord = withContext(dispatcher) {
@@ -221,7 +234,7 @@ internal class ProjectService(
         return withContext(NonCancellable) {
             val scheme = record.root.scheme
             val _ = files.unmount(scheme)
-            isMounted(scheme, place) && files.stat(record.root) is FileResult.Success
+            files.isMounted(scheme, place) && files.stat(record.root) is FileResult.Success
         }
     }
 
@@ -229,14 +242,6 @@ internal class ProjectService(
         kept.update { records ->
             records.map { record -> record.takeUnless { found -> found.key == key } ?: change(record) }
         }
-    }
-
-    private suspend fun isMounted(scheme: Scheme, place: Path): Boolean {
-        val mounted = files.mount(scheme) {
-            isWatched = false
-            local { root = HostPath.parse("$place") }
-        }
-        return mounted is FileResult.Success
     }
 
     private suspend fun written(project: NewProjectRecord): Outcome<String, ProjectFault> {
@@ -261,8 +266,8 @@ internal class ProjectService(
     }
 
     private suspend fun mount(place: Path, key: String): Outcome<ProjectRecord, ProjectFault> {
-        val scheme = Scheme.of("project-$key")
-        if (!isMounted(scheme, place)) return Outcome.Failure(ProjectFault.Failed)
+        val scheme = Scheme.of("$MOUNT$key")
+        if (!files.isMounted(scheme, place)) return Outcome.Failure(ProjectFault.Failed)
         val root = StoragePath.root(scheme)
         val opened = named(place = place, key = key, root = root)
         opened.getOrNull()?.let(::show) ?: files.unmount(scheme)

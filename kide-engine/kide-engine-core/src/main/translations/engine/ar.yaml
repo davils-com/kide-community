@@ -72,6 +72,11 @@ settings:
       description: لم تُطبَّق تغييراتك بعد وستفقدها.
       discard: تجاهل
       stay: متابعة التعديل
+  font:
+    usual: الخط المعتاد
+  list:
+    unnamed: بلا اسم
+    remove: إزالة
   failure:
     title: تعذّر حفظ الإعداد
     description: تبقى القيمة السابقة سارية.

@@ -25,15 +25,18 @@ import com.davils.kide.engine.core.app.addon.plugin.PluginSettingsPages
 import com.davils.kide.engine.core.app.addon.plugin.contributionsOf
 import com.davils.kide.engine.core.app.module.sample.PluginSamples
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
+import com.davils.kide.engine.core.data.mock.plugin.PluginStateMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.service.plugin.PluginLog
 import com.davils.kide.engine.core.data.service.plugin.PluginRegister
 import com.davils.kide.engine.core.data.service.plugin.PluginService
+import com.davils.kide.engine.core.data.service.plugin.PluginStates
 import com.davils.kide.engine.core.data.service.plugin.PluginStore
 import com.davils.kide.engine.core.data.service.plugin.pluginsConfiguration
 import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.infrastructure.archive.PublisherVerifier
 import com.davils.kide.engine.core.infrastructure.archive.loaderOf
+import com.davils.kide.sdk.core.state.StateFiles
 import com.davils.kiro.application.addon.config.Configs
 import com.davils.kiro.application.core.kontext.Profiles
 import com.davils.kontext.core.Module
@@ -46,11 +49,15 @@ import com.davils.kore.kheck.Logger
 import kotlinx.coroutines.flow.first
 
 internal val pluginModule: Module = module("kide.plugins") {
-    variant(Profiles.LIVE) { installedPlugins() }
+    variant(Profiles.LIVE) {
+        installedPlugins()
+        single<StateFiles> { PluginStates(files = get(), scope = coroutineScope, faults = get()) }
+    }
     variant(Profiles.MOCK) {
         single<PluginSource> {
             PluginMock(plugins = PluginSamples.records, isSafeMode = get<EngineOptions>().isSafeMode)
         }
+        single<StateFiles> { PluginStateMock() }
     }
     single { PluginRepository(get()) }
     single {

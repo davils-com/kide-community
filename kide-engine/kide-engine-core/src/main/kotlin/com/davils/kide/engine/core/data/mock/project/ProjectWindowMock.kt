@@ -49,6 +49,8 @@ internal class ProjectWindowMock :
 
     override fun of(window: WindowHandle): LiveValue<Project?> = nothing.asLiveValue()
 
+    override fun folderOf(project: Project): String? = null
+
     override fun sizeOf(key: String): WindowStore? = null
 
     override fun layoutOf(key: String): WorkspaceStore? = null

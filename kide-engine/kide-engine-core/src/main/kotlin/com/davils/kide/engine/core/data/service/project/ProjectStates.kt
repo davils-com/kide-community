@@ -20,18 +20,25 @@ import com.davils.katalog.core.FileEntry
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.path.Path
+import com.davils.kide.sdk.core.project.Project
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
 private val ROOT: Path = Path.parse("state://projects")
 private val UNTOUCHED: Duration = 1.days
+internal const val MOUNT: String = "project-"
 private const val RECENT: String = "recent"
 
 internal class ProjectStates(private val files: FileSystem, private val clock: Clock = Clock.System) {
     val recent: Path = placeOf(RECENT)
 
     fun placeOf(key: String): Path = ROOT.child(key)
+
+    fun placeOf(project: Project): Path {
+        val scheme = project.root.scheme
+        return placeOf(scheme.value.removePrefix(MOUNT))
+    }
 
     suspend fun drop(key: String) {
         val _ = files.delete(placeOf(key), isRecursive = true)

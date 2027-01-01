@@ -53,7 +53,8 @@ private val isNative: Boolean = DesktopPlatform.current() == DesktopPlatform.Mac
 
 internal fun HostBuilder.navigation(engine: EngineContainer, kinds: EngineKinds, options: EngineOptions) {
     val bars = EngineTitleBar(engine = engine, kinds = kinds, isMocked = options.isMocked)
-    val find = { engine.get<EngineMenu>() }
+    val menu by lazy { engine.get<EngineMenu>() }
+    val find = { menu }
     val commands = WindowCommands(details = productFacts(options.edition), isNative = isNative, find = find)
     val bar = EngineMenuBar(isNative = isNative, find = find)
     install(Navigation) {

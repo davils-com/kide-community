@@ -72,6 +72,11 @@ settings:
       description: Le modifiche non sono ancora state applicate e andranno perse.
       discard: Scarta
       stay: Continua a modificare
+  font:
+    usual: Carattere abituale
+  list:
+    unnamed: Senza nome
+    remove: Rimuovi
   failure:
     title: Impossibile salvare l’impostazione
     description: Resta valido il valore precedente.

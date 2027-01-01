@@ -18,4 +18,4 @@ package com.davils.kide.engine.core.data.service.state
 
 import com.davils.katalog.core.path.Path
 
-internal class StatePlace(val root: Path, val work: Path = root)
+internal class StatePlace(val root: Path, val work: Path = root, val former: List<Path> = emptyList())

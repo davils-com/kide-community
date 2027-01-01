@@ -25,10 +25,17 @@ import com.davils.kiro.ui.core.scheme.WeakContrast
 import com.davils.kiro.ui.core.translation.text
 
 @Composable
-internal fun ContrastHint(weakness: WeakContrast) {
+internal fun <C : Any> ContrastHints(weaknesses: List<WeakContrast<C>>, front: C, name: @Composable (C) -> String) {
+    val found = weaknesses.filter { weakness -> weakness.front == front }
+    val sorted = found.sortedBy { weakness -> weakness.contrast }
+    sorted.forEach { weakness -> ContrastHint(weakness = weakness, back = name(weakness.back)) }
+}
+
+@Composable
+private fun ContrastHint(weakness: WeakContrast<*>, back: String) {
     val look = Theme.current
     val message = EngineTexts.settings.themes.editor.weak(
-        color = nameOf(weakness.back),
+        color = back,
         contrast = Decimal.of(weakness.contrast.toDouble()),
         required = Decimal.of(weakness.required.toDouble()),
     )

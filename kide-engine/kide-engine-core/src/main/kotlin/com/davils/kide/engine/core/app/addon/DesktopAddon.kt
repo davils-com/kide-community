@@ -44,11 +44,17 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+private const val APPLICATION: String = "com.davils.kide"
+
 private val MINIMUM_DURATION: Duration = 4.seconds
 private val REST: Duration = 100.milliseconds
 
 internal fun HostBuilder.desktop(engine: EngineContainer, gate: OnboardingGate, options: EngineOptions) {
     install(Desktop) {
+        notifications {
+            applicationId = APPLICATION
+            name = Product.NAME
+        }
         splash { engineSplash(options.edition) }
         tray {
             tooltip = Product.NAME

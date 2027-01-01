@@ -42,6 +42,19 @@ internal class NotePlugin : Plugin<Note>({
             copy(isPinned = value)
         }
         choice(NoteSettings::size, label = Message.of("Size"), options = Sizes) { value -> copy(size = value) }
+        lines(NoteSettings::tags, label = Message.of("Tags")) { value -> copy(tags = value) }
+        font(NoteSettings::font, label = Message.of("Typeface"), isFixedWidth = true) { value -> copy(font = value) }
+        color(NoteSettings::tint, label = Message.of("Tint")) { value -> copy(tint = value) }
+        items(
+            property = NoteSettings::parts,
+            label = Message.of("Parts"),
+            add = Message.of("Add a part"),
+            titleOf = NotePart::name,
+            create = { NotePart() },
+            change = { value -> copy(parts = value) },
+        ) {
+            text(NotePart::name, label = Message.of("Name")) { value -> copy(name = value) }
+        }
     }
     services { single(close = Pin::close) { Pin(color = "pin") } }
     start {

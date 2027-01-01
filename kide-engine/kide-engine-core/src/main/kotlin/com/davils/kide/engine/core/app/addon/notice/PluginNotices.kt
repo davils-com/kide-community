@@ -28,7 +28,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-internal class PluginNotices(private val service: NoticeService, private val formats: () -> Formats) {
+internal class PluginNotices(
+    private val service: NoticeService,
+    private val system: SystemNotices,
+    private val formats: () -> Formats,
+) {
     suspend fun follow(handles: StateFlow<List<Extension<PluginHandle>>>) {
         coroutineScope {
             val heard = mutableSetOf<PluginHandle>()
@@ -43,7 +47,10 @@ internal class PluginNotices(private val service: NoticeService, private val for
     private suspend fun hear(handle: PluginHandle) {
         coroutineScope {
             launch { handle.failures.collect { entry -> show(notice = failureOf(entry), handle = handle) } }
-            handle.notices.collect { notice -> show(notice = notice, handle = handle) }
+            handle.notices.collect { notice ->
+                show(notice = notice, handle = handle)
+                system.tell(notice = notice, source = handle.name)
+            }
         }
         service.release(plugin = handle.id, formats = formats())
     }

@@ -1,10 +1,14 @@
 # The frozen versions of the configuration catalog: the SHA-256 of the normalized schema of every exported version, without description, title, examples, $comment and deprecated.
 # Each line reads <id> <version> <sha256>. A released version never changes; never edit this file.
 format 1
+appearance 1 ae48f7e11361c622bd73c4a4699ec0a23d80eaf87ec00331814feb492b151b80
+appearance 2 ae24ffa1cab07c77e7c861d3baf811c4ee15534415ab919e56df632595eb1505
 menu 1 2cc76b01f7b3c10cc946aea9e011ab42634318d72264ed883358e2d6253b4bd9
 onboarding 1 64eaddc235451c40d5ef9d68c9bf7b1022d57828872f57904c6b8ecf1d9827a9
 plugins 1 fd110e590ad977cb02a5ef507a418c57609cff90295c52d60fefc826af61f927
 project 1 d2b5585717b292c0174a666a174493a4fff711c90e6a1232490eddb0649f9911
 projects 1 3f0b229f4de33cc265f3a69f0817da18bda2f042cd8f7d4a10cb169b8c2a4aea
+theme 1 98ff764e8e41199e4e7a7dff388d948920ee6a4b6a9a525a549e290fa2525d99
 window 1 2472b647a5d80f2afea45a5c97a680771078538411c4e17f549caaf989287a1e
 windows 1 e1356f263f794adefcaad6d7aafb0f69e469608adececc449402c8c897388d24
+workspace 1 60a1443ecaa7def970d34d15792cc743726daa1482d1ff5961894d3b89a22ffb

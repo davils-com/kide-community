@@ -116,6 +116,14 @@ settings:
       discard: Discard
       # The button that stays with the changes.
       stay: Keep editing
+  font:
+    # Stands for the font the setting uses when the user chose none.
+    usual: Usual font
+  list:
+    # Shown for an entry of a list, such as a profile, that has no name yet.
+    unnamed: Unnamed
+    # The button that takes this entry out of the list.
+    remove: Remove
   failure:
     # The title of the message shown when a changed setting could not be saved.
     title: The setting could not be saved

@@ -16,14 +16,14 @@
 
 package com.davils.kide.engine.core.data.service
 
+import com.davils.kide.engine.core.data.dto.theme.ThemeFileRecord
 import com.davils.kide.engine.core.data.dto.theme.ThemeRecord
 import com.davils.kide.engine.core.data.dto.theme.ThemeText
+import com.davils.kide.engine.core.data.service.appearance.themeConfiguration
 import com.davils.kide.engine.core.data.source.ThemeSource
 import com.davils.kiro.application.addon.config.text.ConfigTextReading
 import com.davils.kiro.application.addon.config.text.textOf
 import com.davils.kiro.application.addon.config.text.valueOf
-import com.davils.kiro.application.addon.navigation.config.ThemeSettings
-import com.davils.kiro.application.addon.navigation.config.themeConfiguration
 import com.davils.kiro.application.addon.navigation.theme.ThemeCatalog
 import com.davils.kiro.application.addon.navigation.theme.ThemeEntry
 import com.davils.kiro.application.core.data.Service
@@ -42,11 +42,11 @@ internal class ThemeService(private val catalog: ThemeCatalog) : ThemeSource, Se
 
     override suspend fun remove(id: String): Boolean = catalog.remove(id)
 
-    override suspend fun textOf(scheme: ColorScheme): String? = themeConfiguration.textOf(ThemeSettings.of(scheme))
+    override suspend fun textOf(scheme: ColorScheme): String? = themeConfiguration.textOf(ThemeFileRecord.of(scheme))
 
     override suspend fun read(text: String, name: String): ThemeText =
         when (val reading = themeConfiguration.valueOf(text)) {
-            is ConfigTextReading.Read -> ThemeText.Read(reading.value.scheme(fallback = name))
+            is ConfigTextReading.Read -> ThemeText.Read(reading.value.toScheme(fallback = name))
             ConfigTextReading.Newer -> ThemeText.Newer
             ConfigTextReading.Invalid -> ThemeText.Invalid
         }

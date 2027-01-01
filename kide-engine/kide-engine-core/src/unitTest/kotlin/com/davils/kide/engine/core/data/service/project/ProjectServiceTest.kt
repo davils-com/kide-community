@@ -46,6 +46,7 @@ private const val EMPTY: String = "empty"
 private const val WORK: String = "work"
 private const val A_FILE: String = "a.txt"
 private const val NEW_FILE: String = "new.txt"
+private const val PLAIN: String = "plain"
 private const val FULL: String = "full"
 private const val TAKEN: String = "taken"
 private const val VERSION: String = "\$version: 1"
@@ -145,12 +146,12 @@ class ProjectServiceTest : FunSpec({
 
     context("a directory") {
         test("is opened without a change and named after itself") {
-            val work = tempdir().resolve("plain")
+            val work = tempdir().resolve(PLAIN)
             work.mkdir() shouldBe true
             work.resolve(A_FILE).writeText("a")
             projectsIn(tempdir()) { projects ->
                 val opened = projects.opened(work)
-                opened.name shouldBe "plain"
+                opened.name shouldBe PLAIN
                 projects.close(opened.key)
                 projects.records.current() shouldBe emptyList()
                 work.tree() shouldBe mapOf(A_FILE to "a")
@@ -298,6 +299,18 @@ class ProjectServiceTest : FunSpec({
     }
 
     context("the plugins") {
+        test("learn where an open project lies") {
+            val work = tempdir().resolve(PLAIN)
+            work.mkdir() shouldBe true
+            projectsIn(tempdir()) { projects ->
+                val key = projects.opened(work).key
+                val [project] = projects.open.value
+                File(projects.folderOf(project).shouldNotBeNull()).canonicalFile shouldBe work.canonicalFile
+                projects.close(key)
+                projects.folderOf(project) shouldBe null
+            }
+        }
+
         test("see the open projects and the one the user works in") {
             val root = tempdir()
             val places = listOf("a", "b").map { name -> root.resolve(name).also(File::mkdir) }

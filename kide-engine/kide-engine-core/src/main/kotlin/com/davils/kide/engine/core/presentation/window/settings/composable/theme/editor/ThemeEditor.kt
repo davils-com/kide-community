@@ -117,14 +117,18 @@ private fun Section(title: Message, hint: Message, isInitiallyOpen: Boolean = fa
 }
 
 @Composable
-private fun BaseColors(scheme: ColorScheme, weaknesses: List<WeakContrast>, onChange: (ColorScheme) -> Unit) {
+private fun BaseColors(
+    scheme: ColorScheme,
+    weaknesses: List<WeakContrast<ColorRole>>,
+    onChange: (ColorScheme) -> Unit,
+) {
     BaseColor.entries.forEach { color ->
         ColorField(
             name = color.message.text(),
             color = scheme.colorOf(color),
             isNamed = color in scheme.base,
-            weakness = weaknesses.find { found -> found.front == color.role },
             onChange = { chosen -> onChange(scheme.copy(base = scheme.base.with(color, chosen))) },
+            notes = { ContrastHints(weaknesses = weaknesses, front = color.role) { back -> nameOf(back) } },
         )
     }
 }
@@ -132,26 +136,33 @@ private fun BaseColors(scheme: ColorScheme, weaknesses: List<WeakContrast>, onCh
 @Composable
 private fun TerminalPalette(scheme: ColorScheme, onChange: (ColorScheme) -> Unit) {
     val colors = remember(scheme) { TerminalColors.of(scheme.colors).named() }
+    val weaknesses = remember(scheme) { scheme.terminalWeaknesses() }
     TerminalColor.entries.forEach { color ->
         ColorField(
             name = nameOf(color),
             color = colors.getValue(color),
             isNamed = color in scheme.terminal,
             onChange = { chosen -> onChange(scheme.copy(terminal = scheme.terminal.with(color, chosen))) },
+            notes = { ContrastHints(weaknesses = weaknesses, front = color) { back -> nameOf(back) } },
         )
     }
 }
 
 @Composable
-private fun SingleRoles(scheme: ColorScheme, weaknesses: List<WeakContrast>, onChange: (ColorScheme) -> Unit) {
+private fun SingleRoles(
+    scheme: ColorScheme,
+    weaknesses: List<WeakContrast<ColorRole>>,
+    onChange: (ColorScheme) -> Unit,
+) {
     val colors = remember(scheme) { scheme.colors.roles() }
     ColorRole.entries.forEach { role ->
         ColorField(
             name = role.path,
             color = colors.getValue(role),
             isNamed = role in scheme.roles,
-            weakness = weaknesses.find { found -> found.front == role },
             onChange = { chosen -> onChange(scheme.copy(roles = scheme.roles.with(role, chosen))) },
+            isAlphaAllowed = true,
+            notes = { ContrastHints(weaknesses = weaknesses, front = role) { back -> nameOf(back) } },
         )
     }
 }

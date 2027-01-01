@@ -50,7 +50,6 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.hexColor
 import com.davils.kiro.ui.core.color.toHex
-import com.davils.kiro.ui.core.scheme.WeakContrast
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
@@ -61,7 +60,9 @@ private val HEX_WIDTH: Dp = 112.dp
 
 private const val PREFIX: String = "#"
 
-private const val DIGITS: Int = 6
+private const val OPAQUE_DIGITS: Int = 6
+
+private const val TRANSLUCENT_DIGITS: Int = 8
 
 @Composable
 internal fun ColorField(
@@ -69,8 +70,11 @@ internal fun ColorField(
     color: Color,
     isNamed: Boolean,
     onChange: (Color?) -> Unit,
-    weakness: WeakContrast? = null,
+    isAlphaAllowed: Boolean = false,
+    isEnabled: Boolean = true,
+    notes: @Composable () -> Unit = {},
 ) {
+    val isTranslucent = isAlphaAllowed || color.alpha < 1f
     val look = Theme.current
     val texts = EngineTexts.settings.themes.editor
     Column(
@@ -81,24 +85,42 @@ internal fun ColorField(
             horizontalArrangement = Arrangement.spacedBy(look.spacing(steps = 2f)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Swatch(name = name, color = color, onChange = onChange)
+            Swatch(
+                name = name,
+                color = color,
+                isAlphaAllowed = isTranslucent,
+                isEnabled = isEnabled,
+                onChange = onChange,
+            )
             Text(text = name, modifier = Modifier.weight(1f), style = smallText())
-            HexInput(name = name, color = color, onChange = onChange)
+            HexInput(
+                name = name,
+                color = color,
+                isAlphaAllowed = isTranslucent,
+                isEnabled = isEnabled,
+                onChange = onChange,
+            )
             Button(
                 onClick = { onChange(null) },
                 variant = ButtonVariant.Ghost,
                 size = ButtonSize.IconSm,
-                enabled = isNamed,
+                enabled = isNamed && isEnabled,
             ) {
                 Icon(icon = Lucide.RotateCcw, contentDescription = texts.reset(name).text())
             }
         }
-        weakness?.let { found -> ContrastHint(found) }
+        notes()
     }
 }
 
 @Composable
-private fun Swatch(name: String, color: Color, onChange: (Color?) -> Unit) {
+private fun Swatch(
+    name: String,
+    color: Color,
+    isAlphaAllowed: Boolean,
+    isEnabled: Boolean,
+    onChange: (Color?) -> Unit,
+) {
     var isOpen by remember { mutableStateOf(false) }
     var picked by remember(color) { mutableStateOf(color) }
     val look = Theme.current
@@ -111,6 +133,7 @@ private fun Swatch(name: String, color: Color, onChange: (Color?) -> Unit) {
             modifier = Modifier.semantics { contentDescription = label },
             variant = ButtonVariant.Ghost,
             size = ButtonSize.IconSm,
+            enabled = isEnabled,
         ) {
             Box(
                 modifier = Modifier
@@ -129,29 +152,38 @@ private fun Swatch(name: String, color: Color, onChange: (Color?) -> Unit) {
             value = picked,
             onValueChange = { next -> picked = next },
             onValueCommit = { chosen -> onChange(chosen) },
+            isAlphaAllowed = isAlphaAllowed,
         )
     }
 }
 
 @Composable
-private fun HexInput(name: String, color: Color, onChange: (Color?) -> Unit) {
+private fun HexInput(
+    name: String,
+    color: Color,
+    isAlphaAllowed: Boolean,
+    isEnabled: Boolean,
+    onChange: (Color?) -> Unit,
+) {
     var text by remember { mutableStateOf(color.toHex()) }
     val texts = EngineTexts.settings.themes.editor
     val label = texts.hex(name).text()
-    LaunchedEffect(color) { if (colorOf(text) != color) text = color.toHex() }
+    LaunchedEffect(color) { if (colorOf(text, isAlphaAllowed) != color) text = color.toHex() }
     Input(
         value = text,
         onValueChange = { typed ->
             text = typed
-            val chosen = colorOf(typed)
+            val chosen = colorOf(typed, isAlphaAllowed)
             if (chosen != null && chosen != color) onChange(chosen)
         },
         modifier = Modifier.width(HEX_WIDTH).semantics { contentDescription = label },
-        isInvalid = colorOf(text) == null,
+        enabled = isEnabled,
+        isInvalid = colorOf(text, isAlphaAllowed) == null,
     )
 }
 
-private fun colorOf(text: String): Color? {
+private fun colorOf(text: String, isAlphaAllowed: Boolean): Color? {
     val digits = text.trim().removePrefix(PREFIX)
-    return hexColor(digits).takeIf { digits.length == DIGITS }
+    val isTranslucent = isAlphaAllowed && digits.length == TRANSLUCENT_DIGITS
+    return hexColor(digits).takeIf { isTranslucent || digits.length == OPAQUE_DIGITS }
 }

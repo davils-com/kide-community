@@ -18,6 +18,7 @@ package com.davils.kide.engine.core.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import com.davils.kide.engine.core.presentation.composable.slot.Contribution
 import com.davils.kide.engine.core.presentation.composable.slot.LocalContributions
 import com.davils.kide.engine.core.presentation.composable.slot.NoContributions
@@ -48,7 +49,8 @@ internal class EngineShell(
     override fun ShellScope.Content() {
         val shell = shells[window.kind.id] ?: plain
         val scope = this
-        CompositionLocalProvider(LocalContributions provides contributions()) { with(shell) { scope.Content() } }
+        val added = remember(contributions) { contributions() }
+        CompositionLocalProvider(LocalContributions provides added) { with(shell) { scope.Content() } }
         commands?.Content(window)
     }
 

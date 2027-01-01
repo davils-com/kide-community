@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeysDown
+import com.davils.kide.engine.core.fixture.PrimaryKey
 import com.davils.kide.engine.core.fixture.project.awaitPage
 import com.davils.kide.engine.core.fixture.project.awaitWindows
 import com.davils.kide.engine.core.fixture.project.createProject
@@ -50,7 +51,7 @@ private const val PATIENCE: Long = 15_000
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.pressSettings() {
     onRoot().performKeyInput {
-        withKeysDown(listOf(Key.CtrlLeft, Key.AltLeft)) { pressKey(Key.S) }
+        withKeysDown(listOf(PrimaryKey, Key.AltLeft)) { pressKey(Key.S) }
     }
 }
 

@@ -24,4 +24,8 @@ internal data class NoteSettings(
     val lines: Int = 3,
     val isPinned: Boolean = false,
     val size: NoteSize = NoteSize.Small,
+    val tags: List<String> = emptyList(),
+    val font: String = "Mine",
+    val tint: String = "",
+    val parts: List<NotePart> = emptyList(),
 )
