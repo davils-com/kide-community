@@ -21,7 +21,7 @@ Davils will be licensed; they never live in this repository.
 | `kide-engine/kide-engine-desktop` | - | The program: `main` and nothing else; never published |
 | `kide-plugin` | - | The parent folder of the plugins of Kide itself, without a build file of its own |
 | `kide-plugin/kide-plugin-git` | - | The plugin Git: a tool window at the right and a page in the menu; never published |
-| `kide-plugin/kide-plugin-terminal` | - | The plugin Terminal: a tool window at the bottom; never published |
+| `kide-plugin/kide-plugin-terminal` | - | The plugin Terminal: shells in a tool window at the bottom, with tabs, splits and profiles; never published |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by the plugins below |
 
 The dependencies run one way: `kide-engine-desktop` → `kide-engine-core` → `kide-sdk-core` → `kide-sdk-manifest`. The
@@ -331,7 +331,8 @@ lie. Logs, crash reports, the archives of plugins and the files of a new project
   schema of every version and samples of real files. `ConfigurationsTest` finds every definition by itself and fails
   when a model changes without a new version, a migration in both directions or a sample. To add a version, raise
   `version`, write `migrate`, add a sample and run the test once with `KIRO_FREEZE_CONFIGURATIONS=true`. Never change a
-  frozen version, a schema or a sample; a sample holds nothing of a real person.
+  frozen version, a schema or a sample; a sample holds nothing of a real person. A schema holds the name of its class,
+  so a class that is renamed or moves keeps the former name with `@SerialName`, as `AppearanceFileRecord` does.
 - **A renamed or moved file names its former place** with `formerly` of Kiro, so that nobody loses it.
 - **A newer file is read and never written to**, a broken one never stops Kide. A broken file of the settings stays as
   it is, as somebody edits it; one below `state://` goes aside to `<name>.refused.yaml`, and Kide starts anew. Both are
@@ -423,7 +424,7 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
 - **A popped-out window belongs to its project.** `EngineWindows` finds the project through its owner, so it is never a
   main window, takes the focus for its project and closes with it. It is the only window besides the start window and
   those of the projects whose place is kept.
-- **The arrangement lies in `state://projects/<key>/workspace.yaml`**, a configuration of Kiro that `ProjectLayout`
+- **The arrangement lies in `state://projects/<key>/workspace.yaml`**, a configuration that `ProjectLayout`
   writes. `FormerLayout` takes a `workspace.layout` of an earlier Kide over once and deletes it when the new file is
   there. Nothing that goes wrong there keeps a project from opening; `LayoutProblem` says what it was, and a notice
   tells the user.
@@ -460,7 +461,8 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
   Kontext behind `Services`, `ServicesBuilder` and `ServiceMode`; no public type of the SDK names a type of Kontext.
   What an inline function of the SDK touches stays out of a package `internal`, which no plugin can load.
   `ServiceOffer` lists what Kide offers, each behind the capability it needs. A new offer is one line there and one in
-  the documentation of `Services`. A scope ends with its project or its window, and the container with the plugin.
+  the documentation of `Services`. A scope ends with its project or its window, a session also with `close()`, and the
+  container with the plugin.
 - **Nothing goes over the network.** The engine has no HTTP client and the SDK offers none. Ask before anything of Kide
   opens a connection.
 - **One state per loaded plugin.** `start` creates it, and pages, menus, the menu bar, shortcuts and the tray all get
@@ -468,7 +470,7 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 - **YAML in `META-INF/kide`.** `plugin.yaml` is the only manifest and `icon.svg` beside it the picture, which needs no
   entry. A key nobody knows is refused.
 - **Unloading leaves nothing.** Whatever observes something of a plugin ends with it, or its classes stay in memory.
-  `PluginsAddonTest` fails when a class space is not released.
+  `InstalledPluginsTest` fails when a class space is not released.
 - **A broken plugin never stops Kide.** It is shown with the reason, the log has the details, and `--safe-mode` starts
   without plugins.
 - **A plugin adds to a page and never changes what stands there.** `inject` puts its content at a `Slot`; no slot hands
@@ -500,6 +502,29 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 - **Only local files.** Kide downloads no plugin. A plugin comes through the file dialog or by drag and drop.
 - **Virtual time.** The deadlines of Kaddon run on the clock of the caller. A test loads and unloads a plugin on a real
   dispatcher, never on the one of `runComposeUiTest`.
+
+## Terminal
+
+- **Kiro emulates, Kide decides.** `kiro-platform-terminal` has the emulator, the processes and the search for shells,
+  `kiro-ui-terminal` draws. The plugin below `kide-plugin` holds sessions, tabs, splits, profiles, settings and
+  commands. Both modules of Kiro come with `kide-sdk-core`, because a plugin cannot bring libraries in native code.
+- **A session outlives its tab being drawn.** `TerminalSession` owns the program and belongs to the board of a project,
+  `TerminalPane` what a person does in it. `TerminalBoard` holds all of a project and saves tabs, splits, profiles and
+  folders with `state`. Output is never saved.
+- **What a program says is never trusted.** An answer to it holds only fixed signs and numbers, never text it sent
+  before. Its clipboard requests ask, and a request while a question is open is dropped, so the text of a question
+  cannot be swapped. Only known kinds of links open, and only with Ctrl or Cmd.
+- **Nothing of a terminal reaches the log:** no input, output, command, title or path, only the kind of the shell, how
+  long it ran and how it ended. `toString` of everything that holds such words leaves them out, and a test checks it.
+- **The files of a user are never changed.** `ShellIntegration` starts a shell with a file of Kide that reads those of
+  the user and then adds marks, and `ShellScripts` writes these files into the data of the plugin. A shell that cannot
+  get them starts without. `Looks` only reads the settings of other terminals.
+- **Other plugins reach terminals only through `Terminals`** of the SDK, behind `kide.terminals`. One plugin offers them
+  with `offer`. `TerminalExchange` brings both sides together, and nothing in it hands out what a terminal shows.
+- **What an administrator may forbid is checked where it happens**, not only in the menu: links, saving, recording and
+  the shells ask `TerminalOptions` at that moment. Pictures are decided when a terminal opens.
+- **Tests start no shell.** They take `FakeStarter` and `FakeProcess`, and the clipboard and links of the test, never
+  those of the computer. Real shells run in the tests of Kiro.
 
 ## Log
 

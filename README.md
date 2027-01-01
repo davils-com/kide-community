@@ -18,7 +18,7 @@ for its look, its language and its log, and runs plugins. What the window holds 
 | `kide-engine/kide-engine-core` | The engine: the application on [Kiro](https://github.com/davils-com/kiro), its splash screen and its window |
 | `kide-engine/kide-engine-desktop` | The program for the desktop |
 | `kide-plugin/kide-plugin-git` | The plugin Git, a tool window at the right and a page behind an entry in the menu; empty so far |
-| `kide-plugin/kide-plugin-terminal` | The plugin Terminal, a tool window at the bottom; empty so far |
+| `kide-plugin/kide-plugin-terminal` | The plugin Terminal, the shells of the computer in a tool window at the bottom |
 
 A plugin compiles against the SDK and never against the engine.
 
@@ -181,10 +181,14 @@ title bar until the user removes it or Kide ends:
 notices.show(Notice(title = Message.of("The build failed"), level = NoticeLevel.Error, route = ReportRoute))
 ```
 
+With `outside` the system shows a short message of its own while the user works in another application. It may appear on
+a locked screen, so it names nothing that belongs to the user.
+
 `start` runs once and creates the state of the plugin, here `Hello`. Every page, menu, shortcut and entry of the tray
 gets that same object until the plugin is unloaded. In `start` everything Kide offers is at hand: `files`, `data`,
 `log`, `events`, `windows`, `plugins` and `scope`, which ends with the plugin. `files` needs `kide.files` among the
-`capabilities` of the manifest. What a library of the plugin logs through SLF4J goes into the log of Kide.
+`capabilities` of the manifest. `service<PluginData>()` names the directory `data` stands for on the disk, for a program
+that is given a file of the plugin. What a library of the plugin logs through SLF4J goes into the log of Kide.
 
 A plugin that is made of more than one part describes them with `services`: how long each lives, how it is closed and what
 stands in for it in a test. Kide creates a service when it is first asked for, `early` ones side by side before `start`,
@@ -202,7 +206,9 @@ start { Commits(git = service(), services = this) }
 
 `service()` finds them in `start` and in another service, `currentService()` in a page, `of(project)` and `of(window)`
 those of a place. `perProject` and `perWindow` end with the project and with the window, `factory` creates one for each
-call, and `expiry` lets what was looked up be looked up again. What Kide offers is found the same way, such as
+call, and `expiry` lets what was looked up be looked up again. `openSession()` opens a place for what is described with
+`perSession`, such as a tab, which ends with `close()` or with its project. `allServices()` finds every service of a type,
+and `on(HostSystem.Linux) { }` describes what there is only on one system. What Kide offers is found the same way, such as
 `service<Projects>()`, and needs the same capability. A plugin never sees what Kide or another plugin is made of.
 
 A plugin with `kide.projects` among its capabilities sees the open projects in `projects`, and with `kide.files` it
@@ -212,6 +218,29 @@ of them or none:
 
 ```kotlin
 projectTemplate(id = "notes", title = Message.of("Notes")) { _ -> text(path = "README.md", text = "# $name\n") }
+```
+
+With `kide.projects` a plugin also remembers something for each project, outside its directory. `state` takes the
+definition and gives access to it, and Kide reads the file of an earlier version through its migrations:
+
+```kotlin
+val opened = state(configuration<OpenNotes>(id = "open-notes"))
+```
+
+A plugin with `kide.terminals` among its capabilities works with the terminals of a project. `terminals` adds profiles,
+snippets and kinds of links to them, and `service<Terminals>()` opens one, shows or starts a command in it and waits for
+its end. What a terminal shows stays with the user; a plugin learns only the code its own command ended with:
+
+```kotlin
+terminals {
+    snippet(id = "status", title = Message.of("Status"), text = "git status")
+    link(id = "issue", pattern = Regex("#[0-9]+")) { hello, text -> hello.openIssue(text) }
+}
+```
+
+```kotlin
+val terminal = service<Terminals>().open(project, TerminalRequest(command = "./gradlew check", isStarted = true))
+val code = terminal?.end()
 ```
 
 A test runs the plugin as Kide does, with its files in a directory of its own:
@@ -341,6 +370,74 @@ Kide keeps the arrangement of each project on this computer, never in the direct
 it back, with every window at its place, or in the middle of the project when its screen is gone. A tab of a plugin that
 is not there keeps its place until the plugin is back. If the file with the arrangement is damaged, Kide puts it aside,
 begins with an empty one and says so.
+
+### Terminal
+
+The plugin Terminal opens the shells of the computer at the bottom of a project, in its folder. The arrow beside the plus
+lists what it found: the shell of the login, those in `/etc/shells` and in `PATH`, and on Windows PowerShell, the command
+prompt, Git Bash and WSL. Nothing runs while it looks. Terminals lie in tabs and beside each other, and after a restart
+their tabs, splits, shells and folders come back, never what they showed. The colors follow the theme of Kide.
+
+| macOS | Windows and Linux | What it does |
+|---|---|---|
+| Cmd+T, Cmd+W | Ctrl+Shift+T, Ctrl+Shift+W | Open a terminal and close it |
+| Cmd+D, Cmd+Shift+D | Ctrl+Shift+D, Ctrl+Shift+E | Another one at the right or below |
+| Cmd+Shift+Enter | Ctrl+Shift+Enter | Show only this terminal, and all again |
+| Cmd+Shift+], Cmd+Shift+[ | Ctrl+PageDown, Ctrl+PageUp | Next and previous terminal |
+| Cmd+C, Cmd+V, Cmd+A | Ctrl+Shift+C, Ctrl+Shift+V, Ctrl+Shift+A | Copy, paste and select all |
+| Cmd+K | Ctrl+Shift+K | Clear the output |
+| Cmd+Plus, Cmd+Minus, Cmd+0 | Ctrl+Plus, Ctrl+Minus, Ctrl+0 | Larger, smaller and usual text |
+| Cmd+Up, Cmd+Down | Ctrl+Shift+Up, Ctrl+Shift+Down | Previous and next command |
+| Cmd+Shift+A | Ctrl+Shift+O | Select the output of the command |
+| Cmd+F | Ctrl+Shift+F | Find in the output and the history, also with a regular expression |
+| Cmd+Shift+M | Ctrl+Shift+M | Select and copy with the keyboard |
+| Cmd+Shift+L | Ctrl+Shift+L | Choose a link, a path or a hash with the keyboard |
+| Cmd+B | Ctrl+Shift+B | Bookmark the line |
+| Cmd+Shift+Up, Cmd+Shift+Down | Ctrl+Shift+PageUp, Ctrl+Shift+PageDown | Previous and next bookmark |
+| Shift+PageUp, Shift+PageDown, Shift+Home, Shift+End | The same | Move through the history |
+
+Drag to select, with Alt as a rectangle, click twice for a word and three times for a line. Ctrl or Cmd with a click opens
+a link, and Kide shows where it leads first. Kide asks before several lines are pasted, before a program writes to the
+clipboard and before a terminal closes in which a program runs. No program can read the clipboard.
+
+The menu of a terminal has the rest: give it a name, lock it against typing, type in all shown terminals at once, save
+what it shows as text or as a page, record it, and insert a snippet from the settings. It saves an arrangement of tabs
+and splits and opens it again. Kide tells when a command that took longer than 30 seconds ends, and on request when a
+terminal shows something new or has gone quiet, each only while you do not see it. Naming, locking, typing everywhere,
+saving and recording take a shortcut in `shortcuts.yaml`.
+
+Programs show pictures in the ways of Kitty, Sixel and iTerm2, texts of another size and several cursors. "Show pictures
+from programs" in the settings turns the pictures off.
+
+Zsh, Bash, Fish, PowerShell, Elvish and Nushell tell Kide where a command begins and ends, and the command prompt of
+Windows tells where its prompt stands. Kide then marks each command as running, done or failed, jumps between them and
+says how each ended and how long it took, selects what one wrote, and a click into the line you type moves the cursor
+there. For that Kide starts the shell with a small file of its own, which reads yours first and changes none of them.
+"Work together with the shell" in the settings turns it off, and a profile with arguments goes without it.
+
+Profiles for a shell with arguments, a folder and variables of its own stand in the file of the settings:
+
+```yaml
+defaultProfile: work
+profiles:
+  - id: work
+    name: Work
+    shell: /bin/bash
+    arguments: [--norc]
+    folder: ~/work
+    variables: { STAGE: test }
+    look: ghostty
+    hosts: [build-server]
+```
+
+`look` takes the colors of another terminal from its settings, which Kide only reads: `kitty`, `ghostty`, `alacritty`,
+`konsole` or `windows-terminal`. Without it, or when its settings are missing, the colors of Kide apply. With `folders`
+and `hosts` a terminal takes the colors of a profile as long as it is in one of these folders or on one of these
+computers.
+
+An administrator decides what a terminal may do, as with every setting: `allowedShells` names the shells that start,
+`clipboard: forbid` keeps programs from writing to the clipboard, and `areLinksOpened`, `isPictureShown`, `isSavable` and
+`isRecordable` turn off links, pictures, saving and recording.
 
 ## Menu bar
 

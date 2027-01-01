@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Services of a plugin.** `services` of the SDK describes what a plugin is made of, for the plugin, for each project
   or for each window, with a variant for tests. `service()` and `currentService()` find them and what Kide offers, and
   Kide closes them when their place or the plugin ends. `testPlugin` chooses the variant and replaces single ones.
+  `openSession()` adds a place the plugin ends itself, `allServices()` finds all of a type and `on()` chooses by
+  operating system.
 - **Plugins at run time.** The page "Installed plugins" installs an archive by drag and drop or from a file, shows its
   publisher, its icon and what it asks for, and switches, updates and removes a plugin without a restart. Only signed
   plugins run, from publishers the user or an administrator trusts. `--safe-mode` starts without plugins and
@@ -32,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`META-INF/kide/plugin.yaml` in `kide-sdk-manifest`**, the only manifest of a plugin, with `icon.svg` beside it.
 - **The Gradle plugin `com.davils.kide.plugin` in `kide-sdk-gradle`**, which packs a plugin with its libraries, checks
   the archive as Kide does with `kide-sdk-archive` and signs it.
+- **Resources of a plugin.** Compose finds the fonts, pictures and files in the archive of a plugin, also those of a library
+  that Kide brings itself.
 - **`testPlugin` in `kide-sdk-testing`**, which runs a plugin in a test as Kide does.
 - **Themes.** "Appearance" in the settings has a page "Themes" that chooses one theme for the light and one for the dark
   appearance, creates, renames, changes, copies and deletes themes of the user, and imports and exports them as files. Each
@@ -68,8 +72,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A command palette** behind the magnifier in the title bar of a project and Ctrl+Shift+P. It finds the pages, the tool
   windows, the commands, what plugins add to the menu bar, the settings and the recent projects.
 - **The plugins Git and Terminal** in `kide-plugin`, not delivered with Kide. Git has a tool window at the right and a
-  page behind an entry in the menu, Terminal a tool window at the bottom; both are empty so far. `packPlugin` writes
-  their archives.
+  page behind an entry in the menu and is empty so far. `packPlugin` writes their archives.
+- **A terminal.** The plugin Terminal runs the shells of the computer at the bottom of a project, in tabs and beside each
+  other, with the colors of the theme, a history, links, profiles and settings. Tabs, splits, shells and folders come back
+  with the next start. It asks before several lines are pasted, before a program writes to the clipboard and before a
+  running program ends. `folderOf` of `Projects` in the SDK names the directory of an open project for it, and the
+  service `PluginData` the one of the data of a plugin.
+- **Commands in the terminal.** Zsh, Bash, Fish, PowerShell, Elvish and Nushell tell where a command begins and ends,
+  without a change to a file of the user. Kide marks how each ended, jumps between them, selects the output of one and
+  moves the cursor to a click. A profile can take the colors of Kitty, Ghostty, Alacritty, Konsole or Windows Terminal.
+- **Pictures in the terminal.** Programs show pictures in the ways of Kitty, Sixel and iTerm2, texts of another size and
+  several cursors. A setting turns the pictures off.
+- **More comfort in the terminal.** It finds text with a regular expression, selects and chooses links with the keyboard,
+  keeps bookmarks, names and arrangements, inserts snippets, types in several terminals at once, locks one, and saves or
+  records what it shows. Kide tells when a long command ends and, on request, when a terminal shows something new or goes
+  quiet. Profiles and snippets are edited in the settings, and an administrator can turn off links, pictures, saving,
+  recording, the clipboard and shells one by one.
+- **Terminals for other plugins.** With the capability `kide.terminals` a plugin opens a terminal in a project, shows or
+  starts a command, waits for its end, and adds profiles, snippets and kinds of links. It never reads what a terminal
+  shows.
+- **More for plugins.** `state` remembers something for each project, and the settings have fields for a font, a color,
+  several lines and a list of items with fields of their own.
+- **Messages of the system.** A notice with `outside` also appears outside of Kide while the user works in another
+  application.
 - **The arrangement of a project comes back** with the next start: its tabs, splits, tool windows and windows, each on
   its screen. What a missing plugin showed keeps its place until the plugin is back. A damaged file never keeps a
   project from opening.
