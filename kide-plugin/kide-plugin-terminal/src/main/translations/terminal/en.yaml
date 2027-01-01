@@ -17,7 +17,354 @@
 # The name of the tool window at the bottom of every project.
 title: Terminal
 empty:
-  # In the middle of the tool window as long as it has nothing to show.
-  title: No shell yet
-  # Below that, what the user can expect.
-  text: This tool window is ready. The terminal itself comes with a later version of this plugin.
+  # In the middle of the tool window as long as no terminal is open.
+  title: No terminal open
+  # Below that, what the user can do.
+  text: Open one to work with a shell in the folder of the project.
+action:
+  # Copies the selected text. Also the name of its shortcut, like the following ones.
+  copy: Copy
+  # Pastes the text of the clipboard.
+  paste: Paste
+  # Selects everything in the terminal, the history included.
+  selectAll: Select all
+  # Empties the screen and the history.
+  clear: Clear
+  # Opens another terminal.
+  open: New terminal
+  # Opens a list of shells and profiles to open a terminal with.
+  openWith: New terminal with…
+  # Closes the terminal.
+  close: Close terminal
+  # Opens another terminal at the right of this one.
+  splitRight: Split right
+  # Opens another terminal below this one.
+  splitDown: Split down
+  # Shows only this terminal and hides the ones beside it, or shows them again.
+  zoom: Show only this terminal
+  # Goes to the next terminal.
+  next: Next terminal
+  # Goes to the previous terminal.
+  previous: Previous terminal
+  # Makes the text of the terminal larger.
+  larger: Larger text
+  # Makes the text of the terminal smaller.
+  smaller: Smaller text
+  # Gives the text of the terminal its usual size.
+  usualSize: Usual text size
+  # Scrolls up by a page.
+  pageUp: Page up
+  # Scrolls down by a page.
+  pageDown: Page down
+  # Scrolls to the first line of the history.
+  top: To the beginning
+  # Scrolls to the last line.
+  bottom: To the end
+  # Scrolls up to the command before.
+  previousCommand: Previous command
+  # Scrolls down to the command after.
+  nextCommand: Next command
+  # Selects what the last command that is shown wrote.
+  selectOutput: Select output of the command
+  # The button that starts the shell again after it ended.
+  restart: Start again
+question:
+  # The button that leaves everything as it is.
+  cancel: Cancel
+  close:
+    # Asked before a terminal is closed in which a program still runs.
+    title: Close the terminal?
+    # $programs names the programs, such as: vim, npm.
+    text: 'Still running: {$programs :string}. Closing ends it.'
+    # The button that ends the programs and closes the terminal.
+    agree: Close
+  paste:
+    # Asked before a text of several lines is pasted.
+    title: Paste several lines?
+    # $lines is the number of lines.
+    text: 'Lines: {$lines :integer}. The shell may run each of them at once.'
+    # The same, when signs that could control the terminal were taken out of the text.
+    cleaned: 'Lines: {$lines :integer}. The shell may run each of them at once. Control characters were removed from the text.'
+    # The button that pastes the text.
+    agree: Paste
+  take:
+    # Asked when a program in the terminal wants to put a text on the clipboard.
+    title: Let a program use the clipboard?
+    # The text follows below.
+    text: 'A program in the terminal wants to put this text on the clipboard:'
+    # The button that lets the program do so.
+    agree: Allow
+command:
+  # Below a terminal when the user goes to a command that ended well. $time is how long it ran.
+  done: 'Done after {$time :string}'
+  # The same for one that ended with an error. $code is its number.
+  failed: 'Ended with code {$code :integer} after {$time :string}'
+  # The same for one that still runs.
+  running: Still running
+  # How long a command ran, when it was less than a minute.
+  seconds: '{$seconds :number maximumFractionDigits=1} s'
+note:
+  # Below a terminal whose shell ended with an error. $code is its number.
+  ended: 'The shell ended with code {$code :integer}.'
+  # Below a terminal that could not be opened.
+  noTerminal: This system offers no terminal.
+  # Below a terminal whose shell was not found.
+  noProgram: The shell was not found.
+  # Below a terminal whose folder is gone.
+  noFolder: The folder does not exist.
+  # Below a terminal whose shell the system did not start.
+  refused: The system did not start the shell.
+tool:
+  # Opens the tool window with the terminals, or closes it when it is open.
+  show: Show or hide the terminal
+  # Closes the tool window with the terminals.
+  hide: Hide the terminal
+  # Opens the search in the terminal.
+  find: Find
+  # Goes up to the place before.
+  findOlder: Find older
+  # Goes down to the place after.
+  findNewer: Find newer
+  # Starts to select and copy text with the keyboard.
+  mark: Select with the keyboard
+  # Starts to choose a link, a path or a hash with the keyboard.
+  chooseLink: Choose a link with the keyboard
+  # Sets a bookmark at the line, or takes it away.
+  bookmark: Bookmark the line
+  # Goes up to the bookmark before.
+  lastBookmark: Previous bookmark
+  # Goes down to the bookmark after.
+  nextBookmark: Next bookmark
+  # Gives the tab of the terminal another name.
+  rename: Rename
+  # Keeps the terminal from taking anything typed, until it is switched off.
+  lock: Read only
+  # Sends what is typed to every terminal that is shown, until it is switched off.
+  share: Type in all shown terminals
+  # Saves the history and the screen as a text file.
+  saveText: Save as text
+  # Saves the history and the screen with their colors as a page.
+  saveHtml: Save as HTML
+  # Starts to record what the terminal shows.
+  record: Start recording
+  # Ends the recording and saves it.
+  recordEnd: Stop recording and save
+  # A menu with texts the user wrote down in the settings to type them at once.
+  snippets: Snippets
+  watch:
+    # A menu that says when Kide tells about a terminal nobody looks at.
+    title: Tell me about
+    # It does not.
+    none: Nothing
+    # As soon as it shows something new.
+    activity: New output
+    # As soon as it has shown nothing new for a while.
+    silence: Silence
+search:
+  # In the empty field of the search.
+  hint: Find in the terminal
+  # A switch of the search: capital and small letters differ.
+  capital: Match case
+  # A switch of the search: only whole words count.
+  word: Whole words
+  # A switch of the search: the text is a regular expression.
+  pattern: Regular expression
+  # Closes the search.
+  close: Close the search
+  # Beside the field: the place shown and how many there are, such as 3 of 17.
+  count: '{$place :integer} of {$count :integer}'
+  # Beside the field when nothing is found.
+  none: Nothing found
+  # Beside the field when the regular expression has an error.
+  broken: Invalid expression
+name:
+  # The title of a small window that asks for the name of a terminal.
+  terminal: Rename the terminal
+  # The title of a small window that asks for the name of an arrangement to save.
+  layout: Save the arrangement
+  # Below the title.
+  hint: An empty name is not kept.
+  # The button that takes the name.
+  agree: Save
+layout:
+  # A menu with the arrangements of tabs and splits the user saved.
+  title: Arrangements
+  # Saves the tabs and splits as they are now.
+  save: Save this arrangement…
+  # A menu to take a saved arrangement away.
+  remove: Remove
+sign:
+  # In a corner of a terminal while text is selected with the keyboard.
+  marking: Arrows move, Space selects, Enter copies, Escape ends
+  # In a corner of a terminal while a link is chosen with the keyboard.
+  links: Arrows choose, Enter opens, C copies, Escape ends
+  # In a corner of a terminal that takes nothing typed.
+  locked: Read only
+  # In a corner of a terminal while all of them get what is typed.
+  shared: Typing goes to all shown terminals
+  # In a corner of a terminal that is recorded.
+  recording: Recording
+news:
+  active:
+    # A notice: a terminal nobody looks at shows something new.
+    title: New output
+    # $name is the name of the terminal.
+    text: 'The terminal {$name :string} shows something new.'
+  silent:
+    # A notice: a terminal nobody looks at shows nothing new any more.
+    title: Silence
+    # $name is the name of the terminal.
+    text: 'The terminal {$name :string} shows nothing new any more.'
+  told:
+    # A notice a program in a terminal wrote. $name is the name of the terminal.
+    title: 'Message from {$name :string}'
+    # $text is what the program wrote.
+    text: '{$text :string}'
+    # What the system shows of such a notice while the user works in another application. It names nothing.
+    outside: A program in the terminal has a message
+  done:
+    # A notice: a long command ended well.
+    title: A command is done
+    # $name is the name of the terminal, $time how long the command ran, such as 02:15.
+    text: '{$name :string}, after {$time :string}'
+  failed:
+    # A notice: a long command ended with an error.
+    title: A command failed
+    # The same, with its number in $code.
+    text: '{$name :string}, with code {$code :integer} after {$time :string}'
+setting:
+  font:
+    # The name of the font of the terminal.
+    label: Font
+    # Empty stands for the font of Kide.
+    hint: Only fonts with a fixed width.
+  # The size of the text in the terminal.
+  size: Font size
+  # Whether signs such as -> are drawn as one.
+  ligatures: Ligatures
+  cursor:
+    # The shape of the cursor.
+    label: Cursor
+    # A filled box.
+    block: Block
+    # A line below the sign.
+    underline: Underline
+    # A line before the sign.
+    bar: Bar
+  # Whether the cursor blinks.
+  blink: Blinking cursor
+  history:
+    # How many lines above the screen are kept.
+    label: Lines of history
+    # It holds for terminals opened from then on.
+    hint: Applies to new terminals.
+  # Whether a text is copied as soon as it is selected.
+  copy: Copy selected text at once
+  option:
+    # Whether the Option key of a Mac works as Alt.
+    label: Option key works as Alt
+    # What that means for typing signs such as @ and |.
+    hint: 'Signs such as @ or | that need the Option key can then no longer be typed.'
+  integration:
+    # Whether Kide teaches the shell to tell where its commands begin and end.
+    label: Work together with the shell
+    # What that gives, and that the files of the user stay as they are.
+    hint: Kide then knows each command, its output and its result. Your own files stay as they are. Holds for new terminals.
+  picture:
+    # Whether programs may show pictures in the terminal.
+    label: Show pictures from programs
+    # When it holds.
+    hint: It holds for terminals opened from then on.
+  paste:
+    # Whether Kide asks before several lines are pasted.
+    label: Ask before pasting several lines
+    # Why.
+    hint: A copied text can hold commands that run at once.
+  # Whether Kide asks before a terminal is closed in which a program runs.
+  close: Ask before closing while a program runs
+  clipboard:
+    # What happens when a program wants to put a text on the clipboard.
+    label: Programs writing to the clipboard
+    # Programs can never read the clipboard.
+    hint: Programs can never read the clipboard.
+    # Kide asks every time.
+    ask: Ask
+    # The program may.
+    allow: Allow
+    # The program may not.
+    forbid: Forbid
+  notice:
+    # After how many seconds a command is so long that Kide tells when it ends.
+    label: Tell about commands longer than … seconds
+    # 0 turns it off.
+    hint: Only while you do not see the terminal. 0 turns it off.
+  # Whether links and paths can be opened from the terminal.
+  link: Open links and paths
+  # Whether what a terminal shows can be saved as a file.
+  save: Save what a terminal shows
+  # Whether a terminal can be recorded.
+  record: Record terminals
+  standard:
+    # The profile a new terminal opens with.
+    label: Default profile
+    # What may be typed, and what an empty text means.
+    hint: The name of a profile or the path of a shell. Empty for your login shell.
+  profile:
+    # A list of ways to open a terminal.
+    label: Profiles
+    # What a profile holds.
+    hint: A shell with its own folder, arguments and colors.
+    # The button that adds a profile.
+    add: Add profile
+    # The name of a profile.
+    name: Name
+    shell:
+      # The program a profile starts.
+      label: Shell
+      # What an empty text means.
+      hint: The path of a program. Empty for your login shell.
+    arguments:
+      # What the program is started with.
+      label: Arguments
+      # How to type them.
+      hint: One per line.
+    folder:
+      # The folder a terminal of the profile starts in.
+      label: Folder
+      # What an empty text means.
+      hint: Empty for the folder of the project.
+    look:
+      # The colors a terminal of the profile has.
+      label: Colors
+      # Kide only reads the files of the other terminal, such as Kitty.
+      hint: Kide only reads the settings of other terminals and never changes them.
+      # The colors of the theme of Kide.
+      kide: Theme of Kide
+    folders:
+      # Folders in which every terminal takes the colors of this profile.
+      label: Use these colors in folders
+      # How to type them.
+      hint: One folder per line, subfolders included.
+    hosts:
+      # Computers on which every terminal takes the colors of this profile, such as over SSH.
+      label: Use these colors on computers
+      # How to type them.
+      hint: One name per line, as it stands in the prompt of that computer.
+  snippet:
+    # Texts the user types again and again.
+    label: Snippets
+    # Where they are found.
+    hint: You find them in the menu of the terminal.
+    # The button that adds such a text.
+    add: Add snippet
+    # The name of such a text in the menu.
+    name: Name
+    # The text that is typed.
+    text: Text
+    # Whether Enter is pressed after the text.
+    run: Start it as a command right away
+  shells:
+    # The programs a terminal may start.
+    label: Allowed shells
+    # How to type them, and what an empty list means.
+    hint: One name or path per line, such as zsh. Empty allows all of them.

@@ -1,0 +1,190 @@
+{
+    "$defs": {
+        "com.davils.kide.plugin.terminal.profile.TerminalProfile": {
+            "properties": {
+                "arguments": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "folder": {
+                    "type": "string"
+                },
+                "folders": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "hosts": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "look": {
+                    "enum": [
+                        "kide",
+                        "kitty",
+                        "ghostty",
+                        "alacritty",
+                        "konsole",
+                        "windows-terminal"
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "shell": {
+                    "type": "string"
+                },
+                "variables": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                }
+            },
+            "required": [
+                "id"
+            ],
+            "type": "object"
+        },
+        "com.davils.kide.plugin.terminal.settings.Snippet": {
+            "properties": {
+                "isRun": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "name",
+                "text"
+            ],
+            "type": "object"
+        },
+        "com.davils.kide.plugin.terminal.settings.TerminalOptions": {
+            "properties": {
+                "allowedShells": {
+                    "default": [],
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "areLinksOpened": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "clipboard": {
+                    "default": "ask",
+                    "enum": [
+                        "ask",
+                        "allow",
+                        "forbid"
+                    ]
+                },
+                "cursor": {
+                    "default": "block",
+                    "enum": [
+                        "block",
+                        "underline",
+                        "bar"
+                    ]
+                },
+                "defaultProfile": {
+                    "default": "",
+                    "type": "string"
+                },
+                "fontFamily": {
+                    "default": "",
+                    "type": "string"
+                },
+                "fontSize": {
+                    "default": 13,
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "hasLigatures": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "historyLines": {
+                    "default": 10000,
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "isCloseAsked": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isCopiedOnSelect": {
+                    "default": false,
+                    "type": "boolean"
+                },
+                "isCursorBlinking": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isIntegrated": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isOptionAlt": {
+                    "default": false,
+                    "type": "boolean"
+                },
+                "isPasteAsked": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isPictureShown": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isRecordable": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "isSavable": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "noticeSeconds": {
+                    "default": 30,
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "profiles": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.terminal.profile.TerminalProfile"
+                    },
+                    "type": "array"
+                },
+                "snippets": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.terminal.settings.Snippet"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.plugin.terminal.settings.TerminalOptions",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

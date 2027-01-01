@@ -16,5 +16,198 @@
 
 title: Terminal
 empty:
-  title: Jeszcze nie ma powłoki
-  text: To okno narzędzi jest gotowe. Sam terminal pojawi się w późniejszej wersji tej wtyczki.
+  title: Brak otwartego terminala
+  text: Otwórz terminal, aby pracować z powłoką w folderze projektu.
+action:
+  copy: Kopiuj
+  paste: Wklej
+  selectAll: Zaznacz wszystko
+  clear: Wyczyść
+  open: Nowy terminal
+  openWith: Nowy terminal z…
+  close: Zamknij terminal
+  splitRight: Podziel w prawo
+  splitDown: Podziel w dół
+  zoom: Pokaż tylko ten terminal
+  next: Następny terminal
+  previous: Poprzedni terminal
+  larger: Większy tekst
+  smaller: Mniejszy tekst
+  usualSize: Zwykły rozmiar tekstu
+  pageUp: Strona w górę
+  pageDown: Strona w dół
+  top: Na początek
+  bottom: Na koniec
+  previousCommand: Poprzednie polecenie
+  nextCommand: Następne polecenie
+  selectOutput: Zaznacz wynik polecenia
+  restart: Uruchom ponownie
+question:
+  cancel: Anuluj
+  close:
+    title: Zamknąć terminal?
+    text: 'Nadal działa: {$programs :string}. Zamknięcie to zakończy.'
+    agree: Zamknij
+  paste:
+    title: Wkleić kilka wierszy?
+    text: 'Wiersze: {$lines :integer}. Powłoka może je od razu wykonać.'
+    cleaned: 'Wiersze: {$lines :integer}. Powłoka może je od razu wykonać. Z tekstu usunięto znaki sterujące.'
+    agree: Wklej
+  take:
+    title: Pozwolić programowi używać schowka?
+    text: 'Program w terminalu chce umieścić ten tekst w schowku:'
+    agree: Pozwól
+command:
+  done: 'Gotowe po {$time :string}'
+  failed: 'Zakończone z kodem {$code :integer} po {$time :string}'
+  running: Jeszcze działa
+  seconds: '{$seconds :number maximumFractionDigits=1} s'
+note:
+  ended: 'Powłoka zakończyła się z kodem {$code :integer}.'
+  noTerminal: Ten system nie oferuje terminala.
+  noProgram: Nie znaleziono powłoki.
+  noFolder: Folder nie istnieje.
+  refused: System nie uruchomił powłoki.
+tool:
+  show: Pokaż lub ukryj terminal
+  hide: Ukryj terminal
+  find: Szukaj
+  findOlder: Starszy wynik
+  findNewer: Nowszy wynik
+  mark: Zaznacz klawiaturą
+  chooseLink: Wybierz link klawiaturą
+  bookmark: Zakładka przy wierszu
+  lastBookmark: Poprzednia zakładka
+  nextBookmark: Następna zakładka
+  rename: Zmień nazwę
+  lock: Tylko do odczytu
+  share: Pisz we wszystkich widocznych terminalach
+  saveText: Zapisz jako tekst
+  saveHtml: Zapisz jako HTML
+  record: Rozpocznij nagrywanie
+  recordEnd: Zatrzymaj i zapisz nagranie
+  snippets: Szybkie polecenia
+  watch:
+    title: Powiadamiaj o
+    none: Niczym
+    activity: Nowym wyjściu
+    silence: Ciszy
+search:
+  hint: Szukaj w terminalu
+  capital: Uwzględnij wielkość liter
+  word: Całe słowa
+  pattern: Wyrażenie regularne
+  close: Zamknij wyszukiwanie
+  count: '{$place :integer} z {$count :integer}'
+  none: Nic nie znaleziono
+  broken: Nieprawidłowe wyrażenie
+name:
+  terminal: Zmień nazwę terminala
+  layout: Zapisz układ
+  hint: Pusta nazwa nie jest zapisywana.
+  agree: Zapisz
+layout:
+  title: Układy
+  save: Zapisz ten układ…
+  remove: Usuń
+sign:
+  marking: Strzałki przesuwają, spacja zaznacza, Enter kopiuje, Escape kończy
+  links: Strzałki wybierają, Enter otwiera, C kopiuje, Escape kończy
+  locked: Tylko do odczytu
+  shared: Tekst trafia do wszystkich widocznych terminali
+  recording: Trwa nagrywanie
+news:
+  active:
+    title: Nowe wyjście
+    text: 'Terminal {$name :string} pokazuje coś nowego.'
+  silent:
+    title: Cisza
+    text: 'Terminal {$name :string} nie pokazuje już nic nowego.'
+  told:
+    title: 'Wiadomość z {$name :string}'
+    text: '{$text :string}'
+    outside: Program w terminalu ma wiadomość
+  done:
+    title: Polecenie zakończone
+    text: '{$name :string}, po {$time :string}'
+  failed:
+    title: Polecenie nie powiodło się
+    text: '{$name :string}, kod {$code :integer} po {$time :string}'
+setting:
+  font:
+    label: Czcionka
+    hint: Tylko czcionki o stałej szerokości.
+  size: Rozmiar czcionki
+  ligatures: Ligatury
+  cursor:
+    label: Kursor
+    block: Blok
+    underline: Podkreślenie
+    bar: Kreska
+  blink: Migający kursor
+  history:
+    label: Wiersze historii
+    hint: Dotyczy nowych terminali.
+  copy: Od razu kopiuj zaznaczony tekst
+  option:
+    label: Klawisz Option działa jak Alt
+    hint: 'Nie da się wtedy wpisać znaków takich jak @ lub |, które wymagają klawisza Option.'
+  integration:
+    label: Współpraca z powłoką
+    hint: Kide zna wtedy każde polecenie, jego wynik i kod zakończenia. Twoje własne pliki pozostają bez zmian. Dotyczy nowych terminali.
+  picture:
+    label: Pokazuj obrazy z programów
+    hint: Dotyczy nowych terminali.
+  paste:
+    label: Pytaj przed wklejeniem kilku wierszy
+    hint: Skopiowany tekst może zawierać polecenia, które uruchomią się od razu.
+  close: Pytaj przed zamknięciem, gdy działa program
+  clipboard:
+    label: Programy zapisujące w schowku
+    hint: Programy nigdy nie mogą odczytać schowka.
+    ask: Pytaj
+    allow: Pozwól
+    forbid: Zabroń
+  notice:
+    label: Powiadamiaj o poleceniach dłuższych niż … sekund
+    hint: Tylko gdy nie widzisz terminala. 0 wyłącza.
+  link: Otwieraj linki i ścieżki
+  save: Zapisuj zawartość terminala
+  record: Nagrywaj terminale
+  standard:
+    label: Profil domyślny
+    hint: Nazwa profilu lub ścieżka powłoki. Puste oznacza powłokę logowania.
+  profile:
+    label: Profile
+    hint: Powłoka z własnym folderem, argumentami i kolorami.
+    add: Dodaj profil
+    name: Nazwa
+    shell:
+      label: Powłoka
+      hint: Ścieżka programu. Puste oznacza powłokę logowania.
+    arguments:
+      label: Argumenty
+      hint: Po jednym w wierszu.
+    folder:
+      label: Folder
+      hint: Puste oznacza folder projektu.
+    look:
+      label: Kolory
+      hint: Kide tylko odczytuje ustawienia innych terminali i nigdy ich nie zmienia.
+      kide: Motyw Kide
+    folders:
+      label: Używaj tych kolorów w folderach
+      hint: Jeden folder w wierszu, razem z podfolderami.
+    hosts:
+      label: Używaj tych kolorów na komputerach
+      hint: Jedna nazwa w wierszu, taka jak w znaku zachęty tego komputera.
+  snippet:
+    label: Szybkie polecenia
+    hint: Znajdziesz je w menu terminala.
+    add: Dodaj szybkie polecenie
+    name: Nazwa
+    text: Tekst
+    run: Uruchom od razu jako polecenie
+  shells:
+    label: Dozwolone powłoki
+    hint: Jedna nazwa lub ścieżka w wierszu, na przykład zsh. Puste zezwala na wszystkie.

@@ -16,5 +16,198 @@
 
 title: Terminal
 empty:
-  title: Pas encore de shell
-  text: Cette fenêtre d’outils est prête. Le terminal lui-même arrivera avec une prochaine version de ce plugin.
+  title: Aucun terminal ouvert
+  text: Ouvrez-en un pour travailler avec un shell dans le dossier du projet.
+action:
+  copy: Copier
+  paste: Coller
+  selectAll: Tout sélectionner
+  clear: Effacer
+  open: Nouveau terminal
+  openWith: Nouveau terminal avec…
+  close: Fermer le terminal
+  splitRight: Diviser à droite
+  splitDown: Diviser en bas
+  zoom: Afficher uniquement ce terminal
+  next: Terminal suivant
+  previous: Terminal précédent
+  larger: Texte plus grand
+  smaller: Texte plus petit
+  usualSize: Taille de texte habituelle
+  pageUp: Page précédente
+  pageDown: Page suivante
+  top: Aller au début
+  bottom: Aller à la fin
+  previousCommand: Commande précédente
+  nextCommand: Commande suivante
+  selectOutput: Sélectionner la sortie de la commande
+  restart: Redémarrer
+question:
+  cancel: Annuler
+  close:
+    title: Fermer le terminal ?
+    text: 'Encore en cours : {$programs :string}. La fermeture y met fin.'
+    agree: Fermer
+  paste:
+    title: Coller plusieurs lignes ?
+    text: 'Lignes : {$lines :integer}. Le shell peut les exécuter immédiatement.'
+    cleaned: 'Lignes : {$lines :integer}. Le shell peut les exécuter immédiatement. Des caractères de contrôle ont été retirés du texte.'
+    agree: Coller
+  take:
+    title: Autoriser un programme à utiliser le presse-papiers ?
+    text: 'Un programme du terminal veut placer ce texte dans le presse-papiers :'
+    agree: Autoriser
+command:
+  done: 'Terminé après {$time :string}'
+  failed: 'Terminé avec le code {$code :integer} après {$time :string}'
+  running: Encore en cours
+  seconds: '{$seconds :number maximumFractionDigits=1} s'
+note:
+  ended: 'Le shell s’est terminé avec le code {$code :integer}.'
+  noTerminal: Ce système n’offre pas de terminal.
+  noProgram: Le shell est introuvable.
+  noFolder: Le dossier n’existe pas.
+  refused: Le système n’a pas démarré le shell.
+tool:
+  show: Afficher ou masquer le terminal
+  hide: Masquer le terminal
+  find: Rechercher
+  findOlder: Résultat plus ancien
+  findNewer: Résultat plus récent
+  mark: Sélectionner au clavier
+  chooseLink: Choisir un lien au clavier
+  bookmark: Marquer la ligne
+  lastBookmark: Signet précédent
+  nextBookmark: Signet suivant
+  rename: Renommer
+  lock: Lecture seule
+  share: Saisir dans tous les terminaux visibles
+  saveText: Enregistrer comme texte
+  saveHtml: Enregistrer comme HTML
+  record: Démarrer l’enregistrement
+  recordEnd: Arrêter et sauvegarder l’enregistrement
+  snippets: Commandes rapides
+  watch:
+    title: Me prévenir en cas de
+    none: Rien
+    activity: Nouvelle sortie
+    silence: Silence
+search:
+  hint: Rechercher dans le terminal
+  capital: Respecter la casse
+  word: Mots entiers
+  pattern: Expression régulière
+  close: Fermer la recherche
+  count: '{$place :integer} sur {$count :integer}'
+  none: Aucun résultat
+  broken: Expression non valide
+name:
+  terminal: Renommer le terminal
+  layout: Enregistrer la disposition
+  hint: Un nom vide n’est pas conservé.
+  agree: Enregistrer
+layout:
+  title: Dispositions
+  save: Enregistrer cette disposition…
+  remove: Supprimer
+sign:
+  marking: Flèches pour se déplacer, Espace sélectionne, Entrée copie, Échap termine
+  links: Flèches pour choisir, Entrée ouvre, C copie, Échap termine
+  locked: Lecture seule
+  shared: La saisie va à tous les terminaux visibles
+  recording: Enregistrement en cours
+news:
+  active:
+    title: Nouvelle sortie
+    text: 'Le terminal {$name :string} affiche du nouveau.'
+  silent:
+    title: Silence
+    text: 'Le terminal {$name :string} n’affiche plus rien de nouveau.'
+  told:
+    title: 'Message de {$name :string}'
+    text: '{$text :string}'
+    outside: Un programme du terminal a un message
+  done:
+    title: Une commande est terminée
+    text: '{$name :string}, après {$time :string}'
+  failed:
+    title: Une commande a échoué
+    text: '{$name :string}, avec le code {$code :integer} après {$time :string}'
+setting:
+  font:
+    label: Police
+    hint: Seulement les polices à largeur fixe.
+  size: Taille de police
+  ligatures: Ligatures
+  cursor:
+    label: Curseur
+    block: Bloc
+    underline: Souligné
+    bar: Barre
+  blink: Curseur clignotant
+  history:
+    label: Lignes d’historique
+    hint: S’applique aux nouveaux terminaux.
+  copy: Copier aussitôt le texte sélectionné
+  option:
+    label: La touche Option agit comme Alt
+    hint: 'Les caractères comme @ ou | qui exigent la touche Option ne peuvent alors plus être saisis.'
+  integration:
+    label: Collaborer avec le shell
+    hint: Kide connaît alors chaque commande, sa sortie et son résultat. Vos propres fichiers restent inchangés. Valable pour les nouveaux terminaux.
+  picture:
+    label: Afficher les images des programmes
+    hint: Vaut pour les nouveaux terminaux.
+  paste:
+    label: Demander avant de coller plusieurs lignes
+    hint: Un texte copié peut contenir des commandes exécutées aussitôt.
+  close: Demander avant de fermer si un programme tourne
+  clipboard:
+    label: Programmes écrivant dans le presse-papiers
+    hint: Les programmes ne peuvent jamais lire le presse-papiers.
+    ask: Demander
+    allow: Autoriser
+    forbid: Interdire
+  notice:
+    label: Signaler les commandes de plus de … secondes
+    hint: Seulement quand vous ne voyez pas le terminal. 0 désactive.
+  link: Ouvrir les liens et les chemins
+  save: Enregistrer le contenu d’un terminal
+  record: Enregistrer les sessions
+  standard:
+    label: Profil par défaut
+    hint: Le nom d’un profil ou le chemin d’un shell. Vide pour votre shell de connexion.
+  profile:
+    label: Profils
+    hint: Un shell avec son dossier, ses arguments et ses couleurs.
+    add: Ajouter un profil
+    name: Nom
+    shell:
+      label: Shell
+      hint: Le chemin d’un programme. Vide pour votre shell de connexion.
+    arguments:
+      label: Arguments
+      hint: Un par ligne.
+    folder:
+      label: Dossier
+      hint: Vide pour le dossier du projet.
+    look:
+      label: Couleurs
+      hint: Kide lit seulement les réglages des autres terminaux et ne les modifie jamais.
+      kide: Thème de Kide
+    folders:
+      label: Utiliser ces couleurs dans les dossiers
+      hint: Un dossier par ligne, sous-dossiers compris.
+    hosts:
+      label: Utiliser ces couleurs sur les ordinateurs
+      hint: Un nom par ligne, tel qu’il figure dans l’invite de cet ordinateur.
+  snippet:
+    label: Commandes rapides
+    hint: Vous les trouvez dans le menu du terminal.
+    add: Ajouter une commande rapide
+    name: Nom
+    text: Texte
+    run: La lancer aussitôt comme commande
+  shells:
+    label: Shells autorisés
+    hint: Un nom ou un chemin par ligne, par exemple zsh. Vide les autorise tous.

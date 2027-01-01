@@ -16,5 +16,198 @@
 
 title: الطرفية
 empty:
-  title: لا توجد صدفة بعد
-  text: نافذة الأدوات هذه جاهزة. ستأتي الطرفية نفسها مع إصدار لاحق من هذه الإضافة.
+  title: لا توجد طرفية مفتوحة
+  text: افتح طرفية للعمل مع صدفة أوامر في مجلد المشروع.
+action:
+  copy: نسخ
+  paste: لصق
+  selectAll: تحديد الكل
+  clear: مسح
+  open: طرفية جديدة
+  openWith: طرفية جديدة باستخدام…
+  close: إغلاق الطرفية
+  splitRight: تقسيم إلى اليمين
+  splitDown: تقسيم إلى الأسفل
+  zoom: إظهار هذه الطرفية فقط
+  next: الطرفية التالية
+  previous: الطرفية السابقة
+  larger: نص أكبر
+  smaller: نص أصغر
+  usualSize: حجم النص المعتاد
+  pageUp: صفحة لأعلى
+  pageDown: صفحة لأسفل
+  top: إلى البداية
+  bottom: إلى النهاية
+  previousCommand: الأمر السابق
+  nextCommand: الأمر التالي
+  selectOutput: تحديد مخرجات الأمر
+  restart: إعادة التشغيل
+question:
+  cancel: إلغاء
+  close:
+    title: إغلاق الطرفية؟
+    text: 'لا يزال يعمل: {$programs :string}. الإغلاق ينهيه.'
+    agree: إغلاق
+  paste:
+    title: لصق عدة أسطر؟
+    text: 'عدد الأسطر: {$lines :integer}. قد تنفذها الصدفة فورًا.'
+    cleaned: 'عدد الأسطر: {$lines :integer}. قد تنفذها الصدفة فورًا. أزيلت محارف التحكم من النص.'
+    agree: لصق
+  take:
+    title: السماح لبرنامج باستخدام الحافظة؟
+    text: 'يريد برنامج في الطرفية وضع هذا النص في الحافظة:'
+    agree: سماح
+command:
+  done: 'انتهى بعد {$time :string}'
+  failed: 'انتهى بالرمز {$code :integer} بعد {$time :string}'
+  running: ما زال قيد التشغيل
+  seconds: '{$seconds :number maximumFractionDigits=1} ث'
+note:
+  ended: 'انتهت الصدفة بالرمز {$code :integer}.'
+  noTerminal: لا يوفر هذا النظام طرفية.
+  noProgram: لم يُعثر على الصدفة.
+  noFolder: المجلد غير موجود.
+  refused: لم يشغّل النظام الصدفة.
+tool:
+  show: إظهار الطرفية أو إخفاؤها
+  hide: إخفاء الطرفية
+  find: بحث
+  findOlder: النتيجة الأقدم
+  findNewer: النتيجة الأحدث
+  mark: التحديد بلوحة المفاتيح
+  chooseLink: اختيار رابط بلوحة المفاتيح
+  bookmark: إشارة مرجعية للسطر
+  lastBookmark: الإشارة السابقة
+  nextBookmark: الإشارة التالية
+  rename: إعادة تسمية
+  lock: للقراءة فقط
+  share: الكتابة في كل الطرفيات الظاهرة
+  saveText: حفظ كنص
+  saveHtml: حفظ بصيغة HTML
+  record: بدء التسجيل
+  recordEnd: إيقاف التسجيل وحفظه
+  snippets: أوامر سريعة
+  watch:
+    title: إعلامي عند
+    none: لا شيء
+    activity: مخرجات جديدة
+    silence: السكون
+search:
+  hint: البحث في الطرفية
+  capital: مطابقة حالة الأحرف
+  word: كلمات كاملة
+  pattern: تعبير نمطي
+  close: إغلاق البحث
+  count: '{$place :integer} من {$count :integer}'
+  none: لا توجد نتائج
+  broken: تعبير غير صالح
+name:
+  terminal: إعادة تسمية الطرفية
+  layout: حفظ الترتيب
+  hint: لا يُحفظ الاسم الفارغ.
+  agree: حفظ
+layout:
+  title: الترتيبات
+  save: حفظ هذا الترتيب…
+  remove: إزالة
+sign:
+  marking: الأسهم للتنقل، المسافة للتحديد، Enter للنسخ، Escape للإنهاء
+  links: الأسهم للاختيار، Enter للفتح، C للنسخ، Escape للإنهاء
+  locked: للقراءة فقط
+  shared: تصل الكتابة إلى كل الطرفيات الظاهرة
+  recording: جارٍ التسجيل
+news:
+  active:
+    title: مخرجات جديدة
+    text: 'تعرض الطرفية {$name :string} شيئًا جديدًا.'
+  silent:
+    title: سكون
+    text: 'لم تعد الطرفية {$name :string} تعرض شيئًا جديدًا.'
+  told:
+    title: 'رسالة من {$name :string}'
+    text: '{$text :string}'
+    outside: لدى برنامج في الطرفية رسالة
+  done:
+    title: انتهى أمر
+    text: '{$name :string}، بعد {$time :string}'
+  failed:
+    title: فشل أمر
+    text: '{$name :string}، بالرمز {$code :integer} بعد {$time :string}'
+setting:
+  font:
+    label: الخط
+    hint: الخطوط ذات العرض الثابت فقط.
+  size: حجم الخط
+  ligatures: الحروف المركبة
+  cursor:
+    label: المؤشر
+    block: مربع
+    underline: خط سفلي
+    bar: شريط
+  blink: مؤشر وامض
+  history:
+    label: أسطر السجل
+    hint: ينطبق على الطرفيات الجديدة.
+  copy: نسخ النص المحدد فورًا
+  option:
+    label: مفتاح Option يعمل بمثابة Alt
+    hint: 'لن يمكن عندئذ كتابة علامات مثل @ أو | التي تحتاج إلى مفتاح Option.'
+  integration:
+    label: العمل مع الصدفة
+    hint: يعرف Kide عندئذ كل أمر ومخرجاته ونتيجته. تبقى ملفاتك كما هي. يسري على الطرفيات الجديدة.
+  picture:
+    label: عرض الصور من البرامج
+    hint: ينطبق على الطرفيات الجديدة.
+  paste:
+    label: السؤال قبل لصق عدة أسطر
+    hint: قد يحتوي النص المنسوخ على أوامر تُنفذ فورًا.
+  close: السؤال قبل الإغلاق أثناء عمل برنامج
+  clipboard:
+    label: البرامج التي تكتب في الحافظة
+    hint: لا يمكن للبرامج قراءة الحافظة أبدًا.
+    ask: السؤال
+    allow: سماح
+    forbid: منع
+  notice:
+    label: الإعلام بالأوامر التي تستغرق أكثر من … ثانية
+    hint: فقط عندما لا ترى الطرفية. القيمة 0 توقفه.
+  link: فتح الروابط والمسارات
+  save: حفظ محتوى الطرفية
+  record: تسجيل الطرفيات
+  standard:
+    label: الملف الشخصي الافتراضي
+    hint: اسم ملف شخصي أو مسار صدفة. الفارغ يعني صدفة الدخول الخاصة بك.
+  profile:
+    label: الملفات الشخصية
+    hint: صدفة لها مجلدها ومعاملاتها وألوانها.
+    add: إضافة ملف شخصي
+    name: الاسم
+    shell:
+      label: الصدفة
+      hint: مسار برنامج. الفارغ يعني صدفة الدخول الخاصة بك.
+    arguments:
+      label: المعاملات
+      hint: واحد في كل سطر.
+    folder:
+      label: المجلد
+      hint: الفارغ يعني مجلد المشروع.
+    look:
+      label: الألوان
+      hint: يقرأ Kide إعدادات الطرفيات الأخرى فقط ولا يغيّرها أبدًا.
+      kide: سمة Kide
+    folders:
+      label: استخدام هذه الألوان في المجلدات
+      hint: مجلد في كل سطر، مع المجلدات الفرعية.
+    hosts:
+      label: استخدام هذه الألوان على الحواسيب
+      hint: اسم في كل سطر، كما يظهر في مِحَثّ ذلك الحاسوب.
+  snippet:
+    label: أوامر سريعة
+    hint: تجدها في قائمة الطرفية.
+    add: إضافة أمر سريع
+    name: الاسم
+    text: النص
+    run: تشغيله فورًا كأمر
+  shells:
+    label: الصدفات المسموح بها
+    hint: اسم أو مسار في كل سطر، مثل zsh. الفارغ يسمح بها كلها.

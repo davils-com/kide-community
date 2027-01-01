@@ -19,3 +19,4 @@ name: Terminal
 version: 1.0.0
 entry: com.davils.kide.plugin.terminal.TerminalPlugin
 sdk: ^1.0
+capabilities: [kide.files, kide.projects, kide.terminals]

@@ -1,0 +1,5 @@
+# The frozen versions of the configuration catalog: the SHA-256 of the normalized schema of every exported version, without description, title, examples, $comment and deprecated.
+# Each line reads <id> <version> <sha256>. A released version never changes; never edit this file.
+format 1
+com-davils-kide-terminal 1 cf7ad2e1a1a6ad8325f6154b8ad2f8235ce5c80a53403b974d04c2ca02486e4b
+terminals 1 bc2317aacc3be374581a3b308871310fdea30dcdea15c2e542252a99e7e38458

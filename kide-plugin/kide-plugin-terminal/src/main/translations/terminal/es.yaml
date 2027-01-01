@@ -16,5 +16,198 @@
 
 title: Terminal
 empty:
-  title: Todavía no hay shell
-  text: Esta ventana de herramientas está preparada. El terminal llegará con una versión posterior de este plugin.
+  title: Ningún terminal abierto
+  text: Abre uno para trabajar con una shell en la carpeta del proyecto.
+action:
+  copy: Copiar
+  paste: Pegar
+  selectAll: Seleccionar todo
+  clear: Vaciar
+  open: Nuevo terminal
+  openWith: Nuevo terminal con…
+  close: Cerrar terminal
+  splitRight: Dividir a la derecha
+  splitDown: Dividir abajo
+  zoom: Mostrar solo este terminal
+  next: Terminal siguiente
+  previous: Terminal anterior
+  larger: Texto más grande
+  smaller: Texto más pequeño
+  usualSize: Tamaño de texto habitual
+  pageUp: Página arriba
+  pageDown: Página abajo
+  top: Al principio
+  bottom: Al final
+  previousCommand: Comando anterior
+  nextCommand: Comando siguiente
+  selectOutput: Seleccionar la salida del comando
+  restart: Reiniciar
+question:
+  cancel: Cancelar
+  close:
+    title: ¿Cerrar el terminal?
+    text: 'Sigue en marcha: {$programs :string}. Al cerrar se termina.'
+    agree: Cerrar
+  paste:
+    title: ¿Pegar varias líneas?
+    text: 'Líneas: {$lines :integer}. La shell puede ejecutarlas de inmediato.'
+    cleaned: 'Líneas: {$lines :integer}. La shell puede ejecutarlas de inmediato. Se quitaron caracteres de control del texto.'
+    agree: Pegar
+  take:
+    title: ¿Permitir que un programa use el portapapeles?
+    text: 'Un programa del terminal quiere poner este texto en el portapapeles:'
+    agree: Permitir
+command:
+  done: 'Terminado en {$time :string}'
+  failed: 'Terminado con el código {$code :integer} en {$time :string}'
+  running: Aún en curso
+  seconds: '{$seconds :number maximumFractionDigits=1} s'
+note:
+  ended: 'La shell terminó con el código {$code :integer}.'
+  noTerminal: Este sistema no ofrece ningún terminal.
+  noProgram: No se encontró la shell.
+  noFolder: La carpeta no existe.
+  refused: El sistema no inició la shell.
+tool:
+  show: Mostrar u ocultar el terminal
+  hide: Ocultar el terminal
+  find: Buscar
+  findOlder: Resultado anterior
+  findNewer: Resultado posterior
+  mark: Seleccionar con el teclado
+  chooseLink: Elegir un enlace con el teclado
+  bookmark: Marcar la línea
+  lastBookmark: Marcador anterior
+  nextBookmark: Marcador siguiente
+  rename: Cambiar nombre
+  lock: Solo lectura
+  share: Escribir en todos los terminales visibles
+  saveText: Guardar como texto
+  saveHtml: Guardar como HTML
+  record: Iniciar grabación
+  recordEnd: Detener y guardar la grabación
+  snippets: Comandos rápidos
+  watch:
+    title: Avisarme de
+    none: Nada
+    activity: Salida nueva
+    silence: Silencio
+search:
+  hint: Buscar en el terminal
+  capital: Distinguir mayúsculas
+  word: Palabras completas
+  pattern: Expresión regular
+  close: Cerrar la búsqueda
+  count: '{$place :integer} de {$count :integer}'
+  none: Sin resultados
+  broken: Expresión no válida
+name:
+  terminal: Cambiar el nombre del terminal
+  layout: Guardar la disposición
+  hint: Un nombre vacío no se guarda.
+  agree: Guardar
+layout:
+  title: Disposiciones
+  save: Guardar esta disposición…
+  remove: Quitar
+sign:
+  marking: Flechas mueven, Espacio selecciona, Intro copia, Escape termina
+  links: Flechas eligen, Intro abre, C copia, Escape termina
+  locked: Solo lectura
+  shared: Lo escrito va a todos los terminales visibles
+  recording: Grabando
+news:
+  active:
+    title: Salida nueva
+    text: 'El terminal {$name :string} muestra algo nuevo.'
+  silent:
+    title: Silencio
+    text: 'El terminal {$name :string} ya no muestra nada nuevo.'
+  told:
+    title: 'Mensaje de {$name :string}'
+    text: '{$text :string}'
+    outside: Un programa del terminal tiene un mensaje
+  done:
+    title: Un comando ha terminado
+    text: '{$name :string}, tras {$time :string}'
+  failed:
+    title: Un comando ha fallado
+    text: '{$name :string}, con el código {$code :integer} tras {$time :string}'
+setting:
+  font:
+    label: Fuente
+    hint: Solo fuentes de ancho fijo.
+  size: Tamaño de fuente
+  ligatures: Ligaduras
+  cursor:
+    label: Cursor
+    block: Bloque
+    underline: Subrayado
+    bar: Barra
+  blink: Cursor parpadeante
+  history:
+    label: Líneas del historial
+    hint: Se aplica a los terminales nuevos.
+  copy: Copiar al instante el texto seleccionado
+  option:
+    label: La tecla Opción actúa como Alt
+    hint: 'Los signos como @ o | que necesitan la tecla Opción ya no se podrán escribir.'
+  integration:
+    label: Colaborar con la shell
+    hint: Kide conoce entonces cada comando, su salida y su resultado. Tus propios archivos no cambian. Vale para los terminales nuevos.
+  picture:
+    label: Mostrar imágenes de los programas
+    hint: Se aplica a los terminales nuevos.
+  paste:
+    label: Preguntar antes de pegar varias líneas
+    hint: Un texto copiado puede contener órdenes que se ejecutan al instante.
+  close: Preguntar antes de cerrar si hay un programa en marcha
+  clipboard:
+    label: Programas que escriben en el portapapeles
+    hint: Los programas nunca pueden leer el portapapeles.
+    ask: Preguntar
+    allow: Permitir
+    forbid: Prohibir
+  notice:
+    label: Avisar de comandos de más de … segundos
+    hint: Solo cuando no ves el terminal. 0 lo desactiva.
+  link: Abrir enlaces y rutas
+  save: Guardar el contenido de un terminal
+  record: Grabar terminales
+  standard:
+    label: Perfil predeterminado
+    hint: El nombre de un perfil o la ruta de un shell. Vacío para tu shell de inicio de sesión.
+  profile:
+    label: Perfiles
+    hint: Un shell con su propia carpeta, argumentos y colores.
+    add: Añadir perfil
+    name: Nombre
+    shell:
+      label: Shell
+      hint: La ruta de un programa. Vacío para tu shell de inicio de sesión.
+    arguments:
+      label: Argumentos
+      hint: Uno por línea.
+    folder:
+      label: Carpeta
+      hint: Vacío para la carpeta del proyecto.
+    look:
+      label: Colores
+      hint: Kide solo lee los ajustes de otros terminales y nunca los cambia.
+      kide: Tema de Kide
+    folders:
+      label: Usar estos colores en carpetas
+      hint: Una carpeta por línea, incluidas las subcarpetas.
+    hosts:
+      label: Usar estos colores en equipos
+      hint: Un nombre por línea, tal como aparece en el indicador de ese equipo.
+  snippet:
+    label: Comandos rápidos
+    hint: Los encuentras en el menú del terminal.
+    add: Añadir comando rápido
+    name: Nombre
+    text: Texto
+    run: Iniciarlo enseguida como comando
+  shells:
+    label: Shells permitidos
+    hint: Un nombre o una ruta por línea, por ejemplo zsh. Vacío los permite todos.

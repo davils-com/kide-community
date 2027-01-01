@@ -1,0 +1,131 @@
+{
+    "$defs": {
+        "com.davils.kide.plugin.terminal.board.record.AreaRecord": {
+            "properties": {
+                "active": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "shares": {
+                    "items": {
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "type": "integer"
+                    },
+                    "type": "array"
+                },
+                "split": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "horizontal",
+                                "vertical"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "terminals": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kide.plugin.terminal.board.record.BoardRecord": {
+            "properties": {
+                "areas": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.terminal.board.record.AreaRecord"
+                    },
+                    "type": "array"
+                },
+                "layouts": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.terminal.board.record.LayoutRecord"
+                    },
+                    "type": "array"
+                },
+                "terminals": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.terminal.board.record.TerminalRecord"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kide.plugin.terminal.board.record.LayoutRecord": {
+            "properties": {
+                "areas": {
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.terminal.board.record.AreaRecord"
+                    },
+                    "type": "array"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "terminals": {
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.plugin.terminal.board.record.TerminalRecord"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "name"
+            ],
+            "type": "object"
+        },
+        "com.davils.kide.plugin.terminal.board.record.TerminalRecord": {
+            "properties": {
+                "folder": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "profile": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id"
+            ],
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.plugin.terminal.board.record.BoardRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

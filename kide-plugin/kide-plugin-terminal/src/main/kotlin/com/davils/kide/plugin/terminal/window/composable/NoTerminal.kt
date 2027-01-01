@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kide.plugin.terminal
+package com.davils.kide.plugin.terminal.window.composable
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,19 +24,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.davils.kide.plugin.terminal.texts.TerminalTexts
+import com.davils.kiro.ui.components.button.Button
+import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.empty.Empty
+import com.davils.kiro.ui.components.empty.EmptyContent
 import com.davils.kiro.ui.components.empty.EmptyDescription
 import com.davils.kiro.ui.components.empty.EmptyHeader
 import com.davils.kiro.ui.components.empty.EmptyMedia
 import com.davils.kiro.ui.components.empty.EmptyMediaVariant
 import com.davils.kiro.ui.components.empty.EmptyTitle
+import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Terminal
 
 @Composable
-internal fun TerminalView() {
+internal fun NoTerminal(onOpen: (() -> Unit)?) {
     val texts = TerminalTexts.empty
     Box(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -49,6 +53,11 @@ internal fun TerminalView() {
                 }
                 EmptyTitle(texts.title.text())
                 EmptyDescription(texts.text.text())
+            }
+            if (onOpen != null) {
+                EmptyContent {
+                    Button(onClick = onOpen, variant = ButtonVariant.Outline) { Text(TerminalTexts.action.open.text()) }
+                }
             }
         }
     }

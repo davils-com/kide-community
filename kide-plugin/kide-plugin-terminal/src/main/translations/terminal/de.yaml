@@ -16,5 +16,198 @@
 
 title: Terminal
 empty:
-  title: Noch keine Shell
-  text: Dieses Werkzeugfenster ist vorbereitet. Das Terminal selbst kommt mit einer späteren Version dieses Plugins.
+  title: Kein Terminal offen
+  text: Öffne eines, um im Ordner des Projekts mit einer Shell zu arbeiten.
+action:
+  copy: Kopieren
+  paste: Einfügen
+  selectAll: Alles auswählen
+  clear: Leeren
+  open: Neues Terminal
+  openWith: Neues Terminal mit …
+  close: Terminal schließen
+  splitRight: Rechts teilen
+  splitDown: Unten teilen
+  zoom: Nur dieses Terminal zeigen
+  next: Nächstes Terminal
+  previous: Voriges Terminal
+  larger: Größerer Text
+  smaller: Kleinerer Text
+  usualSize: Normale Textgröße
+  pageUp: Seite nach oben
+  pageDown: Seite nach unten
+  top: Zum Anfang
+  bottom: Zum Ende
+  previousCommand: Voriger Befehl
+  nextCommand: Nächster Befehl
+  selectOutput: Ausgabe des Befehls auswählen
+  restart: Neu starten
+question:
+  cancel: Abbrechen
+  close:
+    title: Terminal schließen?
+    text: 'Läuft noch: {$programs :string}. Beim Schließen wird es beendet.'
+    agree: Schließen
+  paste:
+    title: Mehrere Zeilen einfügen?
+    text: 'Zeilen: {$lines :integer}. Die Shell führt sie unter Umständen sofort aus.'
+    cleaned: 'Zeilen: {$lines :integer}. Die Shell führt sie unter Umständen sofort aus. Steuerzeichen wurden aus dem Text entfernt.'
+    agree: Einfügen
+  take:
+    title: Darf ein Programm die Zwischenablage nutzen?
+    text: 'Ein Programm im Terminal möchte diesen Text in die Zwischenablage legen:'
+    agree: Erlauben
+command:
+  done: 'Fertig nach {$time :string}'
+  failed: 'Mit Code {$code :integer} beendet nach {$time :string}'
+  running: Läuft noch
+  seconds: '{$seconds :number maximumFractionDigits=1} s'
+note:
+  ended: 'Die Shell endete mit Code {$code :integer}.'
+  noTerminal: Dieses System bietet kein Terminal.
+  noProgram: Die Shell wurde nicht gefunden.
+  noFolder: Den Ordner gibt es nicht.
+  refused: Das System hat die Shell nicht gestartet.
+tool:
+  show: Terminal ein- oder ausblenden
+  hide: Terminal ausblenden
+  find: Suchen
+  findOlder: Älteren Treffer suchen
+  findNewer: Neueren Treffer suchen
+  mark: Mit der Tastatur auswählen
+  chooseLink: Link mit der Tastatur wählen
+  bookmark: Lesezeichen für die Zeile
+  lastBookmark: Voriges Lesezeichen
+  nextBookmark: Nächstes Lesezeichen
+  rename: Umbenennen
+  lock: Schreibschutz
+  share: In alle sichtbaren Terminals tippen
+  saveText: Als Text speichern
+  saveHtml: Als HTML speichern
+  record: Mitschnitt starten
+  recordEnd: Mitschnitt beenden und speichern
+  snippets: Schnellbefehle
+  watch:
+    title: Melden bei
+    none: Nichts
+    activity: Neuer Ausgabe
+    silence: Stille
+search:
+  hint: Im Terminal suchen
+  capital: Groß- und Kleinschreibung beachten
+  word: Ganze Wörter
+  pattern: Regulärer Ausdruck
+  close: Suche schließen
+  count: '{$place :integer} von {$count :integer}'
+  none: Nichts gefunden
+  broken: Ungültiger Ausdruck
+name:
+  terminal: Terminal umbenennen
+  layout: Anordnung speichern
+  hint: Ein leerer Name wird nicht übernommen.
+  agree: Speichern
+layout:
+  title: Anordnungen
+  save: Diese Anordnung speichern …
+  remove: Entfernen
+sign:
+  marking: Pfeile bewegen, Leertaste wählt aus, Enter kopiert, Escape beendet
+  links: Pfeile wählen, Enter öffnet, C kopiert, Escape beendet
+  locked: Schreibgeschützt
+  shared: Eingaben gehen an alle sichtbaren Terminals
+  recording: Mitschnitt läuft
+news:
+  active:
+    title: Neue Ausgabe
+    text: 'Das Terminal {$name :string} zeigt etwas Neues.'
+  silent:
+    title: Stille
+    text: 'Das Terminal {$name :string} zeigt nichts Neues mehr.'
+  told:
+    title: 'Nachricht von {$name :string}'
+    text: '{$text :string}'
+    outside: Ein Programm im Terminal hat eine Nachricht
+  done:
+    title: Ein Befehl ist fertig
+    text: '{$name :string}, nach {$time :string}'
+  failed:
+    title: Ein Befehl ist fehlgeschlagen
+    text: '{$name :string}, mit Code {$code :integer} nach {$time :string}'
+setting:
+  font:
+    label: Schriftart
+    hint: Nur Schriften mit fester Breite.
+  size: Schriftgröße
+  ligatures: Ligaturen
+  cursor:
+    label: Cursor
+    block: Block
+    underline: Unterstrich
+    bar: Strich
+  blink: Blinkender Cursor
+  history:
+    label: Zeilen im Verlauf
+    hint: Gilt für neue Terminals.
+  copy: Ausgewählten Text sofort kopieren
+  option:
+    label: Option-Taste wirkt als Alt
+    hint: 'Zeichen wie @ oder |, die die Option-Taste brauchen, lassen sich dann nicht mehr tippen.'
+  integration:
+    label: Mit der Shell zusammenarbeiten
+    hint: Kide kennt dann jeden Befehl, seine Ausgabe und sein Ergebnis. Deine eigenen Dateien bleiben, wie sie sind. Gilt für neue Terminals.
+  picture:
+    label: Bilder von Programmen zeigen
+    hint: Gilt für neue Terminals.
+  paste:
+    label: Vor dem Einfügen mehrerer Zeilen fragen
+    hint: Ein kopierter Text kann Befehle enthalten, die sofort laufen.
+  close: Vor dem Schließen fragen, wenn ein Programm läuft
+  clipboard:
+    label: Programme schreiben in die Zwischenablage
+    hint: Lesen können Programme die Zwischenablage nie.
+    ask: Fragen
+    allow: Erlauben
+    forbid: Verbieten
+  notice:
+    label: Befehle melden, die länger laufen als … Sekunden
+    hint: Nur, solange du das Terminal nicht siehst. 0 schaltet es aus.
+  link: Links und Pfade öffnen
+  save: Inhalt eines Terminals speichern
+  record: Terminals mitschneiden
+  standard:
+    label: Standardprofil
+    hint: Der Name eines Profils oder der Pfad einer Shell. Leer für deine Login-Shell.
+  profile:
+    label: Profile
+    hint: Eine Shell mit eigenem Ordner, eigenen Argumenten und Farben.
+    add: Profil hinzufügen
+    name: Name
+    shell:
+      label: Shell
+      hint: Der Pfad eines Programms. Leer für deine Login-Shell.
+    arguments:
+      label: Argumente
+      hint: Eines pro Zeile.
+    folder:
+      label: Ordner
+      hint: Leer für den Ordner des Projekts.
+    look:
+      label: Farben
+      hint: Kide liest die Einstellungen anderer Terminals nur und ändert sie nie.
+      kide: Theme von Kide
+    folders:
+      label: Diese Farben in Ordnern verwenden
+      hint: Ein Ordner pro Zeile, Unterordner eingeschlossen.
+    hosts:
+      label: Diese Farben auf Computern verwenden
+      hint: Ein Name pro Zeile, wie er in der Eingabezeile dieses Computers steht.
+  snippet:
+    label: Schnellbefehle
+    hint: Du findest sie im Menü des Terminals.
+    add: Schnellbefehl hinzufügen
+    name: Name
+    text: Text
+    run: Sofort als Befehl starten
+  shells:
+    label: Erlaubte Shells
+    hint: Ein Name oder Pfad pro Zeile, etwa zsh. Leer erlaubt alle.

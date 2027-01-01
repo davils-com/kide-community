@@ -16,5 +16,198 @@
 
 title: Terminal
 empty:
-  title: Nog geen shell
-  text: Dit hulpvenster staat klaar. De terminal zelf komt met een latere versie van deze plugin.
+  title: Geen terminal open
+  text: Open er een om met een shell in de map van het project te werken.
+action:
+  copy: Kopiëren
+  paste: Plakken
+  selectAll: Alles selecteren
+  clear: Leegmaken
+  open: Nieuwe terminal
+  openWith: Nieuwe terminal met…
+  close: Terminal sluiten
+  splitRight: Rechts splitsen
+  splitDown: Onder splitsen
+  zoom: Alleen deze terminal tonen
+  next: Volgende terminal
+  previous: Vorige terminal
+  larger: Grotere tekst
+  smaller: Kleinere tekst
+  usualSize: Gewone tekstgrootte
+  pageUp: Pagina omhoog
+  pageDown: Pagina omlaag
+  top: Naar het begin
+  bottom: Naar het einde
+  previousCommand: Vorige opdracht
+  nextCommand: Volgende opdracht
+  selectOutput: Uitvoer van de opdracht selecteren
+  restart: Opnieuw starten
+question:
+  cancel: Annuleren
+  close:
+    title: Terminal sluiten?
+    text: 'Nog actief: {$programs :string}. Sluiten beëindigt dit.'
+    agree: Sluiten
+  paste:
+    title: Meerdere regels plakken?
+    text: 'Regels: {$lines :integer}. De shell voert ze mogelijk meteen uit.'
+    cleaned: 'Regels: {$lines :integer}. De shell voert ze mogelijk meteen uit. Stuurtekens zijn uit de tekst verwijderd.'
+    agree: Plakken
+  take:
+    title: Mag een programma het klembord gebruiken?
+    text: 'Een programma in de terminal wil deze tekst op het klembord zetten:'
+    agree: Toestaan
+command:
+  done: 'Klaar na {$time :string}'
+  failed: 'Beëindigd met code {$code :integer} na {$time :string}'
+  running: Nog bezig
+  seconds: '{$seconds :number maximumFractionDigits=1} s'
+note:
+  ended: 'De shell eindigde met code {$code :integer}.'
+  noTerminal: Dit systeem biedt geen terminal.
+  noProgram: De shell is niet gevonden.
+  noFolder: De map bestaat niet.
+  refused: Het systeem heeft de shell niet gestart.
+tool:
+  show: Terminal tonen of verbergen
+  hide: Terminal verbergen
+  find: Zoeken
+  findOlder: Ouder resultaat
+  findNewer: Nieuwer resultaat
+  mark: Selecteren met het toetsenbord
+  chooseLink: Link kiezen met het toetsenbord
+  bookmark: Bladwijzer voor de regel
+  lastBookmark: Vorige bladwijzer
+  nextBookmark: Volgende bladwijzer
+  rename: Naam wijzigen
+  lock: Alleen lezen
+  share: In alle zichtbare terminals typen
+  saveText: Opslaan als tekst
+  saveHtml: Opslaan als HTML
+  record: Opname starten
+  recordEnd: Opname stoppen en opslaan
+  snippets: Snelle opdrachten
+  watch:
+    title: Melden bij
+    none: Niets
+    activity: Nieuwe uitvoer
+    silence: Stilte
+search:
+  hint: Zoeken in de terminal
+  capital: Hoofdlettergevoelig
+  word: Hele woorden
+  pattern: Reguliere expressie
+  close: Zoeken sluiten
+  count: '{$place :integer} van {$count :integer}'
+  none: Niets gevonden
+  broken: Ongeldige expressie
+name:
+  terminal: Naam van de terminal wijzigen
+  layout: Indeling opslaan
+  hint: Een lege naam wordt niet bewaard.
+  agree: Opslaan
+layout:
+  title: Indelingen
+  save: Deze indeling opslaan…
+  remove: Verwijderen
+sign:
+  marking: Pijlen bewegen, spatie selecteert, Enter kopieert, Escape stopt
+  links: Pijlen kiezen, Enter opent, C kopieert, Escape stopt
+  locked: Alleen lezen
+  shared: Invoer gaat naar alle zichtbare terminals
+  recording: Opname loopt
+news:
+  active:
+    title: Nieuwe uitvoer
+    text: 'De terminal {$name :string} toont iets nieuws.'
+  silent:
+    title: Stilte
+    text: 'De terminal {$name :string} toont niets nieuws meer.'
+  told:
+    title: 'Bericht van {$name :string}'
+    text: '{$text :string}'
+    outside: Een programma in de terminal heeft een bericht
+  done:
+    title: Een opdracht is klaar
+    text: '{$name :string}, na {$time :string}'
+  failed:
+    title: Een opdracht is mislukt
+    text: '{$name :string}, met code {$code :integer} na {$time :string}'
+setting:
+  font:
+    label: Lettertype
+    hint: Alleen lettertypen met een vaste breedte.
+  size: Lettergrootte
+  ligatures: Ligaturen
+  cursor:
+    label: Cursor
+    block: Blok
+    underline: Onderstreping
+    bar: Streep
+  blink: Knipperende cursor
+  history:
+    label: Regels geschiedenis
+    hint: Geldt voor nieuwe terminals.
+  copy: Geselecteerde tekst meteen kopiëren
+  option:
+    label: Option-toets werkt als Alt
+    hint: 'Tekens als @ of | waarvoor de Option-toets nodig is, kun je dan niet meer typen.'
+  integration:
+    label: Samenwerken met de shell
+    hint: Kide kent dan elke opdracht, de uitvoer en het resultaat ervan. Je eigen bestanden blijven zoals ze zijn. Geldt voor nieuwe terminals.
+  picture:
+    label: Afbeeldingen van programma’s tonen
+    hint: Geldt voor nieuwe terminals.
+  paste:
+    label: Vragen voor het plakken van meerdere regels
+    hint: Een gekopieerde tekst kan opdrachten bevatten die meteen worden uitgevoerd.
+  close: Vragen voor het sluiten als een programma actief is
+  clipboard:
+    label: Programma’s die naar het klembord schrijven
+    hint: Programma’s kunnen het klembord nooit lezen.
+    ask: Vragen
+    allow: Toestaan
+    forbid: Verbieden
+  notice:
+    label: Opdrachten melden die langer duren dan … seconden
+    hint: Alleen als je de terminal niet ziet. 0 zet het uit.
+  link: Links en paden openen
+  save: Inhoud van een terminal opslaan
+  record: Terminals opnemen
+  standard:
+    label: Standaardprofiel
+    hint: De naam van een profiel of het pad van een shell. Leeg voor je login-shell.
+  profile:
+    label: Profielen
+    hint: Een shell met een eigen map, argumenten en kleuren.
+    add: Profiel toevoegen
+    name: Naam
+    shell:
+      label: Shell
+      hint: Het pad van een programma. Leeg voor je login-shell.
+    arguments:
+      label: Argumenten
+      hint: Eén per regel.
+    folder:
+      label: Map
+      hint: Leeg voor de map van het project.
+    look:
+      label: Kleuren
+      hint: Kide leest de instellingen van andere terminals alleen en wijzigt ze nooit.
+      kide: Thema van Kide
+    folders:
+      label: Deze kleuren in mappen gebruiken
+      hint: Eén map per regel, submappen inbegrepen.
+    hosts:
+      label: Deze kleuren op computers gebruiken
+      hint: Eén naam per regel, zoals die in de prompt van die computer staat.
+  snippet:
+    label: Snelopdrachten
+    hint: Je vindt ze in het menu van de terminal.
+    add: Snelopdracht toevoegen
+    name: Naam
+    text: Tekst
+    run: Meteen als opdracht starten
+  shells:
+    label: Toegestane shells
+    hint: Eén naam of pad per regel, zoals zsh. Leeg staat ze allemaal toe.

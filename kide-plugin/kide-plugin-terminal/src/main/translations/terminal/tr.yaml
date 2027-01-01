@@ -16,5 +16,198 @@
 
 title: Terminal
 empty:
-  title: Henüz kabuk yok
-  text: Bu araç penceresi hazır. Terminalin kendisi bu eklentinin sonraki bir sürümüyle gelecek.
+  title: Açık terminal yok
+  text: Projenin klasöründe bir kabukla çalışmak için bir terminal açın.
+action:
+  copy: Kopyala
+  paste: Yapıştır
+  selectAll: Tümünü seç
+  clear: Temizle
+  open: Yeni terminal
+  openWith: Şununla yeni terminal…
+  close: Terminali kapat
+  splitRight: Sağa böl
+  splitDown: Aşağı böl
+  zoom: Yalnızca bu terminali göster
+  next: Sonraki terminal
+  previous: Önceki terminal
+  larger: Daha büyük metin
+  smaller: Daha küçük metin
+  usualSize: Olağan metin boyutu
+  pageUp: Sayfa yukarı
+  pageDown: Sayfa aşağı
+  top: Başa git
+  bottom: Sona git
+  previousCommand: Önceki komut
+  nextCommand: Sonraki komut
+  selectOutput: Komutun çıktısını seç
+  restart: Yeniden başlat
+question:
+  cancel: İptal
+  close:
+    title: Terminal kapatılsın mı?
+    text: 'Hâlâ çalışıyor: {$programs :string}. Kapatmak onu sonlandırır.'
+    agree: Kapat
+  paste:
+    title: Birden çok satır yapıştırılsın mı?
+    text: 'Satır sayısı: {$lines :integer}. Kabuk bunları hemen çalıştırabilir.'
+    cleaned: 'Satır sayısı: {$lines :integer}. Kabuk bunları hemen çalıştırabilir. Metinden denetim karakterleri çıkarıldı.'
+    agree: Yapıştır
+  take:
+    title: Bir programın panoyu kullanmasına izin verilsin mi?
+    text: 'Terminaldeki bir program bu metni panoya koymak istiyor:'
+    agree: İzin ver
+command:
+  done: '{$time :string} sonra bitti'
+  failed: '{$time :string} sonra {$code :integer} koduyla bitti'
+  running: Hâlâ çalışıyor
+  seconds: '{$seconds :number maximumFractionDigits=1} sn'
+note:
+  ended: 'Kabuk {$code :integer} koduyla sona erdi.'
+  noTerminal: Bu sistem terminal sunmuyor.
+  noProgram: Kabuk bulunamadı.
+  noFolder: Klasör mevcut değil.
+  refused: Sistem kabuğu başlatmadı.
+tool:
+  show: Terminali göster veya gizle
+  hide: Terminali gizle
+  find: Bul
+  findOlder: Daha eski sonuç
+  findNewer: Daha yeni sonuç
+  mark: Klavyeyle seç
+  chooseLink: Klavyeyle bağlantı seç
+  bookmark: Satıra yer imi koy
+  lastBookmark: Önceki yer imi
+  nextBookmark: Sonraki yer imi
+  rename: Yeniden adlandır
+  lock: Salt okunur
+  share: Görünen tüm terminallere yaz
+  saveText: Metin olarak kaydet
+  saveHtml: HTML olarak kaydet
+  record: Kaydı başlat
+  recordEnd: Kaydı durdur ve sakla
+  snippets: Hızlı komutlar
+  watch:
+    title: Şu durumda haber ver
+    none: Hiçbiri
+    activity: Yeni çıktı
+    silence: Sessizlik
+search:
+  hint: Terminalde ara
+  capital: Büyük/küçük harfe duyarlı
+  word: Tam sözcükler
+  pattern: Düzenli ifade
+  close: Aramayı kapat
+  count: '{$place :integer} / {$count :integer}'
+  none: Sonuç yok
+  broken: Geçersiz ifade
+name:
+  terminal: Terminali yeniden adlandır
+  layout: Düzeni kaydet
+  hint: Boş bir ad kaydedilmez.
+  agree: Kaydet
+layout:
+  title: Düzenler
+  save: Bu düzeni kaydet…
+  remove: Kaldır
+sign:
+  marking: Oklar hareket ettirir, Boşluk seçer, Enter kopyalar, Escape bitirir
+  links: Oklar seçer, Enter açar, C kopyalar, Escape bitirir
+  locked: Salt okunur
+  shared: Yazılanlar görünen tüm terminallere gider
+  recording: Kaydediliyor
+news:
+  active:
+    title: Yeni çıktı
+    text: '{$name :string} terminali yeni bir şey gösteriyor.'
+  silent:
+    title: Sessizlik
+    text: '{$name :string} terminali artık yeni bir şey göstermiyor.'
+  told:
+    title: '{$name :string} iletisi'
+    text: '{$text :string}'
+    outside: Terminaldeki bir programın iletisi var
+  done:
+    title: Bir komut bitti
+    text: '{$name :string}, süre {$time :string}'
+  failed:
+    title: Bir komut başarısız oldu
+    text: '{$name :string}, kod {$code :integer}, süre {$time :string}'
+setting:
+  font:
+    label: Yazı tipi
+    hint: Yalnızca sabit genişlikli yazı tipleri.
+  size: Yazı tipi boyutu
+  ligatures: Bitişik harfler
+  cursor:
+    label: İmleç
+    block: Blok
+    underline: Alt çizgi
+    bar: Çubuk
+  blink: Yanıp sönen imleç
+  history:
+    label: Geçmiş satır sayısı
+    hint: Yeni terminaller için geçerlidir.
+  copy: Seçilen metni hemen kopyala
+  option:
+    label: Option tuşu Alt gibi çalışır
+    hint: 'Option tuşu gerektiren @ veya | gibi işaretler o zaman yazılamaz.'
+  integration:
+    label: Kabukla birlikte çalış
+    hint: Kide böylece her komutu, çıktısını ve sonucunu bilir. Kendi dosyalarınız olduğu gibi kalır. Yeni terminaller için geçerlidir.
+  picture:
+    label: Programların resimlerini göster
+    hint: Yeni terminaller için geçerlidir.
+  paste:
+    label: Birden çok satır yapıştırmadan önce sor
+    hint: Kopyalanan metin, hemen çalışan komutlar içerebilir.
+  close: Bir program çalışırken kapatmadan önce sor
+  clipboard:
+    label: Panoya yazan programlar
+    hint: Programlar panoyu hiçbir zaman okuyamaz.
+    ask: Sor
+    allow: İzin ver
+    forbid: Yasakla
+  notice:
+    label: Şu kadar saniyeden uzun süren komutları bildir
+    hint: Yalnızca terminali görmediğinizde. 0 kapatır.
+  link: Bağlantıları ve yolları aç
+  save: Terminal içeriğini kaydet
+  record: Terminalleri kaydet
+  standard:
+    label: Varsayılan profil
+    hint: Bir profilin adı veya bir kabuğun yolu. Boşsa oturum açma kabuğunuz.
+  profile:
+    label: Profiller
+    hint: Kendi klasörü, bağımsız değişkenleri ve renkleri olan bir kabuk.
+    add: Profil ekle
+    name: Ad
+    shell:
+      label: Kabuk
+      hint: Bir programın yolu. Boşsa oturum açma kabuğunuz.
+    arguments:
+      label: Bağımsız değişkenler
+      hint: Her satıra bir tane.
+    folder:
+      label: Klasör
+      hint: Boşsa projenin klasörü.
+    look:
+      label: Renkler
+      hint: Kide diğer terminallerin ayarlarını yalnızca okur ve hiç değiştirmez.
+      kide: Kide teması
+    folders:
+      label: Bu renkleri klasörlerde kullan
+      hint: Her satıra bir klasör, alt klasörler dahil.
+    hosts:
+      label: Bu renkleri bilgisayarlarda kullan
+      hint: Her satıra bir ad, o bilgisayarın komut isteminde göründüğü gibi.
+  snippet:
+    label: Hızlı komutlar
+    hint: Onları terminalin menüsünde bulursunuz.
+    add: Hızlı komut ekle
+    name: Ad
+    text: Metin
+    run: Hemen komut olarak başlat
+  shells:
+    label: İzin verilen kabuklar
+    hint: Her satıra bir ad veya yol, örneğin zsh. Boşsa hepsine izin verilir.

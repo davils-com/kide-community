@@ -1,0 +1,15 @@
+$version: 1
+terminals:
+  - id: t1
+    profile: /bin/zsh
+    folder: /srv/work
+  - id: t2
+    profile: work
+    name: build
+areas:
+  - split: horizontal
+    shares: [6000, 4000]
+  - terminals: [t1]
+    active: t1
+  - terminals: [t2]
+    active: t2
