@@ -188,6 +188,7 @@ internal class PluginHost private constructor(
                 install(CollectedTemplates)
                 install(CollectedInjections)
                 install(CollectedNotices)
+                install(collectedSecrets())
                 install(projects)
                 install(CollectedStates)
                 install(terminalExchange())

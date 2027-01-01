@@ -23,10 +23,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kide.sdk.core.plugin.PluginData
+import com.davils.kide.sdk.core.secret.SecretFailure
+import com.davils.kide.sdk.core.secret.Secrets
 import com.davils.kide.sdk.core.service.service
 import com.davils.kide.sdk.testing.fixture.EchoPlugin
 import com.davils.kide.sdk.testing.fixture.EchoRoute
 import com.davils.kide.sdk.testing.fixture.EchoToolRoute
+import com.davils.kore.core.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -156,6 +159,16 @@ class TestPluginTest : FunSpec({
                 navigation.awaitWindows(count = 0) shouldBe emptyList()
                 tray.choose(ECHO, SHOW) shouldBe true
                 navigation.awaitWindows(count = 1).single().kind shouldBe window.kind
+            }
+        }
+
+        test("keeps its secrets in memory") {
+            testPlugin(EchoPlugin()) {
+                val secrets = services.service<Secrets>()
+                secrets.read(WORD) { } shouldBe Outcome.Failure(SecretFailure.NotFound)
+                secrets.write(name = WORD, secret = HELLO.toCharArray()) shouldBe Outcome.Success(Unit)
+                secrets.read(WORD) { secret -> secret.concatToString() } shouldBe Outcome.Success(HELLO)
+                secrets.delete(WORD) shouldBe Outcome.Success(true)
             }
         }
 
