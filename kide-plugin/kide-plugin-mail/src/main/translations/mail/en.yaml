@@ -1,0 +1,353 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# The name of the plugin, of its page and of its entries in the menus.
+title: 'Mail'
+# Closes a question without doing anything.
+cancel: 'Cancel'
+# The button that opens an empty mail.
+write: 'New mail'
+# The button that opens the page for a new account.
+addAccount: 'Add account'
+# Shown while there is no account.
+welcome: 'Add an account to read and write mails.'
+# A notice. It names neither the sender nor the subject.
+arrived: 'New mail has arrived'
+# The number of unread mails of an account.
+unread: 'Unread: {$count :integer}'
+# Shown at an account whose connection is interrupted.
+disconnected: 'Not connected'
+# The button that loads the list again.
+refresh: 'Refresh'
+# The hint in the search field.
+search: 'Search, then press Enter'
+# Shown when a folder or a search has no mails.
+empty: 'No mails'
+# Shown while no mail is open.
+nothingOpen: 'Choose a mail to read it.'
+# Answers the sender.
+reply: 'Reply'
+# Answers the sender and everyone else who got the mail.
+replyAll: 'Reply all'
+# Sends the mail on to somebody else.
+forward: 'Forward'
+# Marks the open mail as read.
+markRead: 'Mark as read'
+# Marks the open mail as unread.
+markUnread: 'Mark as unread'
+# Puts a star on the open mail.
+flag: 'Flag'
+# Takes the star off the open mail.
+unflag: 'Remove flag'
+# Opens the list of folders to move the mail to.
+move: 'Move'
+# Moves the mail to the trash, or deletes it for good from there.
+delete: 'Delete'
+# The recipients above an open mail.
+to: 'To: {$people :string}'
+# The button that stores an attachment.
+saveAttachment: 'Save {$name :string}'
+# Moves the mail to the archive.
+archive: 'Archive'
+# Goes on writing an unfinished mail.
+continueDraft: 'Continue writing'
+# Stands in for an empty subject.
+noSubject: '(No subject)'
+# Shown while several mails are chosen.
+picked: 'Selected mails: {$count :integer}'
+settings:
+  # The page of the settings with everything but the accounts.
+  title: 'General'
+  # The switch in the settings of Kide.
+  notices: 'Show a notice when new mail arrives'
+  # The switch for one inbox with the mails of all accounts.
+  unified: 'Show one inbox for all accounts'
+  # The choice when a mail counts as read.
+  reading: 'Mark mails as read'
+  # The switch that opens the next mail after one is gone.
+  advance: 'Open the next mail after moving or deleting one'
+  # The switch that puts the answered mail into the answer.
+  quote: 'Quote the original mail in replies'
+  # The switch for the signature in answers.
+  sign: 'Add the signature to replies and forwarded mails'
+  # The switch that saves whom a person writes to.
+  keep: 'Save recipients as contacts'
+  read:
+    # Marks a mail as read at once.
+    opened: 'When opened'
+    # Marks a mail as read after a while.
+    delayed: 'After 5 seconds'
+    # Leaves the mark to the person.
+    never: 'Only by hand'
+erase:
+  # The question before a mail is gone for good.
+  title: 'Delete this mail for good?'
+  # Explains the question.
+  detail: 'It is removed from the server and cannot be restored.'
+  # Confirms the question.
+  confirm: 'Delete for good'
+link:
+  # The question before a link of a mail opens. The address stands below it.
+  title: 'Open this address in the browser?'
+  # Confirms the question.
+  open: 'Open'
+folder:
+  # The folder for new mails.
+  inbox: 'Inbox'
+  # The folder for unfinished mails.
+  drafts: 'Drafts'
+  # The folder for sent mails.
+  sent: 'Sent'
+  # The folder for kept mails.
+  archive: 'Archive'
+  # The folder for unwanted mails.
+  junk: 'Junk'
+  # The folder for deleted mails.
+  trash: 'Trash'
+  # The inbox with the mails of all accounts.
+  shared: 'All inboxes'
+composer:
+  # The title of the page for writing.
+  title: 'Write mail'
+  # Sends the mail.
+  send: 'Send'
+  # The account the mail is sent with.
+  from: 'From'
+  # The recipients.
+  to: 'To'
+  # Recipients of a copy.
+  cc: 'Cc'
+  # Recipients of a copy whom the others do not see.
+  bcc: 'Bcc'
+  # The subject of the mail.
+  subject: 'Subject'
+  # The text of the mail.
+  text: 'Text'
+  # The field that takes files.
+  attach: 'Attach files'
+  # Shown after the mail was sent.
+  sent: 'The mail was sent. You can close this tab.'
+  discard:
+    # The question before a mail that was not sent is closed.
+    title: 'Discard this mail?'
+    # Explains the question.
+    detail: 'It was not sent. What you wrote is lost.'
+    # Confirms the question.
+    confirm: 'Discard'
+  # Shows the fields for the recipients of a copy.
+  copies: 'Cc/Bcc'
+  # Closes a mail that is being written.
+  close: 'Close'
+  # Shown while the draft is being stored.
+  saving: 'Saving…'
+  # Shown after the draft was stored.
+  saved: 'Saved in Drafts'
+  unsaved:
+    # The question before a mail is closed whose draft could not be stored.
+    title: 'Close without saving?'
+    # Explains the question.
+    detail: 'The draft could not be stored. What you wrote last is lost.'
+contacts:
+  # The tab with all contacts and the button that opens it.
+  title: 'Contacts'
+  # The field that searches the contacts.
+  search: 'Search contacts'
+  # Shown while there is no contact, or none that matches.
+  empty: 'No contacts'
+  # The name of a contact.
+  name: 'Name'
+  # The mail address of a contact.
+  address: 'Mail address'
+  # Stores a new contact.
+  add: 'Add contact'
+  # Stores a changed contact.
+  save: 'Save contact'
+  # Changes a contact.
+  edit: 'Edit'
+  # Forgets a contact.
+  remove: 'Remove'
+  # Stores the sender of the open mail as a contact.
+  keep: 'Add sender to contacts'
+  # Goes back from the contacts to the mails.
+  back: 'Back to mail'
+accounts:
+  # The page of the settings with all accounts.
+  title: 'Mail accounts'
+  # Goes back from one account to all of them.
+  all: 'All accounts'
+  # The heading above the connection of an account.
+  status: 'Status'
+  # Shown while the server answers.
+  connected: 'Connected'
+  # Shown until the server has answered.
+  connecting: 'Connecting…'
+  # Marks the account that new mails come from.
+  standard: 'Default'
+  # Makes new mails come from this account.
+  prefer: 'Use as default'
+account:
+  # The title of the page for an account.
+  title: 'Mail account'
+  # Opens the page of an account.
+  edit: 'Edit account'
+  # The mail address of the account.
+  address: 'Mail address'
+  # The name recipients see.
+  name: 'Your name'
+  # The name for the login at the server.
+  user: 'User name'
+  # The password of the account.
+  password: 'Password'
+  # Explains which password is meant.
+  passwordHint: 'Gmail and others need an app password. Kide stores it encrypted.'
+  # Shown for an account that is set up already.
+  passwordKept: 'Leave it empty to keep the current password.'
+  # The server mails are read from.
+  incoming: 'Incoming server (IMAP)'
+  # The server mails are sent with.
+  outgoing: 'Outgoing server (SMTP)'
+  # The address of a server.
+  host: 'Server'
+  # The port of a server.
+  port: 'Port'
+  # How the connection is encrypted.
+  security: 'Encryption'
+  # Encrypted from the start.
+  tls: 'TLS'
+  # Encrypted after the first greeting.
+  startTls: 'STARTTLS'
+  # The switch for the copy of a sent mail.
+  copy: 'Keep a copy in Sent'
+  # Explains the switch.
+  copyHint: 'Turn this off for Gmail and other servers that do it themselves.'
+  # Tries both servers without storing anything.
+  check: 'Test connection'
+  # The result for a server that works.
+  works: 'Works'
+  # Stores the account.
+  save: 'Save'
+  # Shown after the account was stored.
+  saved: 'The account was saved.'
+  # Removes the account from Kide.
+  remove: 'Remove account'
+  # Shown after the account was removed.
+  removed: 'The account was removed. You can close this tab.'
+  removal:
+    # The question before an account is removed.
+    title: 'Remove this account from Kide?'
+    # Explains the question.
+    detail: 'Kide forgets the password. The mails stay on the server.'
+  # The text that stands at the end of new mails.
+  signature: 'Signature'
+  # Explains where the signature is used.
+  signatureHint: 'Added to new mails and replies.'
+problem:
+  # The server cannot be reached.
+  offline: 'The server cannot be reached.'
+  # The server answers too late.
+  timedOut: 'The server did not answer in time.'
+  # The server offers no encryption.
+  insecure: 'The server offers no secure connection.'
+  # The certificate of the server is not valid.
+  untrusted: 'The certificate of the server is not trusted.'
+  # The user name or the password is wrong.
+  loginFailed: 'The server refused the user name or the password.'
+  # No password is stored.
+  passwordMissing: 'The password is missing. Enter it in the account.'
+  # The password could not be stored.
+  vaultClosed: 'Kide cannot store the password. It is kept until Kide closes.'
+  # The account is gone, its password is not.
+  passwordLeft: 'The account was removed, but its password could not be deleted from the vault.'
+  # The server has too much to do.
+  busy: 'The server is busy. Try again later.'
+  # The mail, the folder or the account is no longer there.
+  gone: 'This is no longer there.'
+  # A mail or a file is too large.
+  tooLarge: 'This is too large.'
+  # The server refuses without a clear reason.
+  refused: 'The server refused this.'
+  # The server accepts none of the recipients.
+  recipientRefused: 'The server refused the recipients. Nothing was sent.'
+  # The mail was sent, but not to everyone.
+  partlyRefused: 'The mail was sent, but the server refused some recipients.'
+  # The connection broke while sending.
+  ambiguous: 'The mail may have been sent. Check Sent before you send it again.'
+  # Nobody is named as a recipient.
+  noRecipient: 'Name at least one recipient.'
+  # An address is not written correctly.
+  invalidAddress: 'One of the addresses is not valid.'
+  # The folder does not exist on the server.
+  noFolder: 'The folder does not exist.'
+  # The mail was sent, but its copy is missing.
+  notCopied: 'The mail was sent, but no copy was stored in Sent.'
+  # The settings could not be written.
+  unsaved: 'This could not be saved.'
+  # The name of a folder cannot be used.
+  invalidFolder: 'This folder name cannot be used.'
+more:
+  # The button that loads older mails.
+  load: 'Load more'
+  # The button that opens a menu with further actions.
+  actions: 'More actions'
+filter:
+  # The button that opens the choice of mails to show.
+  title: 'Filter'
+  # Shows every mail.
+  all: 'All'
+  # Shows the mails that are not read.
+  unread: 'Unread'
+  # Shows the mails with a flag. Also the name of the flag at a mail.
+  flagged: 'Flagged'
+  # Shows the mails with an attachment.
+  attached: 'With attachments'
+  # Explains that the server cannot look for attachments.
+  attachedHint: 'Only mails loaded so far are searched for attachments.'
+  # The switch that puts mails and their answers together.
+  threads: 'Group conversations'
+period:
+  # The heading above the mails of today.
+  today: 'Today'
+  # The heading above the mails of yesterday.
+  yesterday: 'Yesterday'
+  # The heading above the mails of this week.
+  thisWeek: 'This week'
+  # The heading above the mails of last week.
+  lastWeek: 'Last week'
+thread:
+  # Shows all mails of a conversation.
+  expand: 'Show conversation'
+  # Shows only the newest mail of a conversation.
+  collapse: 'Hide conversation'
+folders:
+  # Creates a folder in an account.
+  create: 'New folder'
+  # Creates a folder inside another one.
+  createInside: 'New subfolder'
+  # Confirms the name of a new folder.
+  confirm: 'Create'
+  # The field for the name of a folder.
+  name: 'Folder name'
+  # Gives a folder another name.
+  rename: 'Rename'
+  # Deletes a folder with its mails.
+  delete: 'Delete folder'
+  # Marks every mail of a folder as read.
+  read: 'Mark all as read'
+  deletion:
+    # The question before a folder is gone for good.
+    title: 'Delete this folder for good?'
+    # Explains the question and names the folder.
+    detail: '“{$folder :string}” and all its mails are removed from the server and cannot be restored.'
