@@ -114,6 +114,7 @@ private fun nameOf(capability: String): String {
     val texts = EngineTexts.settings.plugins.capability
     val names = mapOf(
         Capabilities.FILES.name to texts.files,
+        Capabilities.NETWORK.name to texts.network,
         Capabilities.PAGES.name to texts.pages,
         Capabilities.PROJECTS.name to texts.projects,
         Capabilities.SECRETS.name to texts.secrets,

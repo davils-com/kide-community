@@ -244,6 +244,7 @@ settings:
       pages: Agisce sulle pagine di Kide come te
       projects: Legge e scrive nei progetti aperti
       secrets: Conserva le proprie password cifrate
+      network: Si connette ad altri computer tramite la rete
     offer:
       title: 'Installare {$plugin :string} {$version :string}?'
       replace: 'Sostituire {$plugin :string} {$installed :string} con {$version :string}?'

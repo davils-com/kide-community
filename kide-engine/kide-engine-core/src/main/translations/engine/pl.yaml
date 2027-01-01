@@ -244,6 +244,7 @@ settings:
       pages: Działa na stronach Kide tak jak ty
       projects: Odczytuje i zapisuje w otwartych projektach
       secrets: Przechowuje własne hasła w postaci zaszyfrowanej
+      network: Łączy się z innymi komputerami przez sieć
     offer:
       title: 'Zainstalować {$plugin :string} {$version :string}?'
       replace: 'Zastąpić {$plugin :string} {$installed :string} wersją {$version :string}?'

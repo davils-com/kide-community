@@ -244,6 +244,7 @@ settings:
       pages: Bedient die Seiten von Kide wie du
       projects: Liest und schreibt in geöffneten Projekten
       secrets: Bewahrt eigene Passwörter verschlüsselt auf
+      network: Verbindet sich über das Netz mit anderen Rechnern
     offer:
       title: '{$plugin :string} {$version :string} installieren?'
       replace: '{$plugin :string} {$installed :string} durch {$version :string} ersetzen?'

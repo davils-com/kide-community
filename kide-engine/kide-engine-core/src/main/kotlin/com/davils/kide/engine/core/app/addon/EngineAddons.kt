@@ -53,6 +53,7 @@ private const val LOGGER: String = "com.davils.kide"
 
 private val GRANTED: Set<Capability> = setOf(
     Capabilities.FILES,
+    Capabilities.NETWORK,
     Capabilities.PAGES,
     Capabilities.PROJECTS,
     Capabilities.SECRETS,

@@ -365,6 +365,8 @@ settings:
       projects: Reads and writes in open projects
       # What a plugin may do: keep passwords, tokens and keys of its own, encrypted.
       secrets: Keeps its own passwords, encrypted
+      # What a plugin may do: open connections to other computers.
+      network: Connects to other computers over the network
     offer:
       # The title of the question whether a plugin is installed.
       title: 'Install {$plugin :string} {$version :string}?'

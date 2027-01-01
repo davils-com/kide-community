@@ -244,6 +244,7 @@ settings:
       pages: Kide sayfalarında sizin gibi işlem yapar
       projects: Açık projelerde okur ve yazar
       secrets: Kendi parolalarını şifreli olarak saklar
+      network: Ağ üzerinden başka bilgisayarlara bağlanır
     offer:
       title: '{$plugin :string} {$version :string} yüklensin mi?'
       replace: '{$plugin :string} {$installed :string}, {$version :string} ile değiştirilsin mi?'

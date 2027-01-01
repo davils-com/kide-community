@@ -244,6 +244,7 @@ settings:
       pages: Bedient de pagina’s van Kide zoals jij
       projects: Leest en schrijft in geopende projecten
       secrets: Bewaart eigen wachtwoorden versleuteld
+      network: Maakt via het netwerk verbinding met andere computers
     offer:
       title: '{$plugin :string} {$version :string} installeren?'
       replace: '{$plugin :string} {$installed :string} vervangen door {$version :string}?'
