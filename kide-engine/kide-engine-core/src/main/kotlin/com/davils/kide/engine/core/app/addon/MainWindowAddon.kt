@@ -21,38 +21,54 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
-import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
-import com.davils.kide.engine.core.app.addon.project.EngineWindows
+import com.davils.kide.engine.core.app.EngineContainer
+import com.davils.kide.engine.core.app.OnboardingGate
+import com.davils.kide.engine.core.app.addon.project.EngineKinds
+import com.davils.kide.engine.core.app.module.Follower
+import com.davils.kide.engine.core.domain.usecase.onboarding.WatchOnboarding
 import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
-import kotlinx.coroutines.Deferred
+import com.davils.kiro.application.core.domain.invoke
+import com.davils.kiro.application.core.kontext.Kontext
+import com.davils.kontext.core.Container
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val ID: String = "com.davils.kide.main"
 
-internal fun mainWindowAddon(
-    host: Deferred<Host>,
-    menu: EngineMenu,
-): Addon<UnconfiguredBuilder, Unconfigured, EngineMenu> = createAddon(id = ID) {
-    val windows = menu.windows
+internal typealias MainWindowAddon = Addon<UnconfiguredBuilder, Unconfigured, EngineContainer>
+
+internal fun mainWindowAddon(engine: EngineContainer): MainWindowAddon = createAddon(id = ID) {
+    val container = requires(Kontext)
     val navigation = requires(Navigation)
     start {
-        val running = host.await()
-        val router = navigation.get().windows
-        scope.launch { windows.follow() }
-        scope.launch { menu.follow() }
+        val opened = container.get()
+        val router = navigation.get()
+        opened.take(router)
+        engine.open(opened)
+        val running = opened.await<Host>()
+        val kinds = opened.await<EngineKinds>()
+        opened.awaitAll<Follower>().forEach { follower -> scope.launch { follower.follow() } }
         scope.launch {
-            router.awaitEnd(windows)
+            router.windows.awaitEnd(kinds)
             running.scope.launch { val _ = running.stop() }
         }
-        menu
+        engine
     }
 }
 
-private suspend fun WindowRouter.awaitEnd(engine: EngineWindows) {
-    val _ = windows.first { open -> open.any(engine::isMain) }
-    val _ = windows.first { open -> open.none(engine::isMain) }
+private suspend fun Container.take(router: Router) {
+    val _ = declare(router.appearance)
+    val _ = declare(router.themes)
+    val _ = declare(router.windows)
+    val watch = await<WatchOnboarding>()
+    await<OnboardingGate>().tell(watch().current())
+}
+
+private suspend fun WindowRouter.awaitEnd(kinds: EngineKinds) {
+    val _ = windows.first { open -> open.any(kinds::isMain) }
+    val _ = windows.first { open -> open.none(kinds::isMain) }
     val _ = closeAll()
     val _ = windows.first { open -> open.isEmpty() }
 }

@@ -31,12 +31,15 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.kide.engine.core.app.EngineContainer
 import com.davils.kide.engine.core.app.EngineShell
 import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
 import com.davils.kide.engine.core.app.addon.menubar.productFacts
+import com.davils.kide.engine.core.app.addon.project.EngineKinds
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
 import com.davils.kide.engine.core.app.addon.settings.SettingsEntrance
 import com.davils.kide.engine.core.data.repository.OnboardingRepository
+import com.davils.kide.engine.core.fixture.container
 import com.davils.kide.engine.core.presentation.composable.slot.Contribution
 import com.davils.kide.engine.core.presentation.menubar.WindowCommands
 import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
@@ -63,35 +66,32 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private val PATIENCE: Duration = 15.seconds
-private val MAIN: AddonId = AddonId("com.davils.kide.main")
-private val SETTINGS: AddonId = AddonId("com.davils.kide.settings")
-private val CONTRIBUTIONS: AddonId = AddonId("com.davils.kide.contributions")
-private val ONBOARDING: AddonId = AddonId("com.davils.kide.onboarding")
 
+private val MAIN: AddonId = AddonId("com.davils.kide.main")
 internal val Application.windowRouter: WindowRouter
     get() {
         val addons = host.addons
         return addons.find(Navigation).shouldNotBeNull().windows
     }
 
-internal val Application.engineMenu: EngineMenu
+internal val Application.engine: EngineContainer
     get() {
         val addons = host.addons
-        return addons.find(MAIN, EngineMenu::class).shouldNotBeNull()
+        return addons.find(MAIN, EngineContainer::class).shouldNotBeNull()
     }
 
-internal val Application.engineWindows: EngineWindows get() = engineMenu.windows
+internal val Application.engineMenu: EngineMenu get() = container.get()
+
+internal val Application.engineWindows: EngineWindows get() = container.get()
+
+internal val Application.engineKinds: EngineKinds get() = container.get()
 
 internal fun Application.menuBarOf(window: WindowHandle): MenuTree {
     val router = host.addons.find(Navigation).shouldNotBeNull()
     return router.menuOf(window = window, key = Menus.Bar).shouldNotBeNull()
 }
 
-internal val Application.settingsEntrance: SettingsEntrance
-    get() {
-        val addons = host.addons
-        return addons.find(SETTINGS, SettingsEntrance::class).shouldNotBeNull()
-    }
+internal val Application.settingsEntrance: SettingsEntrance get() = container.get()
 
 internal suspend fun Application.awaitWindows(vararg kinds: String): List<WindowHandle> = withTimeout(PATIENCE) {
     windowRouter.windows.first { open -> open.map { window -> window.kind.id } == kinds.toList() }
@@ -102,28 +102,22 @@ internal suspend fun WindowHandle.awaitPage(condition: (Route?) -> Boolean) {
 }
 
 internal suspend fun Application.finishOnboarding(): WindowHandle {
-    val addons = host.addons
     val [start] = awaitWindows(START_WINDOW)
     start.awaitPage { route -> route == OnboardingRoute }
-    val onboarding = addons.find(ONBOARDING, OnboardingRepository::class).shouldNotBeNull()
+    val onboarding = container.get<OnboardingRepository>()
     onboarding.keep()
     onboarding.complete()
     start.awaitPage { route -> route == ProjectsRoute }
     return start
 }
 
-internal val Application.contributions: LiveValue<List<Contribution<*>>>
-    get() {
-        val addons = host.addons
-        @Suppress("UNCHECKED_CAST")
-        return addons.find(CONTRIBUTIONS, LiveValue::class).shouldNotBeNull() as LiveValue<List<Contribution<*>>>
-    }
+internal val Application.contributions: LiveValue<List<Contribution<*>>> get() = container.get()
 
 @OptIn(ExperimentalTestApi::class)
 internal fun Application.showWindow(window: WindowHandle, width: Dp = Dp.Unspecified, test: ComposeUiTest.() -> Unit) {
     val router = host.addons.find(Navigation).shouldNotBeNull()
     val keymap = host.addons.find(Shortcuts).shouldNotBeNull()
-    val commands = WindowCommands(source = engineMenu, details = productFacts(), isNative = false)
+    val commands = WindowCommands(details = productFacts(), isNative = false) { engineMenu }
     runComposeUiTest {
         setContent {
             ApplicationThemeProvider(theme = Theme.dark()) {

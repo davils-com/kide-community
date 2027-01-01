@@ -80,9 +80,10 @@ settings:
     nothing: Ayar bulunamadı
   topic:
     display: Arayüz
+    appearance: Görünüm
     plugins: Eklentiler
   appearance:
-    title: Görünüm
+    title: Genel
     scheme:
       label: Açık veya koyu
       hint: Sistem, işletim sisteminizin ayarını izler.
@@ -102,6 +103,88 @@ settings:
       title: Emin misiniz?
       description: Açık veya koyu seçimi, yazı tipi boyutu ve ölçek, uyguladığınızda varsayılan değerlere döner.
       confirm: Sıfırla
+  themes:
+    title: Temalar
+    light:
+      label: Açık tema
+      hint: Kide açıkken kullanılır.
+      copied: Açık temam
+    dark:
+      label: Koyu tema
+      hint: Kide koyuyken kullanılır.
+      copied: Koyu temam
+    missing: Seçilen tema bulunamıyor. Geri gelene kadar Kide kendi temasını kullanır.
+    available: Kullanılabilir temalar
+    locked: Yöneticiniz kendi temalarınıza izin vermiyor.
+    create: Yeni tema
+    load: İçe aktar
+    choose: Tema seç
+    keep: Temayı kaydet
+    edit: '{$theme :string} temasını düzenle'
+    copy: '{$theme :string} temasını kopyala'
+    save: '{$theme :string} temasını dışa aktar'
+    remove: '{$theme :string} temasını sil'
+    copied: '{$theme :string} (kopya)'
+    used: Kullanılıyor
+    about:
+      light: Açık, {$owner :string}
+      dark: Koyu, {$owner :string}
+    owner:
+      kide: Kide’den
+      plugin: bir eklentiden
+      computer: bu bilgisayardaki herkes için
+      user: sizden
+      administrator: yöneticinizden
+    problem:
+      title: Bu işe yaramadı
+      unreadable: Dosya okunamıyor.
+      tooLarge: Dosya bir tema için çok büyük.
+      newer: Tema daha yeni bir Kide sürümünden geliyor. İçe aktarmak için Kide’yi güncelleyin.
+      invalid: Dosya geçerli bir tema değil.
+      notSaved: Tema kaydedilemedi.
+      notExported: Tema dışa aktarılamadı.
+    editor:
+      back: Tüm temalar
+      name: Ad
+      base: Temel renkler
+      baseHint: Burada belirlemediğiniz her şey diğer renklerden türetilir.
+      terminal: Terminal
+      terminalHint: Kendi değerleri yoksa bu renkler temel renklere uyar.
+      roles: Tek tek renkler
+      rolesHint: Temel renklerin ulaşmadığı her şey için. Adlar temanın dosyasındakilerle aynıdır.
+      reset: '{$color :string} rengini sıfırla'
+      pick: '{$color :string} rengini seç'
+      hex: '{$color :string} için onaltılık değer'
+      weak: '{$color :string} üzerinde zor okunuyor: {$contrast :number maximumFractionDigits=1}’e 1, en az {$required :number maximumFractionDigits=1}’e 1 önerilir.'
+    color:
+      background: Arka plan
+      surface: Yüzeyler
+      sunken: Gömülü yüzeyler
+      text: Metin
+      subtle: İkincil metin
+      border: Kenarlıklar
+      accent: Vurgu
+      onAccent: Vurgu üzerindeki metin
+      info: Bilgi
+      success: Başarı
+      warning: Uyarı
+      critical: Hata
+    terminalColor:
+      background: Arka plan
+      foreground: Metin
+      cursor: İmleç
+      cursorText: İmlecin altındaki metin
+      selection: Seçim
+      selectionText: Seçili metin
+      black: Siyah
+      red: Kırmızı
+      green: Yeşil
+      yellow: Sarı
+      blue: Mavi
+      magenta: Macenta
+      cyan: Camgöbeği
+      white: Beyaz
+      bright: '{$color :string} (parlak)'
   language:
     title: Dil
     label: Uygulamanın dili
@@ -308,3 +391,25 @@ notices:
     unsaved:
       title: Düzen kaydedilmedi
       text: Bu proje bir sonraki başlatmada en son kaydedildiği gibi açılır.
+    newer:
+      title: Düzen daha yeni bir Kide sürümünden geliyor
+      text: Kide onu gösterir, ancak Kide güncellenene kadar değişikliklerini saklamaz.
+  theme:
+    title: '{$theme :string} teması bulunamıyor'
+    text: Geri gelene kadar Kide kendi temasını kullanır. Bir eklentinin teması eklentiyle birlikte geri gelir.
+  file:
+    newer:
+      title: '{$file :string} daha yeni bir Kide sürümünden geliyor'
+      text: Kide dosyayı okur ama değiştirmez. Bu ayarları değiştirmek için Kide’yi güncelle.
+    invalid:
+      title: '{$file :string} bir hata içeriyor'
+      text: Düzeltilene kadar son geçerli değerler veya varsayılanlar geçerlidir. Kide dosyayı olduğu gibi bırakır.
+    refused:
+      title: '{$file :string} bozuktu'
+      text: Kide burada varsayılan değerlerle başlıyor. Eski dosya yenisinin yanında, adında “refused” ile duruyor.
+    unread:
+      title: '{$file :string} okunamıyor'
+      text: Kide burada varsayılan değerleri kullanır ve dosya yeniden okunana kadar değişiklikleri saklamaz.
+
+mock:
+  label: Örnek veriler

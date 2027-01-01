@@ -20,112 +20,39 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
-import com.davils.katalog.directories.StorageDirectories
-import com.davils.kheck.konfig.loggingConfiguration
-import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
-import com.davils.kide.engine.core.app.addon.plugin.PluginsAddon
-import com.davils.kide.engine.core.data.repository.AppearanceRepository
-import com.davils.kide.engine.core.data.repository.DraftRepository
-import com.davils.kide.engine.core.data.repository.LanguageRepository
-import com.davils.kide.engine.core.data.repository.LogRepository
-import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
-import com.davils.kide.engine.core.data.service.AppearanceService
-import com.davils.kide.engine.core.data.service.LanguageService
-import com.davils.kide.engine.core.data.service.draft.AppearanceDraftService
-import com.davils.kide.engine.core.data.service.draft.DraftService
-import com.davils.kide.engine.core.data.service.draft.LanguageDraftService
-import com.davils.kide.engine.core.data.service.draft.LogDraftService
-import com.davils.kide.engine.core.data.service.draft.PluginDraftService
-import com.davils.kide.engine.core.data.service.log.LogService
-import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
-import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
-import com.davils.kide.engine.core.infrastructure.hostLocationOf
+import com.davils.kide.engine.core.app.EngineContainer
+import com.davils.kide.engine.core.app.addon.project.EngineKinds
 import com.davils.kide.engine.core.presentation.window.settings.PluginsRoute
-import com.davils.kide.engine.core.presentation.window.settings.appearanceDestination
-import com.davils.kide.engine.core.presentation.window.settings.guardDraft
-import com.davils.kide.engine.core.presentation.window.settings.languageDestination
-import com.davils.kide.engine.core.presentation.window.settings.logDestination
-import com.davils.kide.engine.core.presentation.window.settings.pluginSettingsDestination
-import com.davils.kide.engine.core.presentation.window.settings.pluginsDestination
 import com.davils.kide.engine.core.presentation.window.settings.settingsMenu
-import com.davils.kide.engine.core.presentation.window.settings.settingsWindow
 import com.davils.kide.engine.core.presentation.window.start.pluginsEntry
 import com.davils.kide.engine.core.presentation.window.start.settingsEntry
-import com.davils.kide.sdk.core.settings.SettingsPages
-import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.WindowKinds
-import com.davils.kiro.application.addon.navigation.stack.EntryContext
-import com.davils.kiro.application.addon.translation.Translation
+import com.davils.kiro.application.addon.navigation.route.Route
 
 private const val ID: String = "com.davils.kide.settings"
 
 private const val FIRST: Int = -1
 
-internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, SettingsEntrance>
+internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, Unit>
 
-internal fun settingsAddon(
-    directories: StorageDirectories,
-    plugins: PluginsAddon,
-    gate: OnboardingGate,
-): SettingsAddon = createAddon(id = ID) {
-    val pages = declare(SettingsPages)
-    val installed = requires(plugins)
-    val configs = requires(Config)
-    val translator = requires(Translation)
-    val router = requires(Navigation)
-    val draft = DraftService()
-    val drafts = DraftRepository(draft)
-    val guard = { context: EntryContext<*> ->
-        context.guardDraft(watchDraft = WatchDraft(drafts), discardDraft = DiscardDraft(drafts))
-    }
-    val appearance = appearanceDestination { context ->
-        guard(context)
-        val service = AppearanceService(router.get().appearance)
-        appearanceControllerOf(AppearanceRepository(AppearanceDraftService(source = service, draft = draft)))
-    }
-    val language = languageDestination { context ->
-        guard(context)
-        val service = LanguageService(translator.get())
-        languageControllerOf(LanguageRepository(LanguageDraftService(source = service, draft = draft)))
-    }
-    val log = logDestination { context ->
-        guard(context)
-        val config = checkNotNull(configs.get().find(loggingConfiguration)) { "The logging has no configuration" }
-        val service = LogService(config = config, locate = directories::hostLocationOf)
-        logControllerOf(LogRepository(LogDraftService(source = service, draft = draft)))
-    }
-    val plugin = pluginsDestination { context ->
-        guard(context)
-        pluginsControllerOf(PluginRepository(PluginDraftService(source = installed.get(), draft = draft)))
-    }
-    val headings = { headingsOf(pages = pages, plugins = installed.get(), translator = translator.get()) }
-    val window = settingsWindow(start = appearance) { windowControllerOf(headings = headings(), draft = drafts) }
-    listOf(appearance, language, log, plugin).forEach { page -> extend(Destinations, page) }
-    val finder = PluginSettingsFinder(
-        pages = pages,
-        configs = configs::get,
-        plugins = { PluginRepository(installed.get()) },
-        draft = draft,
+internal fun settingsAddon(engine: EngineContainer, kinds: EngineKinds): SettingsAddon = createAddon(id = ID) {
+    val _ = requires(Navigation)
+    val pages = kinds.settingsPages
+    val open: suspend (Route?) -> Unit = { route -> engine.get<SettingsEntrance>().open(route) }
+    val menu = settingsMenu(
+        appearance = pages.appearance,
+        themes = pages.themes,
+        language = pages.language,
+        log = pages.log,
+        plugins = pages.plugins,
     )
-    val settings = pluginSettingsDestination(titleOf = finder::titleOf) { context ->
-        guard(context)
-        val found = checkNotNull(finder.find(context.route.plugin)) { "The plugin has no settings" }
-        pluginSettingsControllerOf(found)
-    }
-    extend(Destinations, settings)
-    val menu = settingsMenu(appearance = appearance, language = language, log = log, plugins = plugin)
+    pages.all.forEach { page -> extend(Destinations, page) }
     extend(MenuEntries, menu, order = FIRST)
-    val entrance = SettingsEntrance(
-        gate = gate,
-        window = window,
-        windows = { router.get().windows },
-        findHeadings = headings,
-    )
-    extend(MenuEntries, pluginsEntry { entrance.open(PluginsRoute) }, order = FIRST)
-    extend(MenuEntries, settingsEntry { entrance.open() }, order = FIRST)
-    extend(WindowKinds, window)
-    start { entrance }
+    extend(MenuEntries, pluginsEntry { open(PluginsRoute) }, order = FIRST)
+    extend(MenuEntries, settingsEntry { open(null) }, order = FIRST)
+    extend(WindowKinds, kinds.settings)
+    start { }
 }

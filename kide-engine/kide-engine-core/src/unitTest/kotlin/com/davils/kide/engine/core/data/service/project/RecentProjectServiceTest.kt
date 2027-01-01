@@ -16,6 +16,7 @@
 
 package com.davils.kide.engine.core.data.service.project
 
+import com.davils.kide.engine.core.data.service.state.StateFaults
 import com.davils.kide.engine.core.fixture.fileOrNull
 import com.davils.kide.engine.core.fixture.project.projectsOf
 import com.davils.kide.engine.core.fixture.project.tree
@@ -41,7 +42,7 @@ private const val BROKEN: String = "projects: ["
 
 private suspend fun recentIn(root: File, block: suspend (RecentProjectService) -> Unit) {
     withFiles(root) { files, scope ->
-        val store = RecentProjectStore.opened(files = files, scope = scope, log = ProjectLog(Logger.None))
+        val store = RecentProjectStore.opened(files = files, scope = scope, faults = StateFaults(Logger.None))
         block(RecentProjectService(store = store, states = ProjectStates(files)))
     }
 }
@@ -107,7 +108,7 @@ class RecentProjectServiceTest : FunSpec({
                 val opening = projectsOf(files, scope).open(work.path)
                 val opened = opening.getOrNull().shouldNotBeNull()
                 val states = ProjectStates(files)
-                val store = RecentProjectStore.opened(files = files, scope = scope, log = ProjectLog(Logger.None))
+                val store = RecentProjectStore.opened(files = files, scope = scope, faults = StateFaults(Logger.None))
                 val recent = RecentProjectService(store = store, states = states)
                 recent.put(path = opened.path, name = opened.name)
                 root.resolve("$STATES/${opened.key}").exists() shouldBe true
@@ -150,7 +151,7 @@ class RecentProjectServiceTest : FunSpec({
                 recent.names() shouldBe listOf("B")
             }
             val beside = list.parentFile.listFiles().orEmpty()
-            val aside = beside.filter { file -> "corrupt" in file.name }
+            val aside = beside.filter { file -> "refused" in file.name }
             aside.map(File::readText) shouldBe listOf(BROKEN)
         }
 

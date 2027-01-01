@@ -69,6 +69,18 @@ class AppearanceServiceTest : FunSpec({
             }
         }
 
+        test("keeps a theme for each appearance") {
+            running(tempdir()) { application ->
+                val addons = application.host.addons
+                val router = addons.find(Navigation).shouldNotBeNull()
+                val look = AppearanceService(router.appearance)
+                look.writeTheme(isDark = true, id = "night") shouldBe true
+                look.writeTheme(isDark = false, id = "day") shouldBe true
+                val record = look.records.changes.first { found -> found.lightTheme == "day" }
+                record.darkTheme shouldBe "night"
+            }
+        }
+
         test("writes the changed value alone") {
             val root = tempdir()
             running(root) { application -> application.look().choose(FontSize(points = 18)) shouldBe true }

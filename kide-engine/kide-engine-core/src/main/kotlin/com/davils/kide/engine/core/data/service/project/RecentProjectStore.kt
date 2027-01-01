@@ -18,14 +18,15 @@ package com.davils.kide.engine.core.data.service.project
 
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
+import com.davils.kide.engine.core.data.dto.file.FileFaultRecord
 import com.davils.kide.engine.core.data.dto.project.RecentProjectsRecord
+import com.davils.kide.engine.core.data.service.state.StateFaults
+import com.davils.kide.engine.core.data.service.state.StateOpener
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.application.core.domain.asLiveValue
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.konfig.store.Config
-import com.davils.konfig.store.OnCorrupt
-import com.davils.konfig.store.Opening
 import com.davils.konfig.store.configStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,18 +34,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private const val ID: String = "projects"
-private val definition: ConfigDefinition<RecentProjectsRecord> = configuration(id = ID)
+private val definition: ConfigDefinition<RecentProjectsRecord> = configuration(id = "projects")
 private val ROOT: Path = Path.parse("state://")
 
 internal class RecentProjectStore private constructor(
     private val config: Config<RecentProjectsRecord>?,
     private val history: ProjectHistory,
+    found: RecentProjectsRecord,
 ) {
     val isKept: Boolean get() = config != null
 
     private val turn: Mutex = Mutex()
-    private val unkept: MutableStateFlow<RecentProjectsRecord> = MutableStateFlow(RecentProjectsRecord())
+    private val unkept: MutableStateFlow<RecentProjectsRecord> = MutableStateFlow(found)
 
     val value: LiveValue<RecentProjectsRecord> = (config?.value ?: unkept).asLiveValue()
 
@@ -57,18 +58,22 @@ internal class RecentProjectStore private constructor(
     }
 
     companion object {
-        suspend fun opened(files: FileSystem, scope: CoroutineScope, log: ProjectLog): RecentProjectStore {
+        suspend fun opened(files: FileSystem, scope: CoroutineScope, faults: StateFaults): RecentProjectStore {
             val recent = ProjectStates(files).recent
             val store = configStore(scope) {
                 history { isEnabled = false }
                 inFiles(fileSystem = files, root = ROOT, state = recent)
             }
-            val opening = store.open(definition) { onCorrupt = OnCorrupt.Quarantine }
-            val config = (opening as? Opening.Opened)?.config
-            if (config == null) log.unlisted("$opening")
-            val history = ProjectHistory(files = files, place = recent.child(ID))
+            val opener = StateOpener(definition = definition, files = files)
+            val opening = opener.open(store = store, root = ROOT)
+            opening.fault?.let { fault ->
+                faults.tell(FileFaultRecord(file = "${opener.placeIn(ROOT)}", fault = fault))
+            }
+            val config = opening.config?.takeIf { found -> found.isWritable }
+            val history = ProjectHistory(files = files, place = recent.child(definition.id))
             if (config != null) history.forget()
-            return RecentProjectStore(config = config, history = history)
+            val found = opening.value ?: RecentProjectsRecord()
+            return RecentProjectStore(config = config, history = history, found = found)
         }
     }
 }

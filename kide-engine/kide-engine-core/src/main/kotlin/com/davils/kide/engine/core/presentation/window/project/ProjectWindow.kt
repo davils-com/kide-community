@@ -32,6 +32,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowOrigin
+import com.davils.kiro.application.addon.navigation.window.WindowStore
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
 import com.davils.kiro.ui.components.docking.layout.DockEdge
@@ -45,11 +46,13 @@ internal val PROJECT_WINDOW_SIZE: DpSize = DpSize(width = 1280.dp, height = 860.
 internal fun projectWindow(
     home: Destination<HomeRoute, *>,
     layoutOf: (key: String) -> WorkspaceStore?,
+    sizeOf: (key: String) -> WindowStore?,
     create: (key: String, window: WindowHandle) -> ProjectController,
 ): WindowKind<ProjectController> = windowKind(id = PROJECT_WINDOW) {
     closing = WindowClosing.Children
     origin = WindowOrigin.State
-    memory = WindowMemory.Forget
+    memory = WindowMemory.Size
+    store { controller -> sizeOf(controller.key) }
     start(home)
     menus(Menus.Main, Menus.Bar)
     workspace {

@@ -16,7 +16,7 @@
 
 package com.davils.kide.engine.core.data.service.plugin
 
-import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
+import com.davils.kide.engine.core.app.EngineOptions
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.domain.model.Setting
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
@@ -273,7 +273,7 @@ class PluginServiceTest : FunSpec({
             val archives = PluginArchives.create()
             val lines = listOf("blockedPlugins: [${PluginArchives.NOTE}]", "unsigned: false")
             val shared = tempdir().enforcing(name = POLICY, text = policyOf(archives.authority, lines))
-            val options = PluginOptions(isUnsignedAllowed = true)
+            val options = EngineOptions(isUnsignedAllowed = true)
             running(root = tempdir(), shared = shared, options = options) { application ->
                 val plugins = application.plugins
                 plugins.overview.current().unsigned shouldBe UnsignedPlugins(choice = Setting(false, isEnforced = true))
@@ -360,7 +360,7 @@ class PluginServiceTest : FunSpec({
     context("the start of Kide") {
         test("takes unsigned plugins with its switch only") {
             val archives = PluginArchives.create()
-            running(tempdir(), options = PluginOptions(isUnsignedAllowed = true)) { application ->
+            running(tempdir(), options = EngineOptions(isUnsignedAllowed = true)) { application ->
                 val plugins = application.plugins
                 plugins.install(archive = archives.unsigned(), isTrusting = false) shouldBe null
                 plugins.only().publisher shouldBe null
@@ -371,7 +371,7 @@ class PluginServiceTest : FunSpec({
             val root = tempdir()
             val archives = PluginArchives.create()
             running(root) { application -> application.plugins.trusting(archives.signed()) shouldBe null }
-            running(root, options = PluginOptions(isSafeMode = true)) { application ->
+            running(root, options = EngineOptions(isSafeMode = true)) { application ->
                 val plugins = application.plugins
                 plugins.overview.current().isSafeMode shouldBe true
                 plugins.await { found -> found.isNotEmpty() }.single().status shouldBe PluginStatus.Waiting

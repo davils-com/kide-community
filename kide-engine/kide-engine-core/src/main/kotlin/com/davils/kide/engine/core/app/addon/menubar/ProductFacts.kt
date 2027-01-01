@@ -25,8 +25,8 @@ private fun factOf(vararg names: String): String {
     return values.joinToString(separator = " ")
 }
 
-internal fun productFacts(): ProductDetails = ProductDetails(
-    name = "${Product.NAME} ${Product.edition.label}",
+internal fun productFacts(edition: String = Product.edition.label): ProductDetails = ProductDetails(
+    name = "${Product.NAME} $edition",
     version = RELEASE,
     java = factOf("java.vm.name", "java.runtime.version"),
     system = factOf("os.name", "os.version", "os.arch"),

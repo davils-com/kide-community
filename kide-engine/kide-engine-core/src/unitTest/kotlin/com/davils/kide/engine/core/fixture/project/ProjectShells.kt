@@ -29,12 +29,12 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import com.davils.kide.engine.core.app.EngineShell
-import com.davils.kide.engine.core.app.addon.project.homeControllerOf
-import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.mock.project.ProjectMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.repository.project.ProjectRepository
+import com.davils.kide.engine.core.fixture.controller.homeControllerOf
+import com.davils.kide.engine.core.fixture.controller.pluginsControllerOf
 import com.davils.kide.engine.core.fixture.draft.DRAFT
 import com.davils.kide.engine.core.fixture.draft.DraftRoute
 import com.davils.kide.engine.core.fixture.draft.draftPage
@@ -101,7 +101,7 @@ internal suspend fun shownProject(
         val home = homeDestination(titleOf = { "Nori" }) { context ->
             homeControllerOf(key = context.route.project, projects = projects)
         }
-        val kind = projectWindow(home = home, layoutOf = { null }) { found, _ ->
+        val kind = projectWindow(home = home, layoutOf = { null }, sizeOf = { null }) { found, _ ->
             parts.controllerOf(key = found, projects = projects)
         }
         val navigation = testNavigation(scope) {

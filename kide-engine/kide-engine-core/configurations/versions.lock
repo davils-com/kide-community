@@ -1,0 +1,10 @@
+# The frozen versions of the configuration catalog: the SHA-256 of the normalized schema of every exported version, without description, title, examples, $comment and deprecated.
+# Each line reads <id> <version> <sha256>. A released version never changes; never edit this file.
+format 1
+menu 1 2cc76b01f7b3c10cc946aea9e011ab42634318d72264ed883358e2d6253b4bd9
+onboarding 1 64eaddc235451c40d5ef9d68c9bf7b1022d57828872f57904c6b8ecf1d9827a9
+plugins 1 fd110e590ad977cb02a5ef507a418c57609cff90295c52d60fefc826af61f927
+project 1 d2b5585717b292c0174a666a174493a4fff711c90e6a1232490eddb0649f9911
+projects 1 3f0b229f4de33cc265f3a69f0817da18bda2f042cd8f7d4a10cb169b8c2a4aea
+window 1 2472b647a5d80f2afea45a5c97a680771078538411c4e17f549caaf989287a1e
+windows 1 e1356f263f794adefcaad6d7aafb0f69e469608adececc449402c8c897388d24

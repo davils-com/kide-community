@@ -18,10 +18,8 @@ package com.davils.kide.engine.core.presentation.window
 
 import androidx.compose.runtime.Composable
 import com.davils.kide.engine.core.presentation.composable.icon
-import com.davils.kide.engine.core.resources.Res
-import com.davils.kide.engine.core.resources.phoenix
+import com.davils.kide.engine.core.presentation.composable.logo.kideLogo
 import com.davils.kiro.ui.window.WindowOptions
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
-internal fun engineWindowOptions(): WindowOptions = WindowOptions(icon = painterResource(Res.drawable.phoenix))
+internal fun engineWindowOptions(): WindowOptions = WindowOptions(icon = kideLogo())

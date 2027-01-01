@@ -88,7 +88,7 @@ private suspend fun described(
         val navigation = testNavigation(scope) {
             windows(DeskWindow)
             destinations(Desk, SearchTool)
-            menus(EngineMenuBar(source = source, isNative = isNative).describe())
+            menus(EngineMenuBar(isNative) { source }.describe())
         }
         val window = navigation.awaitWindow(DeskWindow)
         source.window = window

@@ -32,9 +32,9 @@ import com.davils.kide.engine.core.fixture.project.awaitText
 import com.davils.kide.engine.core.fixture.project.awaitWindows
 import com.davils.kide.engine.core.fixture.project.countOf
 import com.davils.kide.engine.core.fixture.project.createProject
-import com.davils.kide.engine.core.fixture.project.engineWindows
+import com.davils.kide.engine.core.fixture.project.engine
+import com.davils.kide.engine.core.fixture.project.engineKinds
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
-import com.davils.kide.engine.core.fixture.project.settingsEntrance
 import com.davils.kide.engine.core.fixture.project.viewOf
 import com.davils.kide.engine.core.fixture.running
 import com.davils.kide.engine.core.fixture.scoped
@@ -72,10 +72,15 @@ private suspend fun Application.openNote(work: File): WindowHandle {
 }
 
 @OptIn(ExperimentalTestApi::class)
-private suspend fun Application.showBar(window: WindowHandle, title: String, test: ComposeUiTest.() -> Unit) {
+private suspend fun Application.showBar(
+    window: WindowHandle,
+    title: String,
+    isMocked: Boolean = false,
+    test: ComposeUiTest.() -> Unit,
+) {
     scoped { scope ->
         val session = LiveSession(application = this, scope = scope)
-        val bars = EngineTitleBar(windows = engineWindows, onSettings = { settingsEntrance.open() })
+        val bars = EngineTitleBar(engine = engine, kinds = engineKinds, isMocked = isMocked)
         runComposeUiTest {
             setContent {
                 ApplicationThemeProvider(theme = Theme.dark()) {
@@ -110,7 +115,7 @@ class EngineTitleBarTest : FunSpec({
         test("of a project shows its name once and leads to the palette, the notices and the settings") {
             running(tempdir()) { application ->
                 val window = application.openNote(tempdir())
-                val controller = application.engineWindows.controllerOf(window).shouldNotBeNull()
+                val controller = application.engineKinds.controllerOf(window).shouldNotBeNull()
                 application.showBar(window = window, title = PROJECT) {
                     awaitText(PROJECT)
                     countOf(PROJECT) shouldBe 1
@@ -155,6 +160,13 @@ class EngineTitleBarTest : FunSpec({
                     choose("Back to the project")
                 }
                 application.awaitWindows(PROJECT_WINDOW) shouldBe listOf(window)
+            }
+        }
+
+        test("of every window says when Kide shows sample data") {
+            running(tempdir()) { application ->
+                val start = application.finishOnboarding()
+                application.showBar(window = start, title = TITLE, isMocked = true) { awaitText("Sample data") }
             }
         }
 

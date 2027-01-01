@@ -1,0 +1,8 @@
+$version: 1
+policy:
+  publishers:
+    - 7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730
+  blockedPlugins:
+    - com.acme.games
+  userTrust: false
+  unsigned: false

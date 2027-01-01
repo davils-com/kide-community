@@ -25,8 +25,8 @@ import com.davils.kide.engine.core.fixture.menubar.texts
 import com.davils.kide.engine.core.fixture.project.awaitPage
 import com.davils.kide.engine.core.fixture.project.awaitWindows
 import com.davils.kide.engine.core.fixture.project.createProject
+import com.davils.kide.engine.core.fixture.project.engineKinds
 import com.davils.kide.engine.core.fixture.project.engineMenu
-import com.davils.kide.engine.core.fixture.project.engineWindows
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
 import com.davils.kide.engine.core.fixture.project.menuBarOf
 import com.davils.kide.engine.core.fixture.running
@@ -112,7 +112,7 @@ class EngineMenuTest : FunSpec({
                 val window = application.createProject(NORI, work, application.finishOnboarding())
                 menu.windowOf(window.pages) shouldBe window
                 menu.isMenuOpen(window).current() shouldBe true
-                application.engineWindows.hasMenuBar(window) shouldBe true
+                application.engineKinds.hasMenuBar(window) shouldBe true
                 val addons = application.host.addons
                 val projects = addons.find(AddonId(Projects.ADDON), Projects::class).shouldNotBeNull()
                 projects.of(window).current()?.name shouldBe NORI
@@ -121,7 +121,7 @@ class EngineMenuTest : FunSpec({
                 projects.of(settings).current() shouldBe null
                 menu.isMenuOpen(settings).current() shouldBe false
                 menu.projectOf(settings).current() shouldBe null
-                application.engineWindows.hasMenuBar(settings) shouldBe false
+                application.engineKinds.hasMenuBar(settings) shouldBe false
                 "$menu" shouldBe "EngineMenu"
             }
         }

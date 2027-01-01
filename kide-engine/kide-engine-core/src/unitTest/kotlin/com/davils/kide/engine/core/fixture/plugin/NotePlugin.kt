@@ -22,6 +22,7 @@ import com.davils.kide.sdk.core.Menus
 import com.davils.kide.sdk.core.menubar.MenuBarSection
 import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kide.sdk.core.service.currentService
 import com.davils.kide.sdk.core.settings.SettingsOption
 import com.davils.kide.sdk.core.slot.Slots
 import com.davils.kiro.application.addon.navigation.menu.Badge
@@ -42,6 +43,7 @@ internal class NotePlugin : Plugin<Note>({
         }
         choice(NoteSettings::size, label = Message.of("Size"), options = Sizes) { value -> copy(size = value) }
     }
+    services { single(close = Pin::close) { Pin(color = "pin") } }
     start {
         val config = settings.get()
         val _ = files.write(data.resolve("note.txt"), manifest.id.value.encodeToByteString())
@@ -56,7 +58,7 @@ internal class NotePlugin : Plugin<Note>({
         title = Message.of("Pinboard"),
         icon = IconKey("activity"),
         badge = { flowOf(Badge.Dot) },
-    ) { note -> BasicText("${note.text} pin") }
+    ) { note -> BasicText("${note.text} ${currentService<Pin>().color}") }
     menu(Menus.Main) { item(page) }
     projectTemplate(id = "notes", title = Message.of("Notes")) { note ->
         text(path = "notes/$name.md", text = note.text)

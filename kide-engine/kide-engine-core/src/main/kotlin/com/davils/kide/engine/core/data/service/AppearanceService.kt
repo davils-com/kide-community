@@ -41,6 +41,13 @@ internal class AppearanceService(private val state: AppearanceState) : Appearanc
 
     override suspend fun writeInterfaceScale(scale: Float): Boolean =
         state.change { appearance -> appearance.copy(interfaceScale = scale) }
+
+    override suspend fun writeTheme(isDark: Boolean, id: String?): Boolean = state.change { appearance ->
+        when (isDark) {
+            true -> appearance.copy(darkTheme = id)
+            false -> appearance.copy(lightTheme = id)
+        }
+    }
 }
 
 private fun recordOf(appearance: Appearance, enforcement: AppearanceEnforcement): AppearanceRecord = AppearanceRecord(
@@ -50,4 +57,9 @@ private fun recordOf(appearance: Appearance, enforcement: AppearanceEnforcement)
     isTextScaleEnforced = enforcement.isTextScaleEnforced,
     isInterfaceScaleEnforced = enforcement.isInterfaceScaleEnforced,
     isModeEnforced = enforcement.isModeEnforced,
+    lightTheme = appearance.lightTheme,
+    darkTheme = appearance.darkTheme,
+    isLightThemeEnforced = enforcement.isLightThemeEnforced,
+    isDarkThemeEnforced = enforcement.isDarkThemeEnforced,
+    areOwnThemesAllowed = appearance.areOwnThemesAllowed,
 )

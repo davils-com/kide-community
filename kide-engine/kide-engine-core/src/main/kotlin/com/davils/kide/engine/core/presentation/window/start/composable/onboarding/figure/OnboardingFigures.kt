@@ -19,14 +19,12 @@ package com.davils.kide.engine.core.presentation.window.start.composable.onboard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
+import com.davils.kide.engine.core.presentation.composable.logo.kideLogo
 import com.davils.kide.engine.core.presentation.composable.phoenix.Silhouette
 import com.davils.kide.engine.core.presentation.composable.phoenix.silhouetteOf
 import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingState
 import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingStep
-import com.davils.kide.engine.core.resources.Res
-import com.davils.kide.engine.core.resources.phoenix
 import com.davils.kiro.ui.motion.art.swarm.SwarmFigure
-import org.jetbrains.compose.resources.painterResource
 
 internal class OnboardingFigures(silhouette: Silhouette) {
     val phoenix: SwarmFigure = phoenixFigure(silhouette)
@@ -53,6 +51,6 @@ internal class OnboardingFigures(silhouette: Silhouette) {
 
 @Composable
 internal fun rememberOnboardingFigures(): OnboardingFigures {
-    val painter = painterResource(Res.drawable.phoenix)
+    val painter = kideLogo()
     return remember(painter) { OnboardingFigures(silhouetteOf(painter)) }
 }

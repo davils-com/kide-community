@@ -30,6 +30,7 @@ import com.davils.kide.engine.core.fixture.project.TAB
 import com.davils.kide.engine.core.fixture.project.awaitText
 import com.davils.kide.engine.core.fixture.project.awaitWindows
 import com.davils.kide.engine.core.fixture.project.createProject
+import com.davils.kide.engine.core.fixture.project.engineKinds
 import com.davils.kide.engine.core.fixture.project.engineWindows
 import com.davils.kide.engine.core.fixture.project.finishOnboarding
 import com.davils.kide.engine.core.fixture.project.showWindow
@@ -58,7 +59,7 @@ private const val NORI: String = "Nori"
 private const val NOTE: String = "Note"
 private const val PINNED: String = "first pin"
 private const val CONTENT: String = "first"
-private const val KEPT: String = "workspace.layout"
+private const val KEPT: String = "workspace.yaml"
 private const val PATIENCE: Long = 10_000L
 
 private suspend fun Application.installNote(archives: PluginArchives) {
@@ -162,14 +163,14 @@ class ProjectWorkspaceTest : FunSpec({
                 val window = application.createProject(NORI, tempdir(), application.finishOnboarding())
                 application.openNote(window)
                 val part = application.popOut(window)
-                val windows = application.engineWindows
-                windows.isMain(part) shouldBe false
-                windows.controllerOf(part) shouldBe windows.controllerOf(window)
+                val kinds = application.engineKinds
+                kinds.isMain(part) shouldBe false
+                kinds.controllerOf(part) shouldBe kinds.controllerOf(window)
                 application.showWindow(part) {
                     awaitText(CONTENT)
                     onAllNodes(TAB).assertCountEquals(0)
                 }
-                windows.close(window)
+                application.engineWindows.close(window)
                 val _ = application.awaitWindows(START_WINDOW)
             }
         }
@@ -204,14 +205,14 @@ class ProjectWorkspaceTest : FunSpec({
             kept.writeText("broken")
             running(root) { application ->
                 val window = application.reopen()
-                val controller = application.engineWindows.controllerOf(window).shouldNotBeNull()
+                val controller = application.engineKinds.controllerOf(window).shouldNotBeNull()
                 val state = withTimeout(10.seconds) {
                     controller.state.first { state -> state.project?.layoutProblem != null }
                 }
                 state.project?.layoutProblem shouldBe LayoutProblem.Refused
                 window.tabs() shouldBe emptyList()
                 application.told.map { notice -> notice.source } shouldBe listOf(NORI)
-                val aside = root.fileOrNull("workspace.refused").shouldNotBeNull()
+                val aside = root.fileOrNull("workspace.refused.yaml").shouldNotBeNull()
                 aside.readText() shouldBe "broken"
             }
         }

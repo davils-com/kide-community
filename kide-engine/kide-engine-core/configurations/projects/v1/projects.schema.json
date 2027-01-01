@@ -1,0 +1,48 @@
+{
+    "$defs": {
+        "com.davils.kide.engine.core.data.dto.project.RecentProjectRecord": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "opened": {
+                    "type": "string"
+                },
+                "path": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "path",
+                "name",
+                "opened"
+            ],
+            "type": "object"
+        },
+        "com.davils.kide.engine.core.data.dto.project.RecentProjectsRecord": {
+            "properties": {
+                "location": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                },
+                "projects": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.project.RecentProjectRecord"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.project.RecentProjectsRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

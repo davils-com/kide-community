@@ -36,10 +36,12 @@ import com.davils.kiro.ui.core.translation.text
 private fun <T> LiveValue<T>.collectAsState(): State<T> = changes.collectAsState(initial = current())
 
 internal class WindowCommands(
-    private val source: MenuBarSource,
     private val details: ProductDetails,
     private val isNative: Boolean,
+    find: () -> MenuBarSource,
 ) {
+    private val source: MenuBarSource by lazy(find)
+
     val about: AboutState = AboutState()
 
     @Composable

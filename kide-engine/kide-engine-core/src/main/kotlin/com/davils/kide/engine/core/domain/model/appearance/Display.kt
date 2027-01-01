@@ -23,4 +23,7 @@ internal data class Display(
     val scheme: Setting<ColorScheme>,
     val fontSize: Setting<FontSize>,
     val interfaceScale: Setting<InterfaceScale>,
+    val lightTheme: Setting<String?> = Setting(null),
+    val darkTheme: Setting<String?> = Setting(null),
+    val areOwnThemesAllowed: Boolean = true,
 ) : DomainModel

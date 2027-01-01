@@ -27,7 +27,9 @@ import com.davils.kide.engine.core.data.dto.project.ProjectFault
 import com.davils.kide.engine.core.data.dto.project.ProjectPlanRecord
 import com.davils.kide.engine.core.data.dto.project.ProjectRecord
 import com.davils.kide.engine.core.data.dto.project.TemplateRecord
+import com.davils.kide.engine.core.data.service.window.WindowSizes
 import com.davils.kide.engine.core.data.source.project.ProjectSource
+import com.davils.kide.engine.core.data.source.project.ProjectWindowSource
 import com.davils.kide.engine.core.infrastructure.existingDirectoryOf
 import com.davils.kide.engine.core.infrastructure.stableKey
 import com.davils.kide.sdk.core.project.Project
@@ -36,6 +38,8 @@ import com.davils.kide.sdk.core.project.template.ProjectFile
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
+import com.davils.kiro.application.addon.navigation.window.WindowStore
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
 import com.davils.kiro.application.core.data.Service
 import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.application.core.domain.asLiveValue
@@ -85,14 +89,16 @@ internal class ProjectService(
     private val files: FileSystem,
     private val project: ProjectFiles,
     private val menus: ProjectMenus,
+    private val sizes: WindowSizes,
+    private val layouts: ProjectLayouts,
     private val offered: LiveValue<List<ProjectTemplate>>,
     private val log: ProjectLog,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ProjectSource,
+    ProjectWindowSource,
     Projects,
     Service {
     private val writer: ProjectWriter = ProjectWriter(files = files, project = project, dispatcher = dispatcher)
-    private val states: ProjectStates = ProjectStates(files)
     private val turn: Mutex = Mutex()
     private val looking: Mutex = Mutex()
     private val kept: MutableStateFlow<List<ProjectRecord>> = MutableStateFlow(emptyList())
@@ -108,6 +114,8 @@ internal class ProjectService(
     override val open: StateFlow<List<Project>> = shared.asStateFlow()
 
     override val focused: StateFlow<Project?> = worked.asStateFlow()
+
+    override val startSize: WindowStore get() = sizes.start
 
     override fun of(window: WindowHandle): LiveValue<Project?> {
         val shown = window.workspace?.owner ?: window
@@ -164,20 +172,22 @@ internal class ProjectService(
         }
     }
 
-    suspend fun check() {
+    override suspend fun check() {
         looking.withLock { kept.value.forEach { record -> check(record) } }
     }
 
-    fun layoutOf(key: String): ProjectLayout = ProjectLayout(files = files, directory = states.placeOf(key)) { fault ->
+    override fun sizeOf(key: String): WindowStore = sizes.of(key)
+
+    override fun layoutOf(key: String): WorkspaceStore = layouts.of(key) { fault ->
         change(key) { record -> record.copy(layoutFault = fault) }
         log.arranged(key = key, fault = fault)
     }
 
-    fun focus(key: String?) {
+    override fun focus(key: String?) {
         worked.value = projectOf(key) ?: return
     }
 
-    fun show(window: WindowId, key: String) {
+    override fun show(window: WindowId, key: String) {
         places.update { known -> known + (window to key) }
     }
 

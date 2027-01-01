@@ -80,9 +80,10 @@ settings:
     nothing: Nessuna impostazione trovata
   topic:
     display: Interfaccia
+    appearance: Aspetto
     plugins: Plugin
   appearance:
-    title: Aspetto
+    title: Generale
     scheme:
       label: Chiaro o scuro
       hint: Sistema segue l’impostazione del sistema operativo.
@@ -102,6 +103,88 @@ settings:
       title: Vuoi continuare?
       description: Il tema chiaro o scuro, la dimensione del testo e la scala tornano ai valori predefiniti quando applichi le modifiche.
       confirm: Ripristina
+  themes:
+    title: Temi
+    light:
+      label: Tema chiaro
+      hint: Usato quando Kide è chiaro.
+      copied: Il mio tema chiaro
+    dark:
+      label: Tema scuro
+      hint: Usato quando Kide è scuro.
+      copied: Il mio tema scuro
+    missing: Il tema scelto manca. Finché non torna, Kide usa il proprio.
+    available: Temi disponibili
+    locked: L’amministrazione non consente temi personali.
+    create: Nuovo tema
+    load: Importa
+    choose: Scegli un tema
+    keep: Salva il tema
+    edit: Modifica {$theme :string}
+    copy: Copia {$theme :string}
+    save: Esporta {$theme :string}
+    remove: Elimina {$theme :string}
+    copied: '{$theme :string} (copia)'
+    used: In uso
+    about:
+      light: Chiaro, {$owner :string}
+      dark: Scuro, {$owner :string}
+    owner:
+      kide: di Kide
+      plugin: di un plugin
+      computer: per tutti su questo computer
+      user: tuo
+      administrator: dell’amministrazione
+    problem:
+      title: Non ha funzionato
+      unreadable: Il file non è leggibile.
+      tooLarge: Il file è troppo grande per un tema.
+      newer: Il tema proviene da una versione più recente di Kide. Aggiorna Kide per importarlo.
+      invalid: Il file non è un tema valido.
+      notSaved: Non è stato possibile salvare il tema.
+      notExported: Non è stato possibile esportare il tema.
+    editor:
+      back: Tutti i temi
+      name: Nome
+      base: Colori di base
+      baseHint: Ciò che non imposti qui deriva dagli altri colori.
+      terminal: Terminale
+      terminalHint: Senza valori propri, questi colori si abbinano ai colori di base.
+      roles: Colori singoli
+      rolesHint: Per tutto ciò che i colori di base non raggiungono. I nomi sono quelli del file del tema.
+      reset: Ripristina {$color :string}
+      pick: Scegli {$color :string}
+      hex: Valore esadecimale di {$color :string}
+      weak: 'Difficile da leggere su {$color :string}: {$contrast :number maximumFractionDigits=1} a 1, si consiglia almeno {$required :number maximumFractionDigits=1} a 1.'
+    color:
+      background: Sfondo
+      surface: Superfici
+      sunken: Superfici incassate
+      text: Testo
+      subtle: Testo secondario
+      border: Bordi
+      accent: Accento
+      onAccent: Testo sull’accento
+      info: Informazione
+      success: Riuscita
+      warning: Avviso
+      critical: Errore
+    terminalColor:
+      background: Sfondo
+      foreground: Testo
+      cursor: Cursore
+      cursorText: Testo sotto il cursore
+      selection: Selezione
+      selectionText: Testo selezionato
+      black: Nero
+      red: Rosso
+      green: Verde
+      yellow: Giallo
+      blue: Blu
+      magenta: Magenta
+      cyan: Ciano
+      white: Bianco
+      bright: '{$color :string} (brillante)'
   language:
     title: Lingua
     label: Lingua dell’applicazione
@@ -308,3 +391,25 @@ notices:
     unsaved:
       title: La disposizione non è stata salvata
       text: Al prossimo avvio, questo progetto si apre come è stato salvato l’ultima volta.
+    newer:
+      title: La disposizione proviene da una versione più recente di Kide
+      text: Kide la mostra, ma non conserva le tue modifiche finché Kide non viene aggiornato.
+  theme:
+    title: Il tema {$theme :string} manca
+    text: Finché non torna, Kide usa il proprio. Il tema di un plugin torna con il plugin.
+  file:
+    newer:
+      title: '{$file :string} proviene da una versione più recente di Kide'
+      text: Kide legge il file, ma non lo modifica. Aggiorna Kide per cambiare queste impostazioni.
+    invalid:
+      title: '{$file :string} contiene un errore'
+      text: Finché non viene corretto, valgono gli ultimi valori validi o quelli predefiniti. Kide lascia il file com’è.
+    refused:
+      title: '{$file :string} era danneggiato'
+      text: Qui Kide riparte dai valori predefiniti. Il vecchio file si trova accanto al nuovo, con «refused» nel nome.
+    unread:
+      title: '{$file :string} non è leggibile'
+      text: Qui Kide usa i valori predefiniti e non conserva modifiche finché il file non è di nuovo leggibile.
+
+mock:
+  label: Dati di esempio

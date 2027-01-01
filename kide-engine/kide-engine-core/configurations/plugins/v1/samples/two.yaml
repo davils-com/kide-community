@@ -1,0 +1,13 @@
+$version: 1
+installed:
+  com.acme.git:
+    version: 1.2.0
+    digest: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+  com.acme.notes:
+    version: 0.3.1
+    digest: 60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752
+    publisher: 7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730
+    enabled: false
+publishers:
+  7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730: Acme
+unsigned: true

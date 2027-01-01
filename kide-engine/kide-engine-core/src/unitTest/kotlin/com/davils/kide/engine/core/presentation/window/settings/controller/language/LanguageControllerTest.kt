@@ -16,10 +16,10 @@
 
 package com.davils.kide.engine.core.presentation.window.settings.controller.language
 
-import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.repository.LanguageRepository
+import com.davils.kide.engine.core.fixture.controller.languageControllerOf
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kide.engine.core.texts.EngineLanguages
 import io.kotest.core.spec.style.FunSpec

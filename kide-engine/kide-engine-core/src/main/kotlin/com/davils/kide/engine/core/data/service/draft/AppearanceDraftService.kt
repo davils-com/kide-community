@@ -28,6 +28,10 @@ private const val TEXT_SCALE: String = "textScale"
 
 private const val INTERFACE_SCALE: String = "interfaceScale"
 
+private const val LIGHT_THEME: String = "lightTheme"
+
+private const val DARK_THEME: String = "darkTheme"
+
 internal class AppearanceDraftService(private val source: AppearanceSource, draft: DraftService) :
     AppearanceSource,
     Service {
@@ -47,4 +51,12 @@ internal class AppearanceDraftService(private val source: AppearanceSource, draf
         drafted.write(name = INTERFACE_SCALE, save = { source.writeInterfaceScale(scale) }) { record ->
             record.copy(interfaceScale = scale)
         }
+
+    override suspend fun writeTheme(isDark: Boolean, id: String?): Boolean {
+        val save: suspend () -> Boolean = { source.writeTheme(isDark = isDark, id = id) }
+        return when (isDark) {
+            true -> drafted.write(name = DARK_THEME, save = save) { record -> record.copy(darkTheme = id) }
+            false -> drafted.write(name = LIGHT_THEME, save = save) { record -> record.copy(lightTheme = id) }
+        }
+    }
 }

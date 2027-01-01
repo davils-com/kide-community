@@ -16,22 +16,16 @@
 
 package com.davils.kide.engine.core.data.service
 
-import com.davils.kaddon.core.addon.AddonId
 import com.davils.kide.engine.core.data.repository.OnboardingRepository
+import com.davils.kide.engine.core.fixture.container
 import com.davils.kide.engine.core.fixture.running
 import com.davils.kiro.application.core.Application
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 
-private val ONBOARDING: AddonId = AddonId("com.davils.kide.onboarding")
-
-private fun Application.setup(): OnboardingRepository {
-    val addons = host.addons
-    return addons.find(ONBOARDING, OnboardingRepository::class).shouldNotBeNull()
-}
+private fun Application.setup(): OnboardingRepository = container.get()
 
 class OnboardingServiceTest : FunSpec({
     context("the end of the setup") {

@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowOrigin
+import com.davils.kiro.application.addon.navigation.window.WindowStore
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.window.ChromeWindowState
@@ -42,11 +43,13 @@ internal val START_WINDOW_SIZE: DpSize = DpSize(width = 1280.dp, height = 720.dp
 internal fun startWindow(
     projects: Destination<ProjectsRoute, *>,
     onboardingDue: StateFlow<Boolean>,
+    sizes: () -> WindowStore?,
 ): WindowKind<NoController> = windowKind(id = START_WINDOW) {
     instances = WindowInstances.Single
     closing = WindowClosing.Children
     origin = WindowOrigin.State
-    memory = WindowMemory.Forget
+    memory = WindowMemory.Size
+    store { _ -> sizes() }
     start(projects, ProjectsRoute)
     redirectWhen(condition = onboardingDue, to = OnboardingRoute)
 }

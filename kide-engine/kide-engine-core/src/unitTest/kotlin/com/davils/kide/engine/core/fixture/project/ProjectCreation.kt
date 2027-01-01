@@ -16,13 +16,13 @@
 
 package com.davils.kide.engine.core.fixture.project
 
-import com.davils.kide.engine.core.app.addon.project.newProjectControllerOf
 import com.davils.kide.engine.core.data.dto.project.NewProjectRecord
 import com.davils.kide.engine.core.data.dto.project.TemplateRecord
 import com.davils.kide.engine.core.data.mock.project.ProjectMock
 import com.davils.kide.engine.core.data.mock.project.RecentProjectMock
 import com.davils.kide.engine.core.data.repository.project.ProjectRepository
 import com.davils.kide.engine.core.data.repository.project.RecentProjectRepository
+import com.davils.kide.engine.core.fixture.controller.newProjectControllerOf
 import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectController
 import com.davils.kore.core.outcome.failureOrNull
 import java.util.concurrent.atomic.AtomicInteger

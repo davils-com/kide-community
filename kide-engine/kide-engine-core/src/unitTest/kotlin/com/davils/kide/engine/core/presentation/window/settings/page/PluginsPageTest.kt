@@ -45,7 +45,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.dto.plugin.UnsignedRecord
@@ -54,6 +53,7 @@ import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.fixture.Dragged
 import com.davils.kide.engine.core.fixture.PingCandidate
 import com.davils.kide.engine.core.fixture.PingRecord
+import com.davils.kide.engine.core.fixture.controller.pluginsControllerOf
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme

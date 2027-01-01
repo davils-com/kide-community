@@ -16,7 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.window.settings.controller.appearance
 
-import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
@@ -24,6 +23,7 @@ import com.davils.kide.engine.core.domain.model.appearance.ColorScheme
 import com.davils.kide.engine.core.domain.model.appearance.FontSize
 import com.davils.kide.engine.core.domain.model.appearance.InterfaceScale
 import com.davils.kide.engine.core.domain.usecase.appearance.ResetDisplay
+import com.davils.kide.engine.core.fixture.controller.appearanceControllerOf
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.application.core.domain.invoke
 import io.kotest.core.spec.style.FunSpec

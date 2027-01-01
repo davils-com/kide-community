@@ -25,10 +25,12 @@ private const val ROOT: String = "com.davils.kide.engine.core"
 
 private val OUTSIDE: Set<String> = setOf("", "resources", "texts")
 
+private val WRITERS: Set<String> = setOf("data.service.plugin.PluginStore", "data.service.project.ProjectWriter")
+
 class ArchitectureTest : FunSpec({
     context("the layers of the engine") {
         test("hold only their types and know only what they may") {
-            val check = ArchitectureCheck(root = ROOT, anchor = Product::class, outside = OUTSIDE)
+            val check = ArchitectureCheck(root = ROOT, anchor = Product::class, outside = OUTSIDE, writers = WRITERS)
             check.violations() shouldBe emptyList()
         }
     }

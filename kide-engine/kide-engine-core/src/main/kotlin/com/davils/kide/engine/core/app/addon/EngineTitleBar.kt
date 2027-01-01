@@ -16,7 +16,11 @@
 
 package com.davils.kide.engine.core.app.addon
 
+import com.davils.kide.engine.core.app.EngineContainer
+import com.davils.kide.engine.core.app.addon.project.EngineKinds
 import com.davils.kide.engine.core.app.addon.project.EngineWindows
+import com.davils.kide.engine.core.app.addon.settings.SettingsEntrance
+import com.davils.kide.engine.core.presentation.composable.MockBadge
 import com.davils.kide.engine.core.presentation.composable.SettingsButton
 import com.davils.kide.engine.core.presentation.window.project.composable.ProjectMenu
 import com.davils.kide.engine.core.presentation.window.project.composable.ReturnButton
@@ -31,11 +35,13 @@ import com.davils.kiro.ui.window.titlebar.WindowTitle
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
 
 internal class EngineTitleBar(
-    private val windows: EngineWindows,
-    private val onSettings: suspend DesktopSession.() -> Unit,
+    private val engine: EngineContainer,
+    private val kinds: EngineKinds,
+    private val isMocked: Boolean = false,
 ) {
     fun fill(bar: WindowTitleBarScope, session: DesktopSession, window: WindowHandle, title: String) {
-        val controller = windows.controllerOf(window)
+        val controller = kinds.controllerOf(window)
+        if (isMocked) bar.end { MockBadge() }
         val name = controller?.run { state.value.project?.name }
         if (title != name) bar.center { WindowTitle(title) }
         if (controller == null) return
@@ -51,6 +57,8 @@ internal class EngineTitleBar(
         window: WindowHandle,
         controller: ProjectController,
     ) {
+        val windows = engine.get<EngineWindows>()
+        val settings = engine.get<SettingsEntrance>()
         start {
             ProjectMenu(
                 controller = controller,
@@ -61,7 +69,7 @@ internal class EngineTitleBar(
         end {
             PaletteButton(onClick = { controller.showPalette(isShown = true) })
             NoticeBell(controller)
-            SettingsButton(onClick = { session.launch(onSettings) })
+            SettingsButton(onClick = { session.launch { settings.open() } })
         }
     }
 }

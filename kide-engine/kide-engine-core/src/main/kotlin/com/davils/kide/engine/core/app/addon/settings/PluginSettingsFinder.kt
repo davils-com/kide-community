@@ -17,37 +17,23 @@
 package com.davils.kide.engine.core.app.addon.settings
 
 import com.davils.kaddon.core.addon.AddonId
-import com.davils.kaddon.core.extension.Extensions
-import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
+import com.davils.kide.engine.core.app.addon.plugin.PluginSettingsPages
 import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
 import com.davils.kide.engine.core.data.service.draft.DraftService
 import com.davils.kide.engine.core.data.service.draft.PluginSettingsDraftService
 import com.davils.kide.engine.core.data.service.plugin.PluginSettingsService
-import com.davils.kide.sdk.core.settings.SettingsPage
-import com.davils.kiro.application.addon.config.Configs
-import com.davils.kiro.translation.core.message.Message
+import com.davils.kide.engine.core.domain.usecase.plugin.ChangePluginSettings
+import com.davils.kide.engine.core.domain.usecase.plugin.WatchPluginSettings
+import com.davils.kide.engine.core.presentation.window.settings.controller.plugin.PluginSettingsController
 
-internal class PluginSettingsFinder(
-    private val pages: Extensions<SettingsPage<*>>,
-    private val configs: () -> Configs,
-    private val plugins: () -> PluginRepository,
-    private val draft: DraftService,
-) {
-    fun find(plugin: AddonId): PluginSettingsRepository<*>? {
-        val found = pages.values.value.find { page -> page.value.plugin == plugin } ?: return null
-        return repositoryOf(found.value)
-    }
+internal class PluginSettingsFinder(private val pages: PluginSettingsPages, private val draft: DraftService) {
+    fun find(plugin: AddonId): PluginSettingsController<*>? = pages.find(plugin)?.let { found -> controllerOf(found) }
 
-    fun titleOf(plugin: AddonId): Message? {
-        val repository = find(plugin) ?: return null
-        val settings = repository.settings.current()
-        return settings.title
-    }
-
-    private fun <T> repositoryOf(page: SettingsPage<T>): PluginSettingsRepository<T>? {
-        val config = configs().find(page.definition) ?: return null
-        val icons = plugins().icons()
-        val service = PluginSettingsService(page = page, config = config, icon = icons[page.plugin.value])
-        return PluginSettingsRepository(PluginSettingsDraftService(source = service, draft = draft))
+    private fun <T> controllerOf(service: PluginSettingsService<T>): PluginSettingsController<T> {
+        val repository = PluginSettingsRepository(PluginSettingsDraftService(source = service, draft = draft))
+        return PluginSettingsController(
+            watchSettings = WatchPluginSettings(repository),
+            changeSettings = ChangePluginSettings(repository),
+        )
     }
 }

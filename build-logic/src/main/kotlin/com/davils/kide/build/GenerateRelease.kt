@@ -30,6 +30,9 @@ abstract class GenerateRelease : DefaultTask() {
     abstract val release: Property<String>
 
     @get:Input
+    abstract val tagged: Property<Boolean>
+
+    @get:Input
     abstract val packageName: Property<String>
 
     @get:OutputDirectory
@@ -40,6 +43,11 @@ abstract class GenerateRelease : DefaultTask() {
         val path = packageName.get().replace(oldChar = '.', newChar = '/')
         val file = directory.file("$path/Release.kt").get().asFile
         file.parentFile.mkdirs()
-        file.writeText("package ${packageName.get()}\n\ninternal const val RELEASE: String = \"${release.get()}\"\n")
+        val lines = listOf(
+            "package ${packageName.get()}",
+            "internal const val RELEASE: String = \"${release.get()}\"",
+            "internal const val IS_RELEASE: Boolean = ${tagged.get()}",
+        )
+        file.writeText(lines.joinToString(separator = "\n\n", postfix = "\n"))
     }
 }

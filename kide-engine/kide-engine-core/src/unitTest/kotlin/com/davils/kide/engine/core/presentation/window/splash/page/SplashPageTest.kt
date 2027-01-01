@@ -53,12 +53,12 @@ private val splash: Splash = Splash(
 @OptIn(ExperimentalTestApi::class)
 class SplashPageTest : FunSpec({
     context("the page of the splash screen") {
-        test("shows the phoenix, the name, the edition, the vendor, the copyright and the running step") {
+        test("shows the logo of the vendor, the name, the edition, the vendor, the copyright and the running step") {
             val controller = SplashController(TestSplashContext(splash = splash))
             started(controller) {
                 runComposeUiTest {
                     setContent { ApplicationThemeProvider(theme = Theme.dark()) { SplashPage(controller) } }
-                    onNodeWithContentDescription(Product.NAME).assertIsDisplayed()
+                    onNodeWithContentDescription(Product.VENDOR).assertIsDisplayed()
                     listOf(Product.NAME, "Community", Product.VENDOR, COPYRIGHT, STEP).forEach { text ->
                         onNodeWithText(text).assertIsDisplayed()
                     }

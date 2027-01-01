@@ -1,0 +1,9 @@
+$version: 1
+location: /home/ada/Projects
+projects:
+  - path: /home/ada/Projects/nori
+    name: nori
+    opened: 2026-12-30T17:32:05.482913Z
+  - path: /srv/work/plant control
+    name: Plant control
+    opened: 2026-12-28T08:00:00Z

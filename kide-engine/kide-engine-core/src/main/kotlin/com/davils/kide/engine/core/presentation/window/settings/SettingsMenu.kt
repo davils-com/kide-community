@@ -28,6 +28,9 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 private val Display: SettingsTopic =
     SettingsTopic(id = "display", title = EngineTexts.settings.topic.display, icon = IconKey("monitor"))
 
+private val Appearance: SettingsTopic =
+    SettingsTopic(id = "appearance", title = EngineTexts.settings.topic.appearance, icon = IconKey("palette"))
+
 private val Plugins: SettingsTopic = SettingsTopic(
     id = SettingsTopic.Plugins.id,
     title = EngineTexts.settings.topic.plugins,
@@ -36,12 +39,16 @@ private val Plugins: SettingsTopic = SettingsTopic(
 
 internal fun settingsMenu(
     appearance: Destination<*, *>,
+    themes: Destination<*, *>,
     language: Destination<*, *>,
     log: Destination<*, *>,
     plugins: Destination<*, *>,
 ): Menu = menu(Menus.Settings) {
     topic(Display) {
-        item(destination = appearance, icon = IconKey("palette"))
+        topic(Appearance) {
+            item(destination = appearance, icon = IconKey("sliders-horizontal"))
+            item(destination = themes, icon = IconKey("swatch-book"))
+        }
         item(destination = language, icon = IconKey("languages"))
     }
     item(destination = log, icon = IconKey("scroll-text"))

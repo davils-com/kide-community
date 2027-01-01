@@ -16,7 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.window.settings
 
-import com.davils.kide.engine.core.app.addon.settings.windowControllerOf
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.mock.HeadingMock
 import com.davils.kide.engine.core.data.repository.DraftRepository
@@ -24,6 +23,7 @@ import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.service.draft.AppearanceDraftService
 import com.davils.kide.engine.core.data.service.draft.DraftService
 import com.davils.kide.engine.core.fixture.EnglishHeadings
+import com.davils.kide.engine.core.fixture.controller.windowControllerOf
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kide.engine.core.presentation.window.settings.controller.search.betterThan
 import com.davils.kide.engine.core.presentation.window.settings.controller.search.shownOn

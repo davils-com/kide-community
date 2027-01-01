@@ -45,29 +45,32 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
-import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
-import com.davils.kide.engine.core.app.addon.settings.logControllerOf
-import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
-import com.davils.kide.engine.core.app.addon.settings.windowControllerOf
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.mock.HeadingMock
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.mock.LogMock
+import com.davils.kide.engine.core.data.mock.ThemeMock
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.DraftRepository
 import com.davils.kide.engine.core.data.repository.HeadingRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
+import com.davils.kide.engine.core.data.repository.ThemeRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.service.draft.AppearanceDraftService
 import com.davils.kide.engine.core.data.service.draft.DraftService
 import com.davils.kide.engine.core.domain.usecase.draft.DiscardDraft
 import com.davils.kide.engine.core.domain.usecase.draft.WatchDraft
 import com.davils.kide.engine.core.fixture.EnglishHeadings
+import com.davils.kide.engine.core.fixture.controller.appearanceControllerOf
+import com.davils.kide.engine.core.fixture.controller.languageControllerOf
+import com.davils.kide.engine.core.fixture.controller.logControllerOf
+import com.davils.kide.engine.core.fixture.controller.pluginsControllerOf
+import com.davils.kide.engine.core.fixture.controller.themesControllerOf
+import com.davils.kide.engine.core.fixture.controller.windowControllerOf
 import com.davils.kide.engine.core.fixture.scoped
 import com.davils.kide.engine.core.presentation.window.settings.SettingsWindowController
 import com.davils.kide.engine.core.presentation.window.settings.appearanceDestination
@@ -78,8 +81,11 @@ import com.davils.kide.engine.core.presentation.window.settings.logDestination
 import com.davils.kide.engine.core.presentation.window.settings.pluginsDestination
 import com.davils.kide.engine.core.presentation.window.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.window.settings.settingsWindow
+import com.davils.kide.engine.core.presentation.window.settings.themesDestination
 import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
+import com.davils.kiro.application.addon.navigation.menu.Menu
+import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHost
@@ -118,6 +124,10 @@ private val language = languageDestination {
 
 private val plugins = pluginsDestination { pluginsControllerOf(PluginRepository(PluginMock())) }
 
+private val themes = themesDestination {
+    themesControllerOf(ThemeRepository(ThemeMock()), AppearanceRepository(AppearanceMock()))
+}
+
 private val log = logDestination {
     logControllerOf(LogRepository(LogMock(LogRecord(level = LogLevel.Info, file = null))))
 }
@@ -126,6 +136,9 @@ private fun windowController(draft: DraftService = DraftService()): SettingsWind
     headings = HeadingRepository(HeadingMock(EnglishHeadings)),
     draft = DraftRepository(draft),
 )
+
+private fun menuOf(appearance: Destination<*, *>): Menu =
+    settingsMenu(appearance = appearance, themes = themes, language = language, log = log, plugins = plugins)
 
 private fun draftedAppearance(source: AppearanceMock, draft: DraftService) = appearanceDestination { context ->
     val drafts = DraftRepository(draft)
@@ -145,8 +158,8 @@ private suspend fun showingSettings(
         val kind = settingsWindow(start = appearance) { windowController(draft) }
         val navigation = testNavigation(scope = scope, host = { install(Shortcuts) }) {
             windows(kind)
-            destinations(appearance, language, log, plugins)
-            menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
+            destinations(appearance, themes, language, log, plugins)
+            menus(menuOf(appearance))
         }
         val window = navigation.awaitWindow(kind)
         val addons = navigation.host.addons
@@ -191,8 +204,8 @@ class EngineShellTest : FunSpec({
                 val kind = settingsWindow(start = appearance) { windowController() }
                 val navigation = testNavigation(scope) {
                     windows(kind)
-                    destinations(appearance, language, log, plugins)
-                    menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
+                    destinations(appearance, themes, language, log, plugins)
+                    menus(menuOf(appearance))
                 }
                 val window = navigation.awaitWindow(kind)
                 runComposeUiTest {
@@ -216,8 +229,8 @@ class EngineShellTest : FunSpec({
                 val kind = settingsWindow(start = appearance) { windowController() }
                 val navigation = testNavigation(scope) {
                     windows(kind)
-                    destinations(appearance, language, log, plugins)
-                    menus(settingsMenu(appearance = appearance, language = language, log = log, plugins = plugins))
+                    destinations(appearance, themes, language, log, plugins)
+                    menus(menuOf(appearance))
                 }
                 val window = navigation.awaitWindow(kind)
                 runComposeUiTest {

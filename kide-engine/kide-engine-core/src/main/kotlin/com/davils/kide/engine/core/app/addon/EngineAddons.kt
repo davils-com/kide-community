@@ -21,36 +21,37 @@ import com.davils.kaddon.core.HostBuilder
 import com.davils.kaddon.core.service.Capability
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
+import com.davils.kide.engine.core.app.EngineContainer
+import com.davils.kide.engine.core.app.EngineOptions
+import com.davils.kide.engine.core.app.OnboardingGate
 import com.davils.kide.engine.core.app.addon.log.logging
-import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
-import com.davils.kide.engine.core.app.addon.notice.noticesAddon
-import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
-import com.davils.kide.engine.core.app.addon.onboarding.onboardingAddon
-import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
-import com.davils.kide.engine.core.app.addon.plugin.PluginPages
-import com.davils.kide.engine.core.app.addon.plugin.contributionsAddon
-import com.davils.kide.engine.core.app.addon.plugin.pluginsAddon
-import com.davils.kide.engine.core.app.addon.project.EngineAccess
-import com.davils.kide.engine.core.app.addon.project.EngineWindows
+import com.davils.kide.engine.core.app.addon.project.EngineKinds
 import com.davils.kide.engine.core.app.addon.project.projectsAddon
-import com.davils.kide.engine.core.app.addon.project.recentProjectsAddon
 import com.davils.kide.engine.core.app.addon.settings.settingsAddon
-import com.davils.kide.engine.core.domain.model.product.Product
+import com.davils.kide.engine.core.app.module.EnginePlatform
+import com.davils.kide.engine.core.app.module.engineModule
+import com.davils.kide.engine.core.app.module.platformModule
 import com.davils.kide.sdk.core.Capabilities
+import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.FileSystemBuilder
+import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.ProcessBuilder
+import com.davils.kiro.application.addon.translation.Translation
+import com.davils.kiro.application.core.kontext.Kontext
 import kotlinx.coroutines.Deferred
+
+private const val LOGGER: String = "com.davils.kide"
 
 private val GRANTED: Set<Capability> = setOf(Capabilities.FILES, Capabilities.PAGES, Capabilities.PROJECTS)
 
 internal fun HostBuilder.engineAddons(
     host: Deferred<Host>,
-    options: PluginOptions = PluginOptions(),
+    options: EngineOptions = EngineOptions(),
     process: ProcessBuilder.() -> Unit = {},
     files: FileSystemBuilder.() -> Unit = {},
-    places: StorageDirectories = directories { application = Product.ID },
+    places: StorageDirectories = directories { application = options.application },
 ) {
     grants { _, capability -> capability in GRANTED }
     logging()
@@ -59,41 +60,27 @@ internal fun HostBuilder.engineAddons(
     config()
     translation()
     shortcuts()
+    val engine = EngineContainer()
     val gate = OnboardingGate()
-    val projects = projectsAddon()
-    val recent = recentProjectsAddon()
-    val onboarding = onboardingAddon(gate)
-    val running = RunningAddons(host)
-    val plugins = pluginsAddon(host = host, options = options)
-    val notices = noticesAddon(projects = projects, plugins = plugins)
-    val settings = settingsAddon(directories = places, plugins = plugins, gate = gate)
-    val access = EngineAccess(
-        running = running,
-        projectsAddon = projects,
-        recentAddon = recent,
-        onboardingAddon = onboarding,
-        noticesAddon = notices,
-        settingsAddon = settings,
-    )
-    val windows = EngineWindows(access = access, onboardingDue = gate.due)
-    install(projects)
-    install(recent)
-    install(onboarding)
-    val contributions = contributionsAddon(plugins)
-    val pages = PluginPages(
-        findContributions = { running.of(contributions) },
-        findPlugins = { running.of(plugins) },
-        findHandles = { running.of(notices).plugins },
-        onNotice = { notice, plugin ->
-            running.of(notices).service.show(notice = notice, source = plugin?.name, plugin = plugin?.id)
-        },
-    )
-    val menu = EngineMenu(access = access, windows = windows, gate = gate)
-    navigation(settings = settings, windows = windows, plugins = pages, menu = menu)
-    install(plugins)
-    install(contributions)
-    install(notices)
-    install(settings)
-    install(mainWindowAddon(host = host, menu = menu))
-    desktop(settings = settings, gate = gate)
+    val kinds = EngineKinds(engine = engine, gate = gate)
+    container(EnginePlatform(host = host, options = options, places = places, gate = gate, kinds = kinds))
+    navigation(engine = engine, kinds = kinds, options = options)
+    install(projectsAddon())
+    install(settingsAddon(engine = engine, kinds = kinds))
+    install(mainWindowAddon(engine))
+    desktop(engine = engine, gate = gate, options = options)
+}
+
+private fun HostBuilder.container(platform: EnginePlatform) {
+    val points = pointsAddon()
+    install(points)
+    install(Kontext) {
+        profile = platform.options.profile
+        modules(platformModule(platform), engineModule)
+        bind(points)
+        bind(FileSystem)
+        bind(Config)
+        bind(Translation)
+        bind(Logging) { logging -> val _ = declare(logging.logger(LOGGER)) }
+    }
 }

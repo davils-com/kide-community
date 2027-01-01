@@ -19,14 +19,17 @@ package com.davils.kide.engine.core.fixture
 import com.davils.kaddon.core.Host
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
+import com.davils.kide.engine.core.app.EngineOptions
 import com.davils.kide.engine.core.app.addon.engineAddons
-import com.davils.kide.engine.core.app.addon.plugin.PluginOptions
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kiro.application.addon.process.jvm
 import com.davils.kiro.application.core.Application
+import com.davils.kiro.application.core.kontext.Kontext
 import com.davils.kiro.application.testing.testApplication
 import com.davils.knot.testing.RecordingShutdownRuntime
+import com.davils.kontext.core.Container
 import com.davils.kore.core.outcome.failureOrNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -37,11 +40,17 @@ internal fun placesIn(root: File): StorageDirectories = directories {
     portableRoot = hostPathOf(root)
 }
 
+internal val Application.container: Container
+    get() {
+        val addons = host.addons
+        return addons.find(Kontext).shouldNotBeNull()
+    }
+
 internal fun engineIn(
     scope: CoroutineScope,
     root: File,
     shared: File? = null,
-    options: PluginOptions = PluginOptions(),
+    options: EngineOptions = EngineOptions(),
 ): Application {
     val host = CompletableDeferred<Host>()
     val application = testApplication(scope) {
@@ -62,7 +71,7 @@ internal fun engineIn(
 internal suspend fun running(
     root: File,
     shared: File? = null,
-    options: PluginOptions = PluginOptions(),
+    options: EngineOptions = EngineOptions(),
     block: suspend (Application) -> Unit,
 ) {
     scoped { scope ->

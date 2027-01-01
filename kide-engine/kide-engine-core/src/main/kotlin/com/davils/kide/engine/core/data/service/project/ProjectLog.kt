@@ -59,13 +59,6 @@ internal class ProjectLog(private val logger: Logger) {
         }
     }
 
-    fun unlisted(reason: String) {
-        logger.warn {
-            field(name = "reason", value = reason)
-            "The list of the last projects cannot be kept"
-        }
-    }
-
     private fun write(message: String, key: String?, fault: ProjectFault?) {
         val level = LogLevel.Warn.takeIf { fault != null } ?: LogLevel.Info
         logger.log(level) {

@@ -89,7 +89,7 @@ private suspend fun commanded(
         val window = navigation.awaitWindow(DeskWindow)
         val addons = navigation.host.addons
         val keymap = addons.find(Shortcuts).shouldNotBeNull()
-        val commands = WindowCommands(source = source, details = DETAILS, isNative = isNative)
+        val commands = WindowCommands(details = DETAILS, isNative = isNative) { source }
         val found = mutableListOf<ShortcutRunner>()
         runComposeUiTest {
             setContent {

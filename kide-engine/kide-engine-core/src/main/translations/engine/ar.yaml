@@ -80,9 +80,10 @@ settings:
     nothing: لم يُعثر على أي إعداد
   topic:
     display: الواجهة
+    appearance: المظهر
     plugins: الإضافات
   appearance:
-    title: المظهر
+    title: عام
     scheme:
       label: فاتح أو داكن
       hint: يتبع خيار النظام إعداد نظام التشغيل.
@@ -102,6 +103,88 @@ settings:
       title: هل أنت متأكد؟
       description: سيعود اختيار الفاتح أو الداكن وحجم الخط والمقياس إلى القيم الافتراضية بمجرد تطبيق التغييرات.
       confirm: إعادة التعيين
+  themes:
+    title: السمات
+    light:
+      label: السمة الفاتحة
+      hint: تُستخدم عندما يكون Kide فاتحًا.
+      copied: سمتي الفاتحة
+    dark:
+      label: السمة الداكنة
+      hint: تُستخدم عندما يكون Kide داكنًا.
+      copied: سمتي الداكنة
+    missing: السمة المختارة غير موجودة. يستخدم Kide سمته الخاصة حتى تعود.
+    available: السمات المتاحة
+    locked: لا يسمح المسؤول بسمات خاصة بك.
+    create: سمة جديدة
+    load: استيراد
+    choose: اختيار سمة
+    keep: حفظ السمة
+    edit: تعديل {$theme :string}
+    copy: نسخ {$theme :string}
+    save: تصدير {$theme :string}
+    remove: حذف {$theme :string}
+    copied: '{$theme :string} (نسخة)'
+    used: مستخدمة
+    about:
+      light: فاتحة، {$owner :string}
+      dark: داكنة، {$owner :string}
+    owner:
+      kide: من Kide
+      plugin: من إضافة
+      computer: للجميع على هذا الحاسوب
+      user: منك
+      administrator: من المسؤول
+    problem:
+      title: لم ينجح ذلك
+      unreadable: لا يمكن قراءة الملف.
+      tooLarge: الملف أكبر من أن يكون سمة.
+      newer: السمة من إصدار أحدث من Kide. حدّث Kide لاستيرادها.
+      invalid: الملف ليس سمة صالحة.
+      notSaved: تعذّر حفظ السمة.
+      notExported: تعذّر تصدير السمة.
+    editor:
+      back: كل السمات
+      name: الاسم
+      base: الألوان الأساسية
+      baseHint: ما لا تحدده هنا يُشتق من الألوان الأخرى.
+      terminal: الطرفية
+      terminalHint: من دون قيم خاصة تتوافق هذه الألوان مع الألوان الأساسية.
+      roles: ألوان منفردة
+      rolesHint: لكل ما لا تصل إليه الألوان الأساسية. الأسماء هي نفسها في ملف السمة.
+      reset: إعادة تعيين {$color :string}
+      pick: اختيار {$color :string}
+      hex: القيمة السداسية العشرية لـ {$color :string}
+      weak: 'صعب القراءة على {$color :string}: {$contrast :number maximumFractionDigits=1} إلى 1، ويُنصح بما لا يقل عن {$required :number maximumFractionDigits=1} إلى 1.'
+    color:
+      background: الخلفية
+      surface: الأسطح
+      sunken: الأسطح الغائرة
+      text: النص
+      subtle: النص الثانوي
+      border: الحدود
+      accent: لون التمييز
+      onAccent: النص على لون التمييز
+      info: معلومة
+      success: نجاح
+      warning: تحذير
+      critical: خطأ
+    terminalColor:
+      background: الخلفية
+      foreground: النص
+      cursor: المؤشر
+      cursorText: النص تحت المؤشر
+      selection: التحديد
+      selectionText: النص المحدد
+      black: أسود
+      red: أحمر
+      green: أخضر
+      yellow: أصفر
+      blue: أزرق
+      magenta: أرجواني
+      cyan: سماوي
+      white: أبيض
+      bright: '{$color :string} (فاتح)'
   language:
     title: اللغة
     label: لغة التطبيق
@@ -308,3 +391,25 @@ notices:
     unsaved:
       title: لم يُحفظ الترتيب
       text: عند التشغيل التالي، يُفتح هذا المشروع كما حُفظ آخر مرة.
+    newer:
+      title: الترتيب من إصدار أحدث من Kide
+      text: يعرضه Kide، لكنه لا يحفظ تغييراتك إلى أن يُحدَّث Kide.
+  theme:
+    title: السمة {$theme :string} غير موجودة
+    text: يستخدم Kide سمته الخاصة حتى تعود. سمة الإضافة تعود مع الإضافة.
+  file:
+    newer:
+      title: '{$file :string} من إصدار أحدث من Kide'
+      text: يقرأ Kide الملف لكنه لا يغيّره. حدّث Kide لتغيير هذه الإعدادات.
+    invalid:
+      title: '{$file :string} يحتوي على خطأ'
+      text: إلى أن يُصحَّح، تسري آخر القيم الصالحة أو القيم الافتراضية. يترك Kide الملف كما هو.
+    refused:
+      title: '{$file :string} كان تالفًا'
+      text: يبدأ Kide هنا بالقيم الافتراضية. يوجد الملف القديم بجانب الجديد وفي اسمه «refused».
+    unread:
+      title: '{$file :string} لا يمكن قراءته'
+      text: يستخدم Kide هنا القيم الافتراضية ولا يحفظ أي تغييرات إلى أن يصبح الملف قابلًا للقراءة.
+
+mock:
+  label: بيانات تجريبية

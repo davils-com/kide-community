@@ -16,48 +16,21 @@
 
 package com.davils.kide.engine.core.fixture
 
-import com.davils.kaddon.core.addon.AddonId
-import com.davils.kide.engine.core.app.addon.notice.RunningNotices
 import com.davils.kide.engine.core.app.addon.plugin.PluginPages
 import com.davils.kide.engine.core.data.dto.notice.NoticeRecord
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
-import com.davils.kide.engine.core.data.source.plugin.PluginSource
+import com.davils.kide.engine.core.data.service.notice.NoticeService
 import com.davils.kide.engine.core.domain.model.plugin.InstalledPlugin
-import com.davils.kide.engine.core.fixture.project.contributions
 import com.davils.kiro.application.core.Application
-import io.kotest.matchers.nulls.shouldNotBeNull
 import kotlinx.coroutines.flow.first
 
-private val PLUGINS: AddonId = AddonId("com.davils.kide.plugins")
-private val NOTICES: AddonId = AddonId("com.davils.kide.notices")
+internal val Application.plugins: PluginRepository get() = container.get()
 
-internal val Application.pluginSource: PluginSource
-    get() {
-        val addons = host.addons
-        return addons.find(PLUGINS, PluginSource::class).shouldNotBeNull()
-    }
+internal val Application.notices: NoticeService get() = container.get()
 
-internal val Application.plugins: PluginRepository get() = PluginRepository(pluginSource)
+internal val Application.told: List<NoticeRecord> get() = notices.records.current()
 
-internal val Application.notices: RunningNotices
-    get() {
-        val addons = host.addons
-        return addons.find(NOTICES, RunningNotices::class).shouldNotBeNull()
-    }
-
-internal val Application.told: List<NoticeRecord>
-    get() {
-        val service = notices.service
-        return service.records.current()
-    }
-
-internal val Application.pluginPages: PluginPages
-    get() = PluginPages(
-        findContributions = { contributions },
-        findPlugins = { pluginSource },
-        findHandles = { notices.plugins },
-        onNotice = { notice, plugin -> notices.service.show(notice = notice, plugin = plugin?.id) },
-    )
+internal val Application.pluginPages: PluginPages get() = container.get()
 
 internal val PluginRepository.installed: List<InstalledPlugin>
     get() = overview.current().plugins

@@ -29,4 +29,6 @@ internal interface AppearanceSource : DataSource {
     suspend fun writeTextScale(scale: Float): Boolean
 
     suspend fun writeInterfaceScale(scale: Float): Boolean
+
+    suspend fun writeTheme(isDark: Boolean, id: String?): Boolean
 }

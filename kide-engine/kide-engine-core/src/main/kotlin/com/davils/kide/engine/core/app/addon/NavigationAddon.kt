@@ -18,12 +18,14 @@ package com.davils.kide.engine.core.app.addon
 
 import androidx.compose.runtime.Composable
 import com.davils.kaddon.core.HostBuilder
+import com.davils.kide.engine.core.app.EngineContainer
+import com.davils.kide.engine.core.app.EngineOptions
 import com.davils.kide.engine.core.app.EngineShell
 import com.davils.kide.engine.core.app.addon.menubar.EngineMenu
 import com.davils.kide.engine.core.app.addon.menubar.productFacts
 import com.davils.kide.engine.core.app.addon.plugin.PluginPages
-import com.davils.kide.engine.core.app.addon.project.EngineWindows
-import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
+import com.davils.kide.engine.core.app.addon.project.EngineKinds
+import com.davils.kide.engine.core.app.addon.settings.SettingsEntrance
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.presentation.menubar.EngineMenuBar
 import com.davils.kide.engine.core.presentation.menubar.WindowCommands
@@ -49,22 +51,18 @@ private const val MOST_REBUILDS: Int = 16
 
 private val isNative: Boolean = DesktopPlatform.current() == DesktopPlatform.MacOs
 
-internal fun HostBuilder.navigation(
-    settings: SettingsAddon,
-    windows: EngineWindows,
-    plugins: PluginPages,
-    menu: EngineMenu,
-) {
-    val bars = EngineTitleBar(windows = windows, onSettings = { openSettings(settings) })
-    val commands = WindowCommands(source = menu, details = productFacts(), isNative = isNative)
-    val bar = EngineMenuBar(source = menu, isNative = isNative)
+internal fun HostBuilder.navigation(engine: EngineContainer, kinds: EngineKinds, options: EngineOptions) {
+    val bars = EngineTitleBar(engine = engine, kinds = kinds, isMocked = options.isMocked)
+    val find = { engine.get<EngineMenu>() }
+    val commands = WindowCommands(details = productFacts(options.edition), isNative = isNative, find = find)
+    val bar = EngineMenuBar(isNative = isNative, find = find)
     install(Navigation) {
-        windows(windows.start, windows.project)
-        windows.pages.run { destinations(projects, onboarding, creation, home) }
-        menus(startMenu(windows.pages.projects), bar.describe())
+        windows(kinds.start, kinds.project)
+        kinds.pages.run { destinations(projects, onboarding, creation, home) }
+        menus(startMenu(kinds.pages.projects), bar.describe())
         menuOrder = MenuOrder.ById
         ui {
-            shell(EngineShell(commands) { plugins.contributions })
+            shell(EngineShell(commands) { engine.get<PluginPages>().contributions })
             leaveDialog { request, confirmation -> DiscardDialog(request = request, confirmation = confirmation) }
             desktop {
                 name = Product.NAME
@@ -73,20 +71,15 @@ internal fun HostBuilder.navigation(
                 titleBar { session, window, title ->
                     bars.fill(bar = this, session = session, window = window, title = title)
                 }
-                menuBar(key = Menus.Bar) { window -> windows.hasMenuBar(window) }
+                menuBar(key = Menus.Bar) { window -> kinds.hasMenuBar(window) }
                 about { frontOf(this)?.let(commands.about::show) }
-                settings { openSettings(settings) }
+                settings { engine.get<SettingsEntrance>().open() }
                 failure(rebuilds = MOST_REBUILDS) { window, failure ->
-                    plugins.recover(window = window, failure = failure)
+                    engine.get<PluginPages>().recover(window = window, failure = failure)
                 }
             }
         }
     }
-}
-
-internal suspend fun DesktopSession.openSettings(settings: SettingsAddon) {
-    val addons = application.host.addons
-    addons.find(settings)?.open()
 }
 
 private fun frontOf(session: DesktopSession): WindowHandle? {

@@ -1,0 +1,96 @@
+{
+    "$defs": {
+        "com.davils.kide.engine.core.data.dto.plugin.InstalledRecord": {
+            "properties": {
+                "digest": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "publisher": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version",
+                "digest"
+            ],
+            "type": "object"
+        },
+        "com.davils.kide.engine.core.data.dto.plugin.PolicyRecord": {
+            "properties": {
+                "blockedPlugins": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "blockedPublishers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "publishers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "unsigned": {
+                    "type": "boolean"
+                },
+                "userTrust": {
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kide.engine.core.data.dto.plugin.RegisterRecord": {
+            "properties": {
+                "installed": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.plugin.InstalledRecord"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "policy": {
+                    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.plugin.PolicyRecord",
+                    "default": {
+                        "blockedPlugins": [],
+                        "blockedPublishers": [],
+                        "publishers": [],
+                        "unsigned": true,
+                        "userTrust": true
+                    }
+                },
+                "publishers": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "unsigned": {
+                    "default": false,
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.plugin.RegisterRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

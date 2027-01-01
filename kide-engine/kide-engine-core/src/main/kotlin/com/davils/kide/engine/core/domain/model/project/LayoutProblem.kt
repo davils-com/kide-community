@@ -22,4 +22,5 @@ internal enum class LayoutProblem : DomainModel {
     Unread,
     Refused,
     Unsaved,
+    Newer,
 }

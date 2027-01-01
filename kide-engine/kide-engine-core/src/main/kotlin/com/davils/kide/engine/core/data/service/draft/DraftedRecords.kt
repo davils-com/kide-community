@@ -22,7 +22,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 
-internal class DraftedRecords<T>(private val stored: LiveValue<T>, private val draft: DraftService) {
+internal class DraftedRecords<T>(
+    private val stored: LiveValue<T>,
+    private val draft: DraftService,
+    private val isFirst: Boolean = false,
+) {
     private val changes: MutableStateFlow<Map<String, (T) -> T>> = MutableStateFlow(emptyMap())
 
     val records: LiveValue<T> = liveValueOf(changes = combine(stored.changes, changes, ::draftedOf)) {
@@ -54,6 +58,7 @@ internal class DraftedRecords<T>(private val stored: LiveValue<T>, private val d
     private fun editOf(name: String, save: suspend () -> Boolean, change: (T) -> T): DraftEdit = DraftEdit(
         owner = this,
         name = name,
+        isFirst = isFirst,
         save = save,
         forget = { changes.update { kept -> kept.filterNot { [key, found] -> key == name && found === change } } },
     )

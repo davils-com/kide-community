@@ -1,0 +1,15 @@
+{
+    "$defs": {
+        "com.davils.kide.engine.core.data.dto.OnboardingRecord": {
+            "properties": {
+                "isCompleted": {
+                    "default": false,
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.OnboardingRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

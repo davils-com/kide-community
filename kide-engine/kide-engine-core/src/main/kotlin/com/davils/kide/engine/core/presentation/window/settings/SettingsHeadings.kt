@@ -23,12 +23,13 @@ import com.davils.kiro.translation.core.message.Message
 internal val SettingsHeadings: Map<Route, List<Message>> = EngineTexts.settings.run {
     mapOf(
         AppearanceRoute to listOf(
-            appearance.title,
+            topic.appearance,
             appearance.scheme.label,
             appearance.fontSize.label,
             appearance.interfaceScale.label,
             appearance.reset,
         ),
+        ThemesRoute to listOf(themes.title, themes.light.label, themes.dark.label, themes.available),
         LanguageRoute to listOf(language.title, language.label),
         LogRoute to listOf(log.title, log.level.label, log.days.label, log.size.label, log.location),
         PluginsRoute to listOf(plugins.title, plugins.unsignedPlugins.label),

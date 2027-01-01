@@ -129,11 +129,12 @@ settings:
   topic:
     # The dropdown with the pages about how Kide looks and speaks.
     display: Interface
+    appearance: Appearance
     # The dropdown with the pages of the plugins.
     plugins: Plugins
   appearance:
     # The page with the settings of the look.
-    title: Appearance
+    title: General
     scheme:
       # The label of the choice between light and dark colors.
       label: Light or dark
@@ -168,6 +169,99 @@ settings:
       description: Light or dark, the font size and the scale go back to their defaults once you apply it.
       # The button that takes the look back.
       confirm: Reset
+  themes:
+    title: Themes
+    # The theme for the light appearance: the name of the field, its hint and the name of a first copy.
+    light:
+      label: Light theme
+      hint: Used while Kide is light.
+      copied: My light theme
+    dark:
+      label: Dark theme
+      hint: Used while Kide is dark.
+      copied: My dark theme
+    missing: The chosen theme is missing. Until it is back, Kide uses its own.
+    # The list of all themes, with the buttons above it and those of each row.
+    available: Available themes
+    # Shown above the list when the administrator forbids themes of the user.
+    locked: Your administrator does not allow themes of your own.
+    create: New theme
+    load: Import
+    # The titles of the two dialogs of the system for a file.
+    choose: Choose a theme
+    keep: Save the theme
+    edit: Edit {$theme :string}
+    copy: Copy {$theme :string}
+    save: Export {$theme :string}
+    remove: Delete {$theme :string}
+    # The name of a copy, until the user changes it.
+    copied: '{$theme :string} (copy)'
+    # Stands at the theme Kide shows now.
+    used: In use
+    # Below the name of a theme: the appearance it is for, and where it comes from.
+    about:
+      light: Light, {$owner :string}
+      dark: Dark, {$owner :string}
+    owner:
+      kide: from Kide
+      plugin: from a plugin
+      computer: for everyone on this computer
+      user: from you
+      administrator: from your administrator
+    # A theme could not be imported, saved or exported.
+    problem:
+      title: That did not work
+      unreadable: The file cannot be read.
+      tooLarge: The file is too large for a theme.
+      newer: The theme comes from a newer Kide. Update Kide to import it.
+      invalid: The file is not a valid theme.
+      notSaved: The theme could not be saved.
+      notExported: The theme could not be exported.
+    # The page that changes the colors of one theme.
+    editor:
+      back: All themes
+      name: Name
+      base: Base colors
+      baseHint: What you do not set here follows from the other colors.
+      terminal: Terminal
+      terminalHint: Without values of their own, these colors match the base colors.
+      roles: Single colors
+      rolesHint: For everything the base colors do not reach. The names are those in the file of the theme.
+      reset: Reset {$color :string}
+      pick: Choose {$color :string}
+      hex: Hex value of {$color :string}
+      weak: 'Hard to read on {$color :string}: {$contrast :number maximumFractionDigits=1} to 1, at least {$required :number maximumFractionDigits=1} to 1 is recommended.'
+    # The colors a theme is made of.
+    color:
+      background: Background
+      surface: Surfaces
+      sunken: Sunken surfaces
+      text: Text
+      subtle: Secondary text
+      border: Borders
+      accent: Accent
+      onAccent: Text on the accent
+      info: Information
+      success: Success
+      warning: Warning
+      critical: Error
+    # The colors of a terminal. The last one names the brighter of two, such as “Red (bright)”.
+    terminalColor:
+      background: Background
+      foreground: Text
+      cursor: Cursor
+      cursorText: Text below the cursor
+      selection: Selection
+      selectionText: Selected text
+      black: Black
+      red: Red
+      green: Green
+      yellow: Yellow
+      blue: Blue
+      magenta: Magenta
+      cyan: Cyan
+      white: White
+      bright: '{$color :string} (bright)'
   language:
     # The page with the language.
     title: Language
@@ -463,7 +557,7 @@ project:
   sidebar:
     # The name of the shortcut that collapses the menu at the side of a project to its icons, and expands it again.
     toggle: Collapse or expand the menu
-    # The button in the title bar that expands the menu at the side of a project, for a screen reader.
+    # The button at the top of the menu at the side of a project that expands it, for a screen reader.
     expand: Expand the menu
     # The same button while the menu is expanded.
     collapse: Collapse the menu
@@ -528,3 +622,33 @@ notices:
     unsaved:
       title: The arrangement was not saved
       text: At the next start, this project opens as it was saved last.
+    # A newer version of Kide wrote the file. It is shown, and never written to.
+    newer:
+      title: The arrangement comes from a newer Kide
+      text: Kide shows it, but does not keep what you change until Kide itself is updated.
+  # A theme the user chose is not there any more. The title names it.
+  theme:
+    title: The theme {$theme :string} is missing
+    text: Until it is back, Kide uses its own. A theme of a plugin comes back with the plugin.
+  # A file with settings, or with what Kide remembers, cannot be used as it is. The title names the file.
+  file:
+    # A newer version of Kide wrote the file. It is read, and never written to.
+    newer:
+      title: '{$file :string} comes from a newer Kide'
+      text: Kide reads the file, but does not change it. Update Kide to change these settings.
+    # Somebody changed the file by hand, and it is not valid any more.
+    invalid:
+      title: '{$file :string} has a mistake'
+      text: Until it is corrected, the last valid values or the defaults apply. Kide leaves the file as it is.
+    # The file was put aside. "refused" is part of its new name, so it stays as it is.
+    refused:
+      title: '{$file :string} was damaged'
+      text: Kide starts with the defaults here. The old file lies beside the new one, with "refused" in its name.
+    # The disk or the rights of the file keep Kide from reading it.
+    unread:
+      title: '{$file :string} cannot be read'
+      text: Kide uses the defaults here and keeps no changes until the file can be read again.
+
+mock:
+  # Shown in the title bar while Kide runs with made-up data and keeps nothing.
+  label: Sample data

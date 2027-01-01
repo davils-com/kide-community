@@ -28,8 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kide.engine.core.domain.model.product.ProductDetails
-import com.davils.kide.engine.core.resources.Res
-import com.davils.kide.engine.core.resources.phoenix
+import com.davils.kide.engine.core.presentation.composable.logo.kideLogo
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.copyfield.CopyButton
@@ -43,7 +42,6 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.translation.text
-import org.jetbrains.compose.resources.painterResource
 
 private val LOGO: Dp = 48.dp
 
@@ -57,7 +55,7 @@ internal fun AboutDialog(isShown: Boolean, details: ProductDetails, onClose: () 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(
-                painter = painterResource(Res.drawable.phoenix),
+                painter = kideLogo(),
                 contentDescription = null,
                 modifier = Modifier.size(LOGO),
             )

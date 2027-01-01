@@ -22,10 +22,13 @@ plugins {
     id("kide.base")
 }
 
+private val SNAPSHOT: String = "-SNAPSHOT"
+
 val generateRelease: TaskProvider<GenerateRelease> = tasks.register<GenerateRelease>("generateRelease") {
     group = "build"
-    description = "Generates the constant with the version of the release this build belongs to."
+    description = "Generates the constants with the version of the release this build belongs to and whether it is one."
     release = providers.gradleProperty("version")
+    tagged = provider { !project.version.toString().endsWith(SNAPSHOT) }
     packageName = modulePackage
     directory = layout.buildDirectory.dir("generated/release/kotlin")
 }

@@ -1,0 +1,28 @@
+{
+    "$defs": {
+        "com.davils.kide.engine.core.data.dto.project.MenuShapeRecord": {
+            "properties": {
+                "isOpen": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "width": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.project.MenuShapeRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

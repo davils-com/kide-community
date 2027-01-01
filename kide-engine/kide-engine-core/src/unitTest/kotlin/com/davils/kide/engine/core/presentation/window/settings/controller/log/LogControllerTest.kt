@@ -16,12 +16,12 @@
 
 package com.davils.kide.engine.core.presentation.window.settings.controller.log
 
-import com.davils.kide.engine.core.app.addon.settings.logControllerOf
 import com.davils.kide.engine.core.data.dto.log.LogFileRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.LogMock
 import com.davils.kide.engine.core.data.repository.LogRepository
 import com.davils.kide.engine.core.domain.model.log.LogVerbosity
+import com.davils.kide.engine.core.fixture.controller.logControllerOf
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec

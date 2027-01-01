@@ -25,15 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.davils.kide.engine.core.presentation.composable.logo.kideLogo
 import com.davils.kide.engine.core.presentation.composable.phoenix.NIGHT
 import com.davils.kide.engine.core.presentation.composable.phoenix.silhouetteOf
-import com.davils.kide.engine.core.resources.Res
-import com.davils.kide.engine.core.resources.phoenix
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.motion.host.MotionCanvas
 import com.davils.kiro.ui.motion.input.ArtInputs
 import com.davils.kiro.ui.motion.scene.scene
-import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -41,7 +39,7 @@ internal val PHOENIX_ASSEMBLY: Duration = 2_900.milliseconds
 
 @Composable
 internal fun PhoenixBackdrop(progress: Float, modifier: Modifier = Modifier) {
-    val painter = painterResource(Res.drawable.phoenix)
+    val painter = kideLogo()
     val phoenix = remember(painter) {
         scene {
             background = NIGHT

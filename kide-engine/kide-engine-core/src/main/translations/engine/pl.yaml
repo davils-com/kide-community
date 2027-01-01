@@ -80,9 +80,10 @@ settings:
     nothing: Nie znaleziono ustawienia
   topic:
     display: Interfejs
+    appearance: Wygląd
     plugins: Wtyczki
   appearance:
-    title: Wygląd
+    title: Ogólne
     scheme:
       label: Jasny lub ciemny
       hint: System stosuje ustawienie systemu operacyjnego.
@@ -102,6 +103,88 @@ settings:
       title: Czy na pewno?
       description: Tryb jasny lub ciemny, rozmiar czcionki i skala wrócą do wartości domyślnych po zastosowaniu zmian.
       confirm: Przywróć
+  themes:
+    title: Motywy
+    light:
+      label: Jasny motyw
+      hint: Używany, gdy Kide jest jasne.
+      copied: Mój jasny motyw
+    dark:
+      label: Ciemny motyw
+      hint: Używany, gdy Kide jest ciemne.
+      copied: Mój ciemny motyw
+    missing: Brakuje wybranego motywu. Dopóki nie wróci, Kide używa własnego.
+    available: Dostępne motywy
+    locked: Administrator nie zezwala na własne motywy.
+    create: Nowy motyw
+    load: Importuj
+    choose: Wybierz motyw
+    keep: Zapisz motyw
+    edit: Edytuj {$theme :string}
+    copy: Kopiuj {$theme :string}
+    save: Eksportuj {$theme :string}
+    remove: Usuń {$theme :string}
+    copied: '{$theme :string} (kopia)'
+    used: W użyciu
+    about:
+      light: Jasny, {$owner :string}
+      dark: Ciemny, {$owner :string}
+    owner:
+      kide: od Kide
+      plugin: z wtyczki
+      computer: dla wszystkich na tym komputerze
+      user: Twój
+      administrator: od administratora
+    problem:
+      title: To się nie udało
+      unreadable: Nie można odczytać pliku.
+      tooLarge: Plik jest za duży jak na motyw.
+      newer: Motyw pochodzi z nowszej wersji Kide. Zaktualizuj Kide, aby go zaimportować.
+      invalid: Plik nie jest prawidłowym motywem.
+      notSaved: Nie udało się zapisać motywu.
+      notExported: Nie udało się wyeksportować motywu.
+    editor:
+      back: Wszystkie motywy
+      name: Nazwa
+      base: Kolory podstawowe
+      baseHint: To, czego tu nie ustawisz, wynika z pozostałych kolorów.
+      terminal: Terminal
+      terminalHint: Bez własnych wartości te kolory pasują do kolorów podstawowych.
+      roles: Pojedyncze kolory
+      rolesHint: Dla wszystkiego, czego nie obejmują kolory podstawowe. Nazwy są takie same jak w pliku motywu.
+      reset: Przywróć {$color :string}
+      pick: Wybierz {$color :string}
+      hex: 'Wartość szesnastkowa: {$color :string}'
+      weak: 'Słabo czytelne na tle „{$color :string}”: {$contrast :number maximumFractionDigits=1} do 1, zalecane co najmniej {$required :number maximumFractionDigits=1} do 1.'
+    color:
+      background: Tło
+      surface: Powierzchnie
+      sunken: Zagłębione powierzchnie
+      text: Tekst
+      subtle: Tekst pomocniczy
+      border: Obramowania
+      accent: Akcent
+      onAccent: Tekst na akcencie
+      info: Informacja
+      success: Powodzenie
+      warning: Ostrzeżenie
+      critical: Błąd
+    terminalColor:
+      background: Tło
+      foreground: Tekst
+      cursor: Kursor
+      cursorText: Tekst pod kursorem
+      selection: Zaznaczenie
+      selectionText: Zaznaczony tekst
+      black: Czarny
+      red: Czerwony
+      green: Zielony
+      yellow: Żółty
+      blue: Niebieski
+      magenta: Magenta
+      cyan: Cyjan
+      white: Biały
+      bright: '{$color :string} (jasny)'
   language:
     title: Język
     label: Język aplikacji
@@ -308,3 +391,25 @@ notices:
     unsaved:
       title: Układ nie został zapisany
       text: Przy następnym uruchomieniu ten projekt otworzy się tak, jak zapisano go ostatnio.
+    newer:
+      title: Układ pochodzi z nowszej wersji Kide
+      text: Kide go pokazuje, ale nie zachowa zmian, dopóki nie zostanie zaktualizowany.
+  theme:
+    title: Brakuje motywu {$theme :string}
+    text: Dopóki nie wróci, Kide używa własnego. Motyw z wtyczki wraca razem z wtyczką.
+  file:
+    newer:
+      title: '{$file :string} pochodzi z nowszej wersji Kide'
+      text: Kide odczytuje plik, ale go nie zmienia. Zaktualizuj Kide, aby zmienić te ustawienia.
+    invalid:
+      title: '{$file :string} zawiera błąd'
+      text: Dopóki nie zostanie poprawiony, obowiązują ostatnie prawidłowe wartości lub wartości domyślne. Kide nie zmienia pliku.
+    refused:
+      title: '{$file :string} był uszkodzony'
+      text: Kide zaczyna tu od wartości domyślnych. Stary plik leży obok nowego i ma „refused” w nazwie.
+    unread:
+      title: '{$file :string} jest nieczytelny'
+      text: Kide używa tu wartości domyślnych i nie zachowuje zmian, dopóki pliku nie da się odczytać.
+
+mock:
+  label: Przykładowe dane

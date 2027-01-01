@@ -36,6 +36,9 @@ internal class AppearanceMapper : ToDomainMapper<AppearanceRecord, Display> {
             value = interfaceScaleOf(dto.interfaceScale),
             isEnforced = dto.isInterfaceScaleEnforced,
         ),
+        lightTheme = Setting(value = dto.lightTheme, isEnforced = dto.isLightThemeEnforced),
+        darkTheme = Setting(value = dto.darkTheme, isEnforced = dto.isDarkThemeEnforced),
+        areOwnThemesAllowed = dto.areOwnThemesAllowed,
     )
 
     fun modeOf(scheme: ColorScheme): ColorMode = when (scheme) {

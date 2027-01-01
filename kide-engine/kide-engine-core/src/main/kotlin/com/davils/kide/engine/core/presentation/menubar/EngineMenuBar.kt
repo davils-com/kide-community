@@ -46,7 +46,9 @@ private fun MenuBuilder.nothing(id: String, label: Message) {
     action(id = id, label = label, isEnabled = { _ -> NEVER }) { _ -> }
 }
 
-internal class EngineMenuBar(private val source: MenuBarSource, private val isNative: Boolean) {
+internal class EngineMenuBar(private val isNative: Boolean, find: () -> MenuBarSource) {
+    private val source: MenuBarSource by lazy(find)
+
     private val texts = EngineTexts.menuBar
 
     fun describe(): Menu = menu(Menus.Bar) {
@@ -107,7 +109,7 @@ internal class EngineMenuBar(private val source: MenuBarSource, private val isNa
     private fun MenuBuilder.view() {
         section(id = MenuBarSection.ViewLayout.id) {
             command(ShowPalette, label = texts.palette)
-            command(ToggleMenu, label = texts.sidebar, isOn = source::isMenuOpen)
+            command(ToggleMenu, label = texts.sidebar, isOn = { window -> source.isMenuOpen(window) })
         }
         section(id = MenuBarSection.ViewTools.id) {
             group(label = texts.tools) {

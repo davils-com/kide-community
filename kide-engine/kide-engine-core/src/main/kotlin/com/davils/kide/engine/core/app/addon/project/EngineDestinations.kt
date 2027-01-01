@@ -16,8 +16,9 @@
 
 package com.davils.kide.engine.core.app.addon.project
 
-import androidx.compose.runtime.key
-import com.davils.kide.engine.core.app.addon.onboarding.onboardingControllerOf
+import com.davils.kide.engine.core.app.EngineContainer
+import com.davils.kide.engine.core.app.ProjectKey
+import com.davils.kide.engine.core.data.repository.project.ProjectRepository
 import com.davils.kide.engine.core.presentation.window.project.HomeRoute
 import com.davils.kide.engine.core.presentation.window.project.controller.home.HomeController
 import com.davils.kide.engine.core.presentation.window.project.homeDestination
@@ -26,58 +27,29 @@ import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
 import com.davils.kide.engine.core.presentation.window.start.ProjectsRoute
 import com.davils.kide.engine.core.presentation.window.start.controller.onboarding.OnboardingController
 import com.davils.kide.engine.core.presentation.window.start.controller.project.NewProjectController
-import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectEntrance
 import com.davils.kide.engine.core.presentation.window.start.controller.project.ProjectsController
 import com.davils.kide.engine.core.presentation.window.start.newProjectDestination
 import com.davils.kide.engine.core.presentation.window.start.onboardingDestination
 import com.davils.kide.engine.core.presentation.window.start.projectsDestination
 import com.davils.kiro.application.addon.navigation.route.Destination
-import com.davils.kiro.application.addon.navigation.stack.Launch
-import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 
-private val SINGLE: NavigationOptions = NavigationOptions(launch = Launch.SingleTop)
-
-internal class EngineDestinations(
-    private val access: EngineAccess,
-    entrance: ProjectEntrance,
-    leave: (key: String) -> Unit,
-) {
-    val home: Destination<HomeRoute, HomeController> = homeDestination(titleOf = ::titleOf) { context ->
-        val key = context.route.project
-        homeControllerOf(key = key, projects = access.projects, onClose = { leave(key) })
+internal class EngineDestinations(private val engine: EngineContainer) {
+    val home: Destination<HomeRoute, HomeController> = homeDestination(titleOf = ::titleOf) { page ->
+        engine.projectOf(page, ProjectKey(page.route.project)).get()
     }
 
-    val projects: Destination<ProjectsRoute, ProjectsController> = projectsDestination { context ->
-        val pages = context.pages
-        projectsControllerOf(
-            projects = access.projects,
-            recent = access.recent,
-            entrance = entrance,
-            onCreate = { val _ = pages.navigate(NewProjectRoute, SINGLE) },
-        )
-    }
+    val projects: Destination<ProjectsRoute, ProjectsController> =
+        projectsDestination { page -> engine.startOf(page).get() }
 
-    val creation: Destination<NewProjectRoute, NewProjectController> = newProjectDestination { context ->
-        val pages = context.pages
-        newProjectControllerOf(
-            projects = access.projects,
-            recent = access.recent,
-            entrance = entrance,
-            onLeave = { val _ = pages.back() },
-        )
-    }
+    val creation: Destination<NewProjectRoute, NewProjectController> =
+        newProjectDestination { page -> engine.startOf(page).get() }
 
-    val onboarding: Destination<OnboardingRoute, OnboardingController> = onboardingDestination { _ ->
-        onboardingControllerOf(
-            appearance = access.appearance,
-            language = access.language,
-            onboarding = access.onboarding,
-        )
-    }
+    val onboarding: Destination<OnboardingRoute, OnboardingController> =
+        onboardingDestination { page -> engine.startOf(page).get() }
 
     private fun titleOf(route: HomeRoute): String {
-        val open = access.projects.projects.current()
-        val project = open.find { project -> project.key == route.project }
+        val repository = engine.get<ProjectRepository>()
+        val project = repository.projects.current().find { project -> project.key == route.project }
         return project?.name.orEmpty()
     }
 }

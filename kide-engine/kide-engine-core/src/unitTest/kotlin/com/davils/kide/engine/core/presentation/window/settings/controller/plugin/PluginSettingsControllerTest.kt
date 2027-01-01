@@ -16,10 +16,10 @@
 
 package com.davils.kide.engine.core.presentation.window.settings.controller.plugin
 
-import com.davils.kide.engine.core.app.addon.settings.pluginSettingsControllerOf
 import com.davils.kide.engine.core.data.dto.plugin.PluginSettingsRecord
 import com.davils.kide.engine.core.data.mock.plugin.PluginSettingsMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginSettingsRepository
+import com.davils.kide.engine.core.fixture.controller.pluginSettingsControllerOf
 import com.davils.kide.engine.core.fixture.plugin.NoteSettings
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.translation.core.message.Message

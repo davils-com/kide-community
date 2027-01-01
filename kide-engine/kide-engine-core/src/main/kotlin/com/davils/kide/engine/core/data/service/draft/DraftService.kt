@@ -41,7 +41,8 @@ internal class DraftService :
     }
 
     override suspend fun apply(): Boolean = applying.withLock {
-        val refused = edits.value.filterNot { edit -> isSaved(edit) }
+        val ordered = edits.value.sortedByDescending(DraftEdit::isFirst)
+        val refused = ordered.filterNot { edit -> isSaved(edit) }
         failure.value = refused.isNotEmpty()
         refused.isEmpty()
     }

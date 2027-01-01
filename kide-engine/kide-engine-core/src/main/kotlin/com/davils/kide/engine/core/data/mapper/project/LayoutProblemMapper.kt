@@ -25,5 +25,6 @@ internal class LayoutProblemMapper : ToDomainMapper<LayoutFault, LayoutProblem> 
         LayoutFault.Unread -> LayoutProblem.Unread
         LayoutFault.Refused -> LayoutProblem.Refused
         LayoutFault.Unsaved -> LayoutProblem.Unsaved
+        LayoutFault.Newer -> LayoutProblem.Newer
     }
 }

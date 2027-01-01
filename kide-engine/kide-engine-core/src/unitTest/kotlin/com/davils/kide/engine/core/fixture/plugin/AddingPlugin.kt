@@ -45,6 +45,7 @@ internal class AddingPlugin : Plugin<String>({
         BasicText("About ${state.project.name}")
     }
     inject(Slots.Appearance.Section) { Action("Larger") { page.resize(points = 20) } }
+    inject(Slots.Themes.Section) { Action("Night") { page.choose(id = "night") } }
     inject(Slots.Language.Section) { Action("German") { page.speak(tag = "de") } }
     inject(Slots.Log.Section) { Action("Everything") { page.record(LogLevel.Trace) } }
 })

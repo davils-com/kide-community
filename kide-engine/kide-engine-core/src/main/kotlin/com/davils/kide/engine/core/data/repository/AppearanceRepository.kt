@@ -37,4 +37,6 @@ internal class AppearanceRepository(
     suspend fun choose(size: FontSize): Boolean = source.writeTextScale(mapper.textScaleOf(size))
 
     suspend fun choose(scale: InterfaceScale): Boolean = source.writeInterfaceScale(mapper.factorOf(scale))
+
+    suspend fun chooseTheme(isDark: Boolean, id: String?): Boolean = source.writeTheme(isDark = isDark, id = id)
 }

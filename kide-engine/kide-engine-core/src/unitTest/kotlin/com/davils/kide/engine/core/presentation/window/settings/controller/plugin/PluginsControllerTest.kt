@@ -16,7 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.window.settings.controller.plugin
 
-import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.plugin.FaultKind
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
@@ -25,6 +24,7 @@ import com.davils.kide.engine.core.domain.model.plugin.Refusal
 import com.davils.kide.engine.core.domain.model.plugin.RefusalReason
 import com.davils.kide.engine.core.fixture.PingCandidate
 import com.davils.kide.engine.core.fixture.PingRecord
+import com.davils.kide.engine.core.fixture.controller.pluginsControllerOf
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.transferFile

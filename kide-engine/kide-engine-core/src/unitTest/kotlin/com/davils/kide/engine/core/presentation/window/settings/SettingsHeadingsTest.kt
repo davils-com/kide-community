@@ -20,23 +20,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
-import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
-import com.davils.kide.engine.core.app.addon.settings.logControllerOf
-import com.davils.kide.engine.core.app.addon.settings.pluginsControllerOf
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.dto.log.LogFileRecord
 import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.mock.LogMock
+import com.davils.kide.engine.core.data.mock.ThemeMock
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
+import com.davils.kide.engine.core.data.repository.ThemeRepository
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.fixture.AskedLabels
 import com.davils.kide.engine.core.fixture.PingRecord
+import com.davils.kide.engine.core.fixture.controller.appearanceControllerOf
+import com.davils.kide.engine.core.fixture.controller.languageControllerOf
+import com.davils.kide.engine.core.fixture.controller.logControllerOf
+import com.davils.kide.engine.core.fixture.controller.pluginsControllerOf
+import com.davils.kide.engine.core.fixture.controller.themesControllerOf
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kide.engine.core.presentation.window.settings.composable.search.LocalSearchedPage
 import com.davils.kide.engine.core.presentation.window.settings.composable.search.SearchedPage
@@ -44,6 +47,7 @@ import com.davils.kide.engine.core.presentation.window.settings.page.AppearanceP
 import com.davils.kide.engine.core.presentation.window.settings.page.LanguagePage
 import com.davils.kide.engine.core.presentation.window.settings.page.LogPage
 import com.davils.kide.engine.core.presentation.window.settings.page.PluginsPage
+import com.davils.kide.engine.core.presentation.window.settings.page.ThemesPage
 import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.core.controller.Controller
@@ -80,6 +84,11 @@ class SettingsHeadingsTest : FunSpec({
         test("are those of the page of the look") {
             val controller = appearanceControllerOf(AppearanceRepository(AppearanceMock()))
             headingsOn(controller) { shown -> AppearancePage(shown) } shouldBe reportedBy(AppearanceRoute)
+        }
+
+        test("are those of the page of the themes") {
+            val controller = themesControllerOf(ThemeRepository(ThemeMock()), AppearanceRepository(AppearanceMock()))
+            headingsOn(controller) { shown -> ThemesPage(shown) } shouldBe reportedBy(ThemesRoute)
         }
 
         test("are those of the page of the language") {

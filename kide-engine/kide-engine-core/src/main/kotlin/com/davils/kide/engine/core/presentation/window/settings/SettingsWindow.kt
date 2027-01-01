@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kide.engine.core.presentation.window.SUB_WINDOW_SIZE
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
@@ -32,13 +33,13 @@ internal const val SETTINGS_WINDOW: String = "settings"
 
 internal fun settingsWindow(
     start: Destination<*, *>,
-    create: () -> SettingsWindowController,
+    create: (window: WindowHandle) -> SettingsWindowController,
 ): WindowKind<SettingsWindowController> = windowKind(id = SETTINGS_WINDOW) {
     instances = WindowInstances.Single
     origin = WindowOrigin.Parent
     memory = WindowMemory.Forget
     start(start)
-    controller { _ -> create() }
+    controller { context -> create(context.window) }
 }
 
 @Composable

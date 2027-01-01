@@ -79,7 +79,8 @@ internal fun SettingsSidebar(menu: MenuTree, pages: PageRouter, controller: Sett
 private fun hitOf(heading: Heading, nodes: List<MenuNode>): SidebarSearchHit<Heading> {
     val trail = nodes.trailTo { item -> item.route == heading.route }
     val item = trail.filterIsInstance<MenuNode.Item>().firstOrNull()
-    val steps = trail.mapNotNull(::labelOf).filterNot { label -> heading.isTitle && label == item?.label }
+    val own = setOfNotNull(heading.label, item?.label).filter { heading.isTitle }
+    val steps = trail.mapNotNull(::labelOf).filterNot { label -> label in own }
     return SidebarSearchHit(
         value = heading,
         label = heading.text,

@@ -19,15 +19,13 @@ package com.davils.kide.engine.core.presentation.window.splash
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.painter.Painter
+import com.davils.kide.engine.core.presentation.composable.logo.kideLogo
 import com.davils.kide.engine.core.presentation.window.SPLASH_WINDOW_SIZE
-import com.davils.kide.engine.core.resources.Res
-import com.davils.kide.engine.core.resources.phoenix
 import com.davils.kiro.ui.window.splash.SplashWindowStyle
-import org.jetbrains.compose.resources.painterResource
 import com.davils.kiro.ui.window.splash.splashWindowStyle as themedWindowStyle
 
 @Composable
-internal fun splashWindowIcon(): Painter = painterResource(Res.drawable.phoenix)
+internal fun splashWindowIcon(): Painter = kideLogo()
 
 @Composable
 @ReadOnlyComposable

@@ -26,4 +26,9 @@ internal data class AppearanceRecord(
     val isTextScaleEnforced: Boolean = false,
     val isInterfaceScaleEnforced: Boolean = false,
     val isModeEnforced: Boolean = false,
+    val lightTheme: String? = null,
+    val darkTheme: String? = null,
+    val isLightThemeEnforced: Boolean = false,
+    val isDarkThemeEnforced: Boolean = false,
+    val areOwnThemesAllowed: Boolean = true,
 ) : DataTransferObject

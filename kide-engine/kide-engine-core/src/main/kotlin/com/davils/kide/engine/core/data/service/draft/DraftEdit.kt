@@ -19,6 +19,7 @@ package com.davils.kide.engine.core.data.service.draft
 internal class DraftEdit(
     private val owner: Any,
     val name: String,
+    val isFirst: Boolean,
     val save: suspend () -> Boolean,
     val forget: () -> Unit,
 ) {

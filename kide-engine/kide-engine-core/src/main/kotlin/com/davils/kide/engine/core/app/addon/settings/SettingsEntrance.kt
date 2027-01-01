@@ -16,22 +16,18 @@
 
 package com.davils.kide.engine.core.app.addon.settings
 
-import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
-import com.davils.kide.engine.core.data.repository.HeadingRepository
+import com.davils.kide.engine.core.app.OnboardingGate
+import com.davils.kide.engine.core.app.addon.project.EngineKinds
 import com.davils.kiro.application.addon.navigation.route.Route
-import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 
 internal class SettingsEntrance(
     private val gate: OnboardingGate,
-    private val window: WindowKind<*>,
-    private val windows: () -> WindowRouter,
-    findHeadings: () -> HeadingRepository,
+    private val kinds: EngineKinds,
+    private val router: WindowRouter,
 ) {
-    val headings: HeadingRepository by lazy(findHeadings)
-
     suspend fun open(route: Route? = null) {
         if (!gate.isPassed) return
-        val _ = windows().open(kind = window, route = route)
+        val _ = router.open(kind = kinds.settings, route = route)
     }
 }

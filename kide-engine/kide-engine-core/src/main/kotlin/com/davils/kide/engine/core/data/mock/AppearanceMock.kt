@@ -41,6 +41,13 @@ internal class AppearanceMock(
     override suspend fun writeInterfaceScale(scale: Float): Boolean =
         write { record -> record.copy(interfaceScale = scale) }
 
+    override suspend fun writeTheme(isDark: Boolean, id: String?): Boolean = write { record ->
+        when (isDark) {
+            true -> record.copy(darkTheme = id)
+            false -> record.copy(lightTheme = id)
+        }
+    }
+
     private fun write(change: (AppearanceRecord) -> AppearanceRecord): Boolean {
         if (isWritable) kept.update(change)
         return isWritable

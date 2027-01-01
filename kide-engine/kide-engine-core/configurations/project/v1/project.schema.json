@@ -1,0 +1,22 @@
+{
+    "$defs": {
+        "com.davils.kide.engine.core.data.dto.project.ProjectFileRecord": {
+            "properties": {
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.project.ProjectFileRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

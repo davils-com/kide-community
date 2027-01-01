@@ -18,48 +18,26 @@ package com.davils.kide.engine.core.data.service.project
 
 import com.davils.katalog.core.FileSystem
 import com.davils.kide.engine.core.data.dto.project.MenuShapeRecord
-import com.davils.kide.engine.core.infrastructure.isSaved
+import com.davils.kide.engine.core.data.service.state.StateFaults
+import com.davils.kide.engine.core.data.service.state.StateFile
+import com.davils.kide.engine.core.data.service.state.StatePlace
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
-import com.davils.konfig.store.Config
-import com.davils.konfig.store.OnCorrupt
-import com.davils.konfig.store.Opening
-import com.davils.konfig.store.configStore
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 
-private const val ID: String = "menu"
-private const val MAX_BYTES: Long = 4_096
-private val definition: ConfigDefinition<MenuShapeRecord> = configuration(id = ID)
+internal val menuConfiguration: ConfigDefinition<MenuShapeRecord> = configuration(id = "menu")
 
-internal class ProjectMenus(private val files: FileSystem, private val scope: CoroutineScope) {
+internal class ProjectMenus(files: FileSystem, scope: CoroutineScope, faults: StateFaults) {
     private val states: ProjectStates = ProjectStates(files)
+    private val kept: StateFile<MenuShapeRecord> =
+        StateFile(definition = menuConfiguration, files = files, scope = scope, onFault = faults::tell)
 
-    suspend fun read(key: String): MenuShapeRecord =
-        opening(key) { config -> config?.run { value.value } } ?: MenuShapeRecord()
-
-    suspend fun write(key: String, menu: MenuShapeRecord): Boolean = opening(key) { config ->
-        val result = config?.update { menu }
-        result?.isSaved == true
+    suspend fun read(key: String): MenuShapeRecord {
+        val opening = kept.read(placeOf(key))
+        return opening.value ?: MenuShapeRecord()
     }
 
-    private suspend fun <R> opening(key: String, block: suspend (Config<MenuShapeRecord>?) -> R): R {
-        val place = states.placeOf(key)
-        val store = configStore(scope) {
-            history { isEnabled = false }
-            inFiles(fileSystem = files, root = place, state = place)
-            isWatching = false
-            maxResourceSize = MAX_BYTES
-        }
-        try {
-            val opening = store.open(definition) { onCorrupt = OnCorrupt.Quarantine }
-            return block((opening as? Opening.Opened)?.config)
-        } finally {
-            withContext(NonCancellable) {
-                store.close()
-                ProjectHistory(files = files, place = place.child(ID)).forget()
-            }
-        }
-    }
+    suspend fun write(key: String, menu: MenuShapeRecord): Boolean = kept.update(placeOf(key)) { menu }
+
+    private fun placeOf(key: String): StatePlace = StatePlace(states.placeOf(key))
 }

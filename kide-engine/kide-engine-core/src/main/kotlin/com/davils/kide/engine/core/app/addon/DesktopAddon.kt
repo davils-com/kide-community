@@ -17,27 +17,29 @@
 package com.davils.kide.engine.core.app.addon
 
 import com.davils.kaddon.core.HostBuilder
-import com.davils.kide.engine.core.app.addon.onboarding.OnboardingGate
-import com.davils.kide.engine.core.app.addon.settings.SettingsAddon
+import com.davils.kide.engine.core.app.EngineContainer
+import com.davils.kide.engine.core.app.EngineOptions
+import com.davils.kide.engine.core.app.OnboardingGate
+import com.davils.kide.engine.core.app.addon.settings.SettingsEntrance
 import com.davils.kide.engine.core.domain.model.product.Product
+import com.davils.kide.engine.core.presentation.composable.logo.kideLogo
 import com.davils.kide.engine.core.presentation.tray.engineMenu
 import com.davils.kide.engine.core.presentation.window.splash.composable.phoenix.PHOENIX_ASSEMBLY
 import com.davils.kide.engine.core.presentation.window.splash.controller.SplashController
 import com.davils.kide.engine.core.presentation.window.splash.page.SplashPage
 import com.davils.kide.engine.core.presentation.window.splash.splashWindowIcon
 import com.davils.kide.engine.core.presentation.window.splash.splashWindowStyle
-import com.davils.kide.engine.core.resources.Res
-import com.davils.kide.engine.core.resources.phoenix
 import com.davils.kide.engine.core.texts.EngineTexts
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.desktop.Desktop
 import com.davils.kiro.application.addon.desktop.splash.SplashBuilder
 import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.ui.StartLook
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.translation.Translation
+import com.davils.kiro.ui.window.splash.SplashScaling
 import com.davils.kiro.ui.window.tray.TrayIcon
-import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -45,26 +47,28 @@ import kotlin.time.Duration.Companion.seconds
 private val MINIMUM_DURATION: Duration = 4.seconds
 private val REST: Duration = 100.milliseconds
 
-internal fun HostBuilder.desktop(settings: SettingsAddon, gate: OnboardingGate) {
+internal fun HostBuilder.desktop(engine: EngineContainer, gate: OnboardingGate, options: EngineOptions) {
     install(Desktop) {
-        splash { engineSplash() }
+        splash { engineSplash(options.edition) }
         tray {
             tooltip = Product.NAME
-            icon { TrayIcon(light = painterResource(Res.drawable.phoenix)) }
+            icon { TrayIcon(light = kideLogo()) }
             menu {
-                val onSettings = { session.launch { openSettings(settings) } }
+                val onSettings = { session.launch { engine.get<SettingsEntrance>().open() } }
                 engineMenu(onSettings.takeIf { gate.isPassed })
             }
         }
     }
 }
 
-private fun SplashBuilder.engineSplash() {
+private fun SplashBuilder.engineSplash(shown: String) {
     name = Product.NAME
-    edition = Product.edition.label
+    edition = shown
     vendor = Product.VENDOR
     minimumDuration = MINIMUM_DURATION
     settleDuration = PHOENIX_ASSEMBLY + REST
+    scaling = SplashScaling.Fixed
+    look = StartLook.Settled()
     step(Logging, EngineTexts.step.log)
     step(Process, EngineTexts.step.shutdown)
     step(Config, EngineTexts.step.settings)

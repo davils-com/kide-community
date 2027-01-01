@@ -22,4 +22,5 @@ internal enum class LayoutFault : DataTransferObject {
     Unread,
     Refused,
     Unsaved,
+    Newer,
 }

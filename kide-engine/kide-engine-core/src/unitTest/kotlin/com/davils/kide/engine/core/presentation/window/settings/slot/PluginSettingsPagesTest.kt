@@ -16,9 +16,6 @@
 
 package com.davils.kide.engine.core.presentation.window.settings.slot
 
-import com.davils.kide.engine.core.app.addon.settings.appearanceControllerOf
-import com.davils.kide.engine.core.app.addon.settings.languageControllerOf
-import com.davils.kide.engine.core.app.addon.settings.logControllerOf
 import com.davils.kide.engine.core.data.dto.AppearanceRecord
 import com.davils.kide.engine.core.data.dto.LanguageRecord
 import com.davils.kide.engine.core.data.dto.log.LogFileRecord
@@ -26,19 +23,30 @@ import com.davils.kide.engine.core.data.dto.log.LogRecord
 import com.davils.kide.engine.core.data.mock.AppearanceMock
 import com.davils.kide.engine.core.data.mock.LanguageMock
 import com.davils.kide.engine.core.data.mock.LogMock
+import com.davils.kide.engine.core.data.mock.ThemeMock
 import com.davils.kide.engine.core.data.repository.AppearanceRepository
 import com.davils.kide.engine.core.data.repository.LanguageRepository
 import com.davils.kide.engine.core.data.repository.LogRepository
+import com.davils.kide.engine.core.data.repository.ThemeRepository
+import com.davils.kide.engine.core.fixture.Night
+import com.davils.kide.engine.core.fixture.NightRecord
+import com.davils.kide.engine.core.fixture.StudioRecord
+import com.davils.kide.engine.core.fixture.controller.appearanceControllerOf
+import com.davils.kide.engine.core.fixture.controller.languageControllerOf
+import com.davils.kide.engine.core.fixture.controller.logControllerOf
+import com.davils.kide.engine.core.fixture.controller.themesControllerOf
 import com.davils.kide.engine.core.fixture.plugin.granted
 import com.davils.kide.engine.core.fixture.started
 import com.davils.kide.engine.core.presentation.composable.slot.PageLink
 import com.davils.kide.engine.core.texts.EngineLanguages
 import com.davils.kide.sdk.core.page.PageAccess
+import com.davils.kide.sdk.core.page.theme.PageTheme
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kore.core.size.mebibytes
 import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import kotlin.time.Duration.Companion.days
@@ -58,6 +66,19 @@ private suspend fun looksOf(source: AppearanceMock, access: PageAccess, block: s
     started(controller) {
         val link = PageLink(sharedOf(controller.state.value))
         block(PluginAppearancePage(link = link, access = access, controller = controller))
+    }
+}
+
+private suspend fun themesOf(
+    themes: ThemeMock,
+    looks: AppearanceMock,
+    access: PageAccess,
+    block: suspend (PluginThemesPage) -> Unit,
+) {
+    val controller = themesControllerOf(ThemeRepository(themes), AppearanceRepository(looks))
+    started(controller) {
+        val link = PageLink(sharedOf(controller.state.value))
+        block(PluginThemesPage(link = link, access = access, controller = controller))
     }
 }
 
@@ -119,6 +140,45 @@ class PluginSettingsPagesTest : FunSpec({
                     }
                     log.records.current() shouldBe record
                 }
+            }
+        }
+
+        test("hold the themes a plugin chooses, creates, changes and deletes") {
+            granted(tempdir()) { access ->
+                val looks = AppearanceMock(PLAIN)
+                val themes = ThemeMock(records = listOf(NightRecord, StudioRecord))
+                themesOf(themes = themes, looks = looks, access = access) { page ->
+                    page.choose("gone")
+                    page.choose(NightRecord.id)
+                    val _ = looks.records.changes.first { record -> record.darkTheme == NightRecord.id }
+                    page.change(id = StudioRecord.id, scheme = Night)
+                    page.remove(StudioRecord.id)
+                    page.create(Night.copy(name = "Day"))
+                    val _ = themes.records.changes.first { records -> records.any { theme -> theme.id == "day" } }
+                    val late = Night.copy(name = "Late")
+                    page.change(id = NightRecord.id, scheme = late)
+                    val _ = themes.records.changes.first { records -> records.any { theme -> theme.scheme == late } }
+                    page.remove(NightRecord.id)
+                    val _ = looks.records.changes.first { record -> record.darkTheme == null }
+                    themes.records.current() shouldContain StudioRecord
+                    val shown = page.state.value
+                    shown.themes.map(PageTheme::id) shouldContain NightRecord.id
+                }
+            }
+        }
+
+        test("keep the theme the administrator decided and create none where that is forbidden") {
+            granted(tempdir()) { access ->
+                val locked = PLAIN.copy(isDarkThemeEnforced = true, areOwnThemesAllowed = false)
+                val looks = AppearanceMock(locked)
+                val themes = ThemeMock(records = listOf(NightRecord))
+                themesOf(themes = themes, looks = looks, access = access) { page ->
+                    page.state.value.areOwnThemesAllowed shouldBe false
+                    page.choose(NightRecord.id)
+                    page.create(Night)
+                }
+                looks.records.current() shouldBe locked
+                themes.records.current().count { theme -> theme.scheme == Night } shouldBe 1
             }
         }
 

@@ -80,9 +80,10 @@ settings:
     nothing: Geen instelling gevonden
   topic:
     display: Interface
+    appearance: Weergave
     plugins: Plug-ins
   appearance:
-    title: Weergave
+    title: Algemeen
     scheme:
       label: Licht of donker
       hint: Systeem volgt de instelling van je besturingssysteem.
@@ -102,6 +103,88 @@ settings:
       title: Weet je het zeker?
       description: Licht of donker, de tekstgrootte en de schaal worden teruggezet naar de standaardwaarden zodra je dit toepast.
       confirm: Terugzetten
+  themes:
+    title: Thema’s
+    light:
+      label: Licht thema
+      hint: Geldt als Kide licht is.
+      copied: Mijn lichte thema
+    dark:
+      label: Donker thema
+      hint: Geldt als Kide donker is.
+      copied: Mijn donkere thema
+    missing: Het gekozen thema ontbreekt. Tot het terug is, gebruikt Kide zijn eigen thema.
+    available: Beschikbare thema’s
+    locked: Je beheerder staat geen eigen thema’s toe.
+    create: Nieuw thema
+    load: Importeren
+    choose: Thema kiezen
+    keep: Thema opslaan
+    edit: '{$theme :string} bewerken'
+    copy: '{$theme :string} kopiëren'
+    save: '{$theme :string} exporteren'
+    remove: '{$theme :string} verwijderen'
+    copied: '{$theme :string} (kopie)'
+    used: In gebruik
+    about:
+      light: Licht, {$owner :string}
+      dark: Donker, {$owner :string}
+    owner:
+      kide: van Kide
+      plugin: van een plug-in
+      computer: voor iedereen op deze computer
+      user: van jou
+      administrator: van je beheerder
+    problem:
+      title: Dat is niet gelukt
+      unreadable: Het bestand is niet leesbaar.
+      tooLarge: Het bestand is te groot voor een thema.
+      newer: Het thema komt uit een nieuwere Kide. Werk Kide bij om het te importeren.
+      invalid: Het bestand is geen geldig thema.
+      notSaved: Het thema kon niet worden opgeslagen.
+      notExported: Het thema kon niet worden geëxporteerd.
+    editor:
+      back: Alle thema’s
+      name: Naam
+      base: Basiskleuren
+      baseHint: Wat je hier niet vastlegt, volgt uit de andere kleuren.
+      terminal: Terminal
+      terminalHint: Zonder eigen waarden passen deze kleuren bij de basiskleuren.
+      roles: Afzonderlijke kleuren
+      rolesHint: Voor alles wat de basiskleuren niet raken. De namen zijn die in het bestand van het thema.
+      reset: '{$color :string} herstellen'
+      pick: '{$color :string} kiezen'
+      hex: Hexwaarde van {$color :string}
+      weak: 'Slecht leesbaar op {$color :string}: {$contrast :number maximumFractionDigits=1} op 1, minstens {$required :number maximumFractionDigits=1} op 1 wordt aanbevolen.'
+    color:
+      background: Achtergrond
+      surface: Vlakken
+      sunken: Verzonken vlakken
+      text: Tekst
+      subtle: Bijtekst
+      border: Randen
+      accent: Accent
+      onAccent: Tekst op het accent
+      info: Informatie
+      success: Succes
+      warning: Waarschuwing
+      critical: Fout
+    terminalColor:
+      background: Achtergrond
+      foreground: Tekst
+      cursor: Cursor
+      cursorText: Tekst onder de cursor
+      selection: Selectie
+      selectionText: Geselecteerde tekst
+      black: Zwart
+      red: Rood
+      green: Groen
+      yellow: Geel
+      blue: Blauw
+      magenta: Magenta
+      cyan: Cyaan
+      white: Wit
+      bright: '{$color :string} (helder)'
   language:
     title: Taal
     label: Taal van de applicatie
@@ -308,3 +391,25 @@ notices:
     unsaved:
       title: De indeling is niet opgeslagen
       text: Bij de volgende start opent dit project zoals het het laatst is opgeslagen.
+    newer:
+      title: De indeling komt uit een nieuwere Kide
+      text: Kide toont haar, maar bewaart je wijzigingen pas weer als Kide is bijgewerkt.
+  theme:
+    title: Het thema {$theme :string} ontbreekt
+    text: Tot het terug is, gebruikt Kide zijn eigen thema. Een thema van een plug-in komt met de plug-in terug.
+  file:
+    newer:
+      title: '{$file :string} komt uit een nieuwere Kide'
+      text: Kide leest het bestand, maar wijzigt het niet. Werk Kide bij om deze instellingen te wijzigen.
+    invalid:
+      title: '{$file :string} bevat een fout'
+      text: Tot die is hersteld, gelden de laatste geldige waarden of de standaardwaarden. Kide laat het bestand zoals het is.
+    refused:
+      title: '{$file :string} was beschadigd'
+      text: Kide begint hier met de standaardwaarden. Het oude bestand staat naast het nieuwe, met “refused” in de naam.
+    unread:
+      title: '{$file :string} is niet leesbaar'
+      text: Kide gebruikt hier de standaardwaarden en bewaart geen wijzigingen tot het bestand weer leesbaar is.
+
+mock:
+  label: Voorbeeldgegevens

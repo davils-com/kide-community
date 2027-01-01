@@ -28,13 +28,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kide.engine.core.domain.model.product.Product
-import com.davils.kide.engine.core.resources.Res
-import com.davils.kide.engine.core.resources.phoenix
+import com.davils.kide.engine.core.presentation.composable.logo.kideLogo
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.spacing.invoke
-import org.jetbrains.compose.resources.painterResource
 
 private val LOGO: Dp = 24.dp
 
@@ -47,7 +45,7 @@ internal fun StartBrand(isWide: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
-            painter = painterResource(Res.drawable.phoenix),
+            painter = kideLogo(),
             contentDescription = null,
             modifier = Modifier.size(LOGO),
         )

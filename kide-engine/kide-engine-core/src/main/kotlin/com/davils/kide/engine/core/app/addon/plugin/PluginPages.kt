@@ -16,6 +16,8 @@
 
 package com.davils.kide.engine.core.app.addon.plugin
 
+import com.davils.kide.engine.core.app.addon.EnginePoints
+import com.davils.kide.engine.core.data.service.notice.NoticeService
 import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.presentation.composable.slot.Contribution
 import com.davils.kide.engine.core.texts.EngineTexts
@@ -31,18 +33,20 @@ import com.davils.kiro.application.addon.navigation.workspace.part
 import com.davils.kiro.application.core.domain.LiveValue
 
 internal class PluginPages(
-    findContributions: () -> LiveValue<List<Contribution<*>>>,
-    findPlugins: () -> PluginSource,
-    private val findHandles: () -> List<PluginHandle>,
-    private val onNotice: (notice: Notice, plugin: PluginHandle?) -> Unit,
+    val contributions: LiveValue<List<Contribution<*>>>,
+    private val plugins: PluginSource,
+    private val points: EnginePoints,
+    private val notices: NoticeService,
 ) {
-    val contributions: LiveValue<List<Contribution<*>>> by lazy(findContributions)
-
-    private val plugins: PluginSource by lazy(findPlugins)
+    private val handles: List<PluginHandle>
+        get() {
+            val offered = points.handles.values
+            return offered.value.map { extension -> extension.value }
+        }
 
     fun recover(window: WindowHandle, failure: Throwable): WindowRecovery {
         val culprit = window.workspace?.culpritOf(failure)
-        val involved = findHandles().filter { handle -> handle.isInvolvedIn(failure) }
+        val involved = handles.filter { handle -> handle.isInvolvedIn(failure) }
         val plugins = involved.map { handle -> handle.id }
         val isSolved = window.putAside(listOfNotNull(culprit)) ||
             isTakenOut(window = window, failure = failure) { plugin -> plugin in plugins } ||
@@ -64,13 +68,17 @@ internal class PluginPages(
         val known = shown.state.value.views
         val plugins = known.associate { view -> view.id to pluginOf(view) }
         val failed = views.filter(shown::fail)
-        failed.forEach { view -> onNotice(CRASHED, plugins[view]) }
+        failed.forEach { view -> tell(plugins[view]) }
         return failed.isNotEmpty()
+    }
+
+    private fun tell(plugin: PluginHandle?) {
+        notices.show(notice = CRASHED, source = plugin?.name, plugin = plugin?.id)
     }
 
     private fun pluginOf(view: WorkspaceView): PluginHandle? {
         val shown = view.shownPage() ?: return null
-        val named = findHandles().filter { handle -> shown.startsWith("${handle.id}.") }
+        val named = handles.filter { handle -> shown.startsWith("${handle.id}.") }
         return named.maxByOrNull { handle -> handle.id.length }
     }
 

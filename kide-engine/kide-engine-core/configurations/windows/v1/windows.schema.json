@@ -1,0 +1,59 @@
+{
+    "$defs": {
+        "com.davils.kide.engine.core.data.dto.window.WindowSizeRecord": {
+            "properties": {
+                "height": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "isMaximized": {
+                    "type": "boolean"
+                },
+                "width": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kide.engine.core.data.dto.window.WindowSizesRecord": {
+            "properties": {
+                "project": {
+                    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.window.WindowSizeRecord",
+                    "default": {
+                        "height": null,
+                        "isMaximized": false,
+                        "width": null
+                    }
+                },
+                "start": {
+                    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.window.WindowSizeRecord",
+                    "default": {
+                        "height": null,
+                        "isMaximized": false,
+                        "width": null
+                    }
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.engine.core.data.dto.window.WindowSizesRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

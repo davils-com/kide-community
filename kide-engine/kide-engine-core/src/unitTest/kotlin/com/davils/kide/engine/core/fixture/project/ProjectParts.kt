@@ -16,7 +16,6 @@
 
 package com.davils.kide.engine.core.fixture.project
 
-import com.davils.kide.engine.core.app.addon.project.projectControllerOf
 import com.davils.kide.engine.core.data.mock.HeadingMock
 import com.davils.kide.engine.core.data.mock.project.RecentProjectMock
 import com.davils.kide.engine.core.data.repository.HeadingRepository
@@ -25,6 +24,7 @@ import com.davils.kide.engine.core.data.repository.project.ProjectRepository
 import com.davils.kide.engine.core.data.repository.project.RecentProjectRepository
 import com.davils.kide.engine.core.data.service.notice.NoticeLog
 import com.davils.kide.engine.core.data.service.notice.NoticeService
+import com.davils.kide.engine.core.fixture.controller.projectControllerOf
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectController
 import com.davils.kide.engine.core.presentation.window.project.controller.ProjectLinks
 import com.davils.kore.kheck.Logger
