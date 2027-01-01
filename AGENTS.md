@@ -47,6 +47,8 @@ A package appears in Git with its first file.
 ```
 app/                        engine() and runToExit(): how the application is put together
   addon/                    the installation of the addons of the engine, one file or package per addon
+  module/                   what the container holds, one module of Kontext per topic
+    sample/                 what the mocks show with `--mock`
 data/
   dto/                      data as a file, a process or a server holds it
   mapper/                   between a DTO and a model
@@ -74,8 +76,8 @@ presentation/
 ```
 
 **A layer holds only its type and knows only what this table names.** The types come from `core.data`, `core.domain` and
-`core.controller` of Kiro. The generated `resources`, `texts` and `RELEASE` are open to every layer, and the table speaks
-of the packages of the engine, not of libraries.
+`core.controller` of Kiro. The generated `resources`, `texts`, `RELEASE` and `IS_RELEASE` are open to every layer, and the
+table speaks of the packages of the engine, not of libraries.
 
 | Layer | Type of its classes | May know |
 |---|---|---|
@@ -89,12 +91,12 @@ of the packages of the engine, not of libraries.
 | `data/repository` | `Repository<<Name>Source>` | `data/dto`, `data/mapper`, `data/source`, `domain/model` |
 | `infrastructure` | free | nothing |
 | `presentation` | `Controller`, `ControllerState`, pages and routes | `domain`, `infrastructure`; never another window |
-| `app` | free | every layer but `data/mock`; nothing knows `app` but `main` |
+| `app` | free | every layer, `data/mock` only in `app/module`; nothing knows `app` but `main` |
 
 **These rules are binding, without exceptions.** The compiler enforces the types, and `ArchitectureTest` runs
 `ArchitectureCheck` of Kiro in every `check` and reports the rest: a class without the type of its package, a type or a
-name ending such as `Repository` outside of its layer, a layer that knows too much, a mock outside of the tests, a
-scope or an `init` block in a controller. A violation breaks the build. Never suppress one, never widen the packages
+name ending such as `Repository` outside of its layer, a layer that knows too much, a mock outside of `app/module` and
+the tests, a scope or an `init` block in a controller. A violation breaks the build. Never suppress one, never widen the packages
 `ArchitectureTest` leaves out and never add a type of your own beside those of Kiro: change the code. A new module of
 the engine gets an `ArchitectureTest` with its first layer.
 
@@ -104,8 +106,33 @@ the engine gets an `ArchitectureTest` with its first layer.
   hand.
 - **The presentation knows no repository.** Every action of the user and every value a page shows is a use case, also
   where it only passes a call on. A use case without an input is called as `reset()`.
-- **The chain is built in `app/addon` alone.** A destination takes a function that returns its controller. Only `app`
-  names a service, and only a test names a mock.
+- **The chain is built in `app/module` alone**, by [the container](#the-container). A destination takes a function that
+  returns its controller. Only `app` names a service, and only `app/module` and a test name a mock.
+
+### The container
+
+Kontext builds everything the engine is made of. The addon `Kontext` of Kiro opens the container, and `app/module`
+describes what it holds.
+
+- **Every topic is one module** in `app/module/<Topic>Module.kt`, and `engineModule` includes them all. A new class
+  goes into the module of its topic, with its constructor where that is possible: `singleOf(::EngineWindows)`. Nobody
+  passes a dependency by hand, and no function builds a chain beside the modules.
+- **A source that reaches outside of the windows has two variants:** the service in `Profiles.LIVE` and the mock in
+  `Profiles.MOCK`. The appearance, the language and the notices live in the windows of Kide and are the same in both.
+- **Three scopes live as long as a window:** `Scopes.Start`, `Scopes.Project` and `Scopes.Settings`, with the
+  `WindowHandle` and, for a project, its `ProjectKey`. Controllers belong to a scope, and the settings keep their draft
+  there. A scope closes with its window. What differs between scopes is declared in them and not in the root as well.
+- **`EngineContainer` is for what is described before the start**, such as destinations, window kinds and the tray:
+  they ask it when they are used. A class the container builds takes its dependencies through its constructor and never
+  knows the container.
+- **Work in the background is a `Follower`** declared beside its topic. The engine starts all of them once the windows
+  are there and ends them with the engine.
+- An instance of an addon is bound in `engineAddons`. What other addons add to Kide arrives through `EnginePoints`.
+- `EngineModuleTest` creates every definition in both profiles in every `check`, so that a missing or ambiguous
+  dependency never reaches a user.
+
+`./gradlew :kide-engine:kide-engine-desktop:run --args=--mock` starts Kide with sample data. It keeps nothing, has
+folders of its own and says so in every title bar. A release refuses it.
 
 **Pages and controllers:**
 
@@ -292,6 +319,27 @@ window of the settings changes them when the user applies the changes, and so do
 - **The font size is in points and the scale in percent.** Kiro keeps both as factors; 14 points are the factor 1. Only
   the mappers convert.
 
+## Files Kide keeps
+
+Settings, what Kide remembers in `state://` and `.kide/project.yaml` all are configurations of Konfig, wherever they
+lie. Logs, crash reports, the archives of plugins and the files of a new project are none.
+
+- **No file goes past Konfig.** `ArchitectureTest` names the two classes that write something else, `PluginStore` and
+  `ProjectWriter`, and fails for every other one. A new file for settings gets a `ConfigDefinition` in a top-level value
+  and is opened by `ConfigAddon.kt` or, below `state://`, by `StateFile`.
+- **A version is frozen as soon as it is on `develop`.** `configurations/` of the engine holds `versions.lock`, the
+  schema of every version and samples of real files. `ConfigurationsTest` finds every definition by itself and fails
+  when a model changes without a new version, a migration in both directions or a sample. To add a version, raise
+  `version`, write `migrate`, add a sample and run the test once with `KIRO_FREEZE_CONFIGURATIONS=true`. Never change a
+  frozen version, a schema or a sample; a sample holds nothing of a real person.
+- **A renamed or moved file names its former place** with `formerly` of Kiro, so that nobody loses it.
+- **A newer file is read and never written to**, a broken one never stops Kide. A broken file of the settings stays as
+  it is, as somebody edits it; one below `state://` goes aside to `<name>.refused.yaml`, and Kide starts anew. Both are
+  told in the bell, through `FileSource`, and logged. Only a policy Kide cannot read and a broken or newer
+  `.kide/project.yaml` keep something from opening.
+- **A plugin has the same means:** `settings` of the SDK takes a definition with migrations, and
+  `configurations.verify()` in `testPlugin` checks its versions.
+
 ## Onboarding
 
 - **The first start asks for the theme and the language**, in the start window, before anything else can be opened
@@ -375,9 +423,10 @@ A project is a directory. Kide keeps what belongs to it in `.kide/` within it, a
 - **A popped-out window belongs to its project.** `EngineWindows` finds the project through its owner, so it is never a
   main window, takes the focus for its project and closes with it. It is the only window besides the start window and
   those of the projects whose place is kept.
-- **The arrangement lies in `state://projects/<key>/workspace.layout`**, written by `ProjectLayout`. It is no file for
-  people, so it is no YAML. A text Kiro refuses goes to `workspace.refused`, and the window opens with the default. Nothing
-  that goes wrong there keeps a project from opening; `LayoutProblem` says what it was, and a notice tells the user.
+- **The arrangement lies in `state://projects/<key>/workspace.yaml`**, a configuration of Kiro that `ProjectLayout`
+  writes. `FormerLayout` takes a `workspace.layout` of an earlier Kide over once and deletes it when the new file is
+  there. Nothing that goes wrong there keeps a project from opening; `LayoutProblem` says what it was, and a notice
+  tells the user.
 - **Every page stands in the same frame, in the middle.** `PageColumn` gives it the width of `PAGE_WIDTH` at most, its
   edges and its gaps, and what stands outside of a page, such as the breadcrumb or a notice, takes `pageFrame()`. A
   larger window adds room at both sides and changes no size; the title is a `PageHeading` everywhere. No page has a
@@ -407,6 +456,11 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
   beside it.
 - **Nothing is created twice.** A plugin gets the files, the log, the events and its scope from Kide. What a new
   service needs is added to `PluginScope`, so that no plugin builds its own.
+- **A plugin has a container of its own, and never sees the one of Kide.** `services` describes it, and the SDK hides
+  Kontext behind `Services`, `ServicesBuilder` and `ServiceMode`; no public type of the SDK names a type of Kontext.
+  What an inline function of the SDK touches stays out of a package `internal`, which no plugin can load.
+  `ServiceOffer` lists what Kide offers, each behind the capability it needs. A new offer is one line there and one in
+  the documentation of `Services`. A scope ends with its project or its window, and the container with the plugin.
 - **Nothing goes over the network.** The engine has no HTTP client and the SDK offers none. Ask before anything of Kide
   opens a connection.
 - **One state per loaded plugin.** `start` creates it, and pages, menus, the menu bar, shortcuts and the tray all get
@@ -472,7 +526,9 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
 `main` ends the process with the exit code of `runToExit`, through `ShutdownRuntime` of Knot.
 
 **A window without a place of its own opens in the middle of the screen.** Kiro does that for every window, also for one
-of a plugin. Never give a window a fixed position, only its size.
+of a plugin. Never give a window a fixed position, only its size. The start window and each project remember their
+size and whether they fill the screen, never their place, in `state://windows.yaml` and
+`state://projects/<key>/window.yaml` (`WindowSizes`); a new project starts with the size used last.
 
 **A child window opens in the middle of the window it was opened from, always.** Every window but the start window and
 those of the projects is a child, also the settings and a window of a plugin. Kiro lets every kind of window choose,
@@ -515,7 +571,12 @@ the settings or a window of a plugin would keep it running.
 
 - **It shows the real start.** Its steps are addons of the engine and its phoenix grows with their progress; nothing is
   invented. `MINIMUM_DURATION` only keeps it on the screen long enough for the phoenix to be complete.
-- **The phoenix is drawn from the logo.** `silhouetteOf` reads `phoenix.svg`, so a new logo changes the scene as well.
+- **Nothing jumps.** `StartLook.Settled` and `SplashScaling.Fixed` in `DesktopAddon.kt` keep its colors and its size from
+  the first picture to the last. Everything else of Kide still follows the settings at once.
+- **The phoenix is drawn from the logo.** `silhouetteOf` reads `kide.png`, so a new logo changes the scene as well. The
+  small logo at the top is the one of Davils, `davils.png`.
+- **A logo is drawn with `kideLogo()` or `davilsLogo()`**, never with `painterResource`. `LogoPainter` halves the picture
+  step by step, as Compose leaves details out when it makes a large picture small at once.
 - **It has a controller like every page**, given to `content` in `DesktopAddon.kt`. The other `content` of Kiro, which
   draws the start directly, is not used.
 - **It respects the user.** Where the system asks for less motion, the phoenix is there at once.

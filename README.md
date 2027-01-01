@@ -148,11 +148,21 @@ submenu with the name of the plugin.
 
 `inject` adds something to a page of Kide, beside what stands there. `Slots` names the places: the toolbar, the rows and
 the section of the page with the projects, the page "New project", what a project shows without a tab and the pages of the
-appearance, the language and the log. `page` reads what the page shows in `state` and does there what the user can do,
+appearance, the themes, the language and the log. `page` reads what the page shows in `state` and does there what the user can do,
 such as to search or to open a project. Every such change needs `kide.pages` among the `capabilities` and passes the
 same checks as a click; in the settings it waits until the user applies it. Kide limits the room and shows the name of
 the plugin above each section. If the content throws, Kide builds the window again without it. A tab or a tool window
 that throws is taken out alone: a message with "Reload" stands in its place, and everything else keeps its state.
+
+`theme` adds a theme to those the user can choose under "Themes". A `ColorScheme` of Kiro names as many of the twelve base
+colors as it likes, and single roles and the colors of a terminal where they should differ; the rest follows from them:
+
+```kotlin
+theme(
+    id = "night-meadow",
+    scheme = ColorScheme(name = "Night meadow", isDark = true, base = mapOf(BaseColor.Accent to Mint)),
+)
+```
 
 `Menus.Main` is the menu in the window of a project and `Menus.Start` the one beside the list of the projects. In a
 project every `page` opens as a tab.
@@ -176,6 +186,25 @@ gets that same object until the plugin is unloaded. In `start` everything Kide o
 `log`, `events`, `windows`, `plugins` and `scope`, which ends with the plugin. `files` needs `kide.files` among the
 `capabilities` of the manifest. What a library of the plugin logs through SLF4J goes into the log of Kide.
 
+A plugin that is made of more than one part describes them with `services`: how long each lives, how it is closed and what
+stands in for it in a test. Kide creates a service when it is first asked for, `early` ones side by side before `start`,
+and closes them all when the plugin is unloaded:
+
+```kotlin
+services {
+    early<Config<GitSettings>> { settings.get() }
+    live { single<Git> { GitProcess(files = service()) } }
+    mock { single<Git> { GitMock() } }
+    perProject<Repository>(close = Repository::close) { Repository(git = service(), project = service()) }
+}
+start { Commits(git = service(), services = this) }
+```
+
+`service()` finds them in `start` and in another service, `currentService()` in a page, `of(project)` and `of(window)`
+those of a place. `perProject` and `perWindow` end with the project and with the window, `factory` creates one for each
+call, and `expiry` lets what was looked up be looked up again. What Kide offers is found the same way, such as
+`service<Projects>()`, and needs the same capability. A plugin never sees what Kide or another plugin is made of.
+
 A plugin with `kide.projects` among its capabilities sees the open projects in `projects`, and with `kide.files` it
 reaches their files through `files`. A page asks for the project of its window with `currentProject()`.
 `projectTemplate` adds a kind of project to the page "New project"; the plugin describes the files, and Kide writes all
@@ -194,6 +223,23 @@ testPlugin(HelloPlugin(), settings = "name: Ada") {
     tray.choose("Hello") shouldBe true
     openProject("Nori")
     menuBar.choose("Hello", "Greet") shouldBe true
+}
+```
+
+The settings of a plugin outlive its releases. A later version of them takes a definition with a migration, and a test
+checks that none is lost. The directory `configurations` of the plugin holds the versions and a sample of each; run the
+test once with `KIRO_FREEZE_CONFIGURATIONS=true` to add a new one:
+
+```kotlin
+testPlugin(HelloPlugin()) { configurations.verify() }
+```
+
+With `mode = ServiceMode.Mock` it runs with its services for a test, and `replacements` puts others in the place of single
+ones, also of those of Kide:
+
+```kotlin
+testPlugin(GitPlugin(), mode = ServiceMode.Mock, replacements = { single<Clock> { StoppedClock } }) {
+    services.service<Git>().branch shouldBe "main"
 }
 ```
 
@@ -337,6 +383,13 @@ visible; Enter goes to the setting and Escape shows everything again.
 | `language.yaml` | The language and the region |
 | `logging.yaml` | The level of the log, its files, how long they are kept and what is masked |
 | `shortcuts.yaml` | The shortcuts |
+
+### Files of another version
+
+A later Kide reads every file an earlier one wrote. A file of a newer Kide is read but never changed, so that nothing in
+it is lost when you go back, and a file with a mistake stays as it is while the last valid values or the defaults
+apply. What Kide remembers by itself, such as the size of a window or the arrangement of a project, starts anew when
+its file is damaged, and the old one stays beside it with `refused` in its name. The bell in a project tells each of it.
 
 ### For administrators
 

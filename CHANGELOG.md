@@ -9,10 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Windows remember their size.** The start window and each project open in the size they had last, maximized if they
+  were, in the middle of the screen. A new project starts with the size used last.
+- **Files that survive a new version.** Every file Kide keeps has a version, and a test holds each of them against
+  samples of earlier ones. A file of a newer Kide is read and never changed, a broken one is kept while the defaults
+  apply, and the bell tells both. `configurations.verify()` in `testPlugin` checks the settings of a plugin the same
+  way.
+- **New logos.** Kide has a new phoenix, and the splash screen shows the logo of Davils beside it. Small ones stay sharp.
+- **Sample data with `--mock`.** A development build starts with made-up projects and plugins, keeps nothing and says so
+  in every window. A release refuses it.
 - **The plugin SDK in `kide-sdk-core`.** A plugin is one class that extends `Plugin` and describes its settings, its
   pages, its menus, its part of the menu bar, its shortcuts, its entries of the tray and its state in one block. It
   gets the files of Kide, its log, its events and its windows ready to use, and `Sdk.version` names the version of the
   SDK that it declares its range for.
+- **Services of a plugin.** `services` of the SDK describes what a plugin is made of, for the plugin, for each project
+  or for each window, with a variant for tests. `service()` and `currentService()` find them and what Kide offers, and
+  Kide closes them when their place or the plugin ends. `testPlugin` chooses the variant and replaces single ones.
 - **Plugins at run time.** The page "Installed plugins" installs an archive by drag and drop or from a file, shows its
   publisher, its icon and what it asks for, and switches, updates and removes a plugin without a restart. Only signed
   plugins run, from publishers the user or an administrator trusts. `--safe-mode` starts without plugins and
@@ -21,9 +33,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Gradle plugin `com.davils.kide.plugin` in `kide-sdk-gradle`**, which packs a plugin with its libraries, checks
   the archive as Kide does with `kide-sdk-archive` and signs it.
 - **`testPlugin` in `kide-sdk-testing`**, which runs a plugin in a test as Kide does.
+- **Themes.** "Appearance" in the settings has a page "Themes" that chooses one theme for the light and one for the dark
+  appearance, creates, renames, changes, copies and deletes themes of the user, and imports and exports them as files. Each
+  lies in `themes/<id>.yaml` beside the settings, names twelve base colors and, where it wants to, single roles and the
+  colors of a terminal, and follows its file at run time. Colors that are hard to read are told beside them. An
+  administrator can fix the themes, add their own and forbid those of the user. If a chosen theme is missing, Kide shows
+  its own and says so. `theme` of the SDK adds the theme of a plugin.
 - **Plugins on the pages of Kide.** `inject` of the SDK adds something to the page with the projects and to each of its
-  rows, to "New project", to the first page of a project and to the settings of the appearance, the language and the
-  log. A plugin reads what the page shows and, with the capability `kide.pages`, does there what the user can do. Kide
+  rows, to "New project", to the first page of a project and to the settings of the appearance, the themes, the language
+  and the log. A plugin reads what the page shows and, with the capability `kide.pages`, does there what the user can do. Kide
   limits the room and names the plugin above each section. `testPlugin` draws it and remembers what it does.
 - **Windows that survive a plugin.** If what a plugin adds to a page fails, Kide builds the window again without it, and
   the page "Installed plugins" says so until the plugin is switched off and on.
