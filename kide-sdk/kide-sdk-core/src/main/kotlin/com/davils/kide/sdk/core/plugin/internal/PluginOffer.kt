@@ -28,6 +28,8 @@ import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.plugin.DataFolders
 import com.davils.kide.sdk.core.plugin.PluginData
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.secret.Secrets
+import com.davils.kide.sdk.core.secret.internal.OwnSecrets
 import com.davils.kide.sdk.core.terminal.TerminalExchange
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
@@ -41,6 +43,7 @@ internal class PluginOffer(
     val notices: Notices,
     private val shared: Dependency<FileSystem>,
     private val opened: Dependency<Projects>?,
+    private val kept: Dependency<Secrets>?,
     private val folders: DataFolders?,
     private val exchange: Dependency<TerminalExchange>?,
 ) {
@@ -56,6 +59,12 @@ internal class PluginOffer(
         get() {
             val found = checkNotNull(opened) { missing(Capabilities.PROJECTS) }
             return found.get()
+        }
+
+    val secrets: Secrets
+        get() {
+            val found = checkNotNull(kept) { missing(Capabilities.SECRETS) }
+            return OwnSecrets(plugin = manifest.id, shared = found.get())
         }
 
     val data: Path = Path.parse("data://plugins/${manifest.id}")

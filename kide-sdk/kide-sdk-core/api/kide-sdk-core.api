@@ -4,6 +4,7 @@ public final class com/davils/kide/sdk/core/Capabilities {
 	public final fun getFILES-5sOztPs ()Ljava/lang/String;
 	public final fun getPAGES-5sOztPs ()Ljava/lang/String;
 	public final fun getPROJECTS-5sOztPs ()Ljava/lang/String;
+	public final fun getSECRETS-5sOztPs ()Ljava/lang/String;
 	public final fun getTERMINALS-5sOztPs ()Ljava/lang/String;
 }
 
@@ -481,6 +482,37 @@ public final class com/davils/kide/sdk/core/project/template/ProjectTemplateBuil
 
 public final class com/davils/kide/sdk/core/project/template/ProjectTemplatesKt {
 	public static final fun getProjectTemplates ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kide/sdk/core/secret/SecretFailure : java/lang/Enum {
+	public static final field Denied Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static final field Locked Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static final field Lost Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static final field NoKeychain Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static final field NotFound Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static final field TooLarge Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static final field Unavailable Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kide/sdk/core/secret/SecretFailure;
+	public static fun values ()[Lcom/davils/kide/sdk/core/secret/SecretFailure;
+}
+
+public abstract interface class com/davils/kide/sdk/core/secret/Secrets {
+	public static final field ADDON Ljava/lang/String;
+	public static final field Companion Lcom/davils/kide/sdk/core/secret/Secrets$Companion;
+	public static final field MAX_NAME_LENGTH I
+	public abstract fun delete (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun read (Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun write (Ljava/lang/String;[CLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kide/sdk/core/secret/Secrets$Companion {
+	public static final field ADDON Ljava/lang/String;
+	public static final field MAX_NAME_LENGTH I
+}
+
+public final class com/davils/kide/sdk/core/secret/SecretsKt {
+	public static final fun getSecrets (Lcom/davils/kide/sdk/core/plugin/PluginScope;)Lcom/davils/kide/sdk/core/secret/Secrets;
 }
 
 public final class com/davils/kide/sdk/core/service/CurrentServicesKt {

@@ -49,6 +49,13 @@ public object Capabilities {
     public val PAGES: Capability = Capability("kide.pages")
 
     /**
+     * The passwords, tokens and keys the plugin keeps, `kide.secrets`. It reaches those of no other plugin.
+     *
+     * @since 1.0.0
+     */
+    public val SECRETS: Capability = Capability("kide.secrets")
+
+    /**
      * The terminals, `kide.terminals`: to open one, to type or start a command in it and to add profiles, snippets and
      * links. What a terminal shows stays with the user.
      *

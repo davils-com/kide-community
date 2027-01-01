@@ -42,6 +42,7 @@ import com.davils.kide.sdk.core.project.Projects
 import com.davils.kide.sdk.core.project.template.ProjectTemplate
 import com.davils.kide.sdk.core.project.template.ProjectTemplateBuilder
 import com.davils.kide.sdk.core.project.template.ProjectTemplates
+import com.davils.kide.sdk.core.secret.Secrets
 import com.davils.kide.sdk.core.service.ServiceLife
 import com.davils.kide.sdk.core.service.ServicesBuilder
 import com.davils.kide.sdk.core.service.internal.isOffered
@@ -137,6 +138,10 @@ public class PluginBuilder<S : Any> internal constructor(
     private val projects: Dependency<Projects> by lazy {
         setup.requires(id = AddonId(Projects.ADDON), type = Projects::class)
     }
+    private val secrets: Dependency<Secrets> by lazy {
+        setup.requires(id = AddonId(Secrets.ADDON), type = Secrets::class)
+    }
+
     private val files: Dependency<StateFiles> by lazy {
         setup.requires(id = AddonId(StateFiles.ADDON), type = StateFiles::class)
     }
@@ -647,6 +652,7 @@ public class PluginBuilder<S : Any> internal constructor(
         val windows = router
         val disk = setup.requires(FileSystem)
         val opened = projects.takeIf { Capabilities.PROJECTS in manifest.capabilities }
+        val kept = secrets.takeIf { Capabilities.SECRETS in manifest.capabilities }
         val shared = exchange.takeIf { Capabilities.TERMINALS in manifest.capabilities }
         val close = stop
         val notices = TellingChannel<Notice>()
@@ -662,6 +668,7 @@ public class PluginBuilder<S : Any> internal constructor(
                 notices = NoticeChannel(notices),
                 shared = disk,
                 opened = opened,
+                kept = kept,
                 folders = addons.find(FOLDERS, DataFolders::class),
                 exchange = shared,
             )

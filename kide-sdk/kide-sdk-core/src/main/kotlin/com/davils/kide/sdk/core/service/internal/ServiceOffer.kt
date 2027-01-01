@@ -24,6 +24,7 @@ import com.davils.kide.sdk.core.plugin.PluginData
 import com.davils.kide.sdk.core.plugin.internal.PluginOffer
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.secret.Secrets
 import com.davils.kide.sdk.core.terminal.TerminalAdditions
 import com.davils.kide.sdk.core.terminal.Terminals
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
@@ -37,6 +38,7 @@ import kotlin.reflect.typeOf
 private val Offered: Map<KType, (PluginOffer) -> Any> = mapOf(
     typeOf<Projects>() to { offer -> offer.projects },
     typeOf<FileSystem>() to { offer -> offer.files },
+    typeOf<Secrets>() to { offer -> offer.secrets },
     typeOf<Notices>() to { offer -> offer.notices },
     typeOf<Logger>() to { offer -> offer.log },
     typeOf<EventBus>() to { offer -> offer.events },

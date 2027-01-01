@@ -78,6 +78,7 @@ private suspend fun navigationOf(scope: CoroutineScope, root: File): TestNavigat
         install(CollectedInjections)
         install(CollectedHandles)
         install(SharedProjectsAddon)
+        install(SharedSecretsAddon)
         install(SharedStatesAddon)
         install(terminalExchange())
     },

@@ -24,9 +24,9 @@ import kotlin.reflect.typeOf
 /**
  * What a plugin works with: the services it describes with `services`, and those of Kide.
  *
- * Kide offers `Projects`, with the capability `kide.projects`, `FileSystem`, with the capability `kide.files`, and
- * `Notices`, `Logger`, `EventBus`, `WindowRouter`, `AddonLookup` and `AddonManifest`. A plugin sees neither the
- * services of another plugin nor what Kide is made of.
+ * Kide offers `Projects`, with the capability `kide.projects`, `FileSystem`, with the capability `kide.files`,
+ * `Secrets`, with the capability `kide.secrets`, and `Notices`, `Logger`, `EventBus`, `WindowRouter`, `AddonLookup`
+ * and `AddonManifest`. A plugin sees neither the services of another plugin nor what Kide is made of.
  *
  * Thread-safe. It works until the plugin is unloaded, and closes everything it created then.
  *
