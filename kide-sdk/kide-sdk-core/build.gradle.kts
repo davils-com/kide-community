@@ -37,6 +37,7 @@ dependencies {
     api(libs.kiro.platform.terminal)
     api(libs.kiro.translation.core)
     api(libs.kiro.ui.terminal)
+    api(libs.kiro.ui.web)
     api(libs.compose.ui)
     api(libs.compose.foundation)
     implementation(libs.compose.resources)
