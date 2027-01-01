@@ -211,6 +211,23 @@ call, and `expiry` lets what was looked up be looked up again. `openSession()` o
 and `on(HostSystem.Linux) { }` describes what there is only on one system. What Kide offers is found the same way, such as
 `service<Projects>()`, and needs the same capability. A plugin never sees what Kide or another plugin is made of.
 
+A plugin with `kide.secrets` among its capabilities keeps passwords, tokens and keys in `secrets`, never in a file or in
+its settings. Kide encrypts them with a key in the keychain of the system and keeps nothing where there is none. A name
+is no secret and may stand in the log:
+
+```kotlin
+secrets.write(name = "accounts/work", secret = password)
+secrets.read("accounts/work") { password -> connect(password) }
+```
+
+They stay when the plugin is updated, and go when the user removes it with its data.
+
+`openSettings` takes the user from a page of the plugin to one it has in the settings, such as for a login:
+
+```kotlin
+openSettings(AccountRoute(id = "work"))
+```
+
 A plugin with `kide.projects` among its capabilities sees the open projects in `projects`, and with `kide.files` it
 reaches their files through `files`. A page asks for the project of its window with `currentProject()`.
 `projectTemplate` adds a kind of project to the page "New project"; the plugin describes the files, and Kide writes all

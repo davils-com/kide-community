@@ -28,14 +28,20 @@ We acknowledge a report within three working days and agree on a disclosure date
 
 ## Threat Model
 
-Kide is a desktop program that runs with the privileges of the user who starts it. The engine opens no connection of
-its own and has no HTTP client, and the SDK offers none. Its attack surface is its process, the plugins somebody installs, its dependencies and its build.
+Kide is a desktop program that runs with the privileges of the user who starts it. The engine opens no connection of its
+own and has no HTTP client, and the SDK offers none; a plugin that connects to other computers names `kide.network`, and
+Kide says so before the installation. Its attack surface is its process, the plugins somebody installs, its dependencies
+and its build.
 
 - **A plugin has the rights of the user.** It runs in the process of Kide. Its class space keeps it away from classes it
   should not use and is no sandbox: reflection, files and the network stay within its reach. Whoever trusts a publisher
   trusts its code.
 - **Capabilities are information, not a boundary.** `kide.files` decides what the SDK hands to a plugin, and Kide
   shows it before the installation. It does not stop code that goes around the SDK.
+- **Secrets of plugins are encrypted.** What a plugin keeps with `kide.secrets` lies in a vault of Kiro, below the data of
+  Kide, whose key is in the keychain of the system. Without a keychain Kide refuses to keep a secret. The SDK hands each
+  plugin only its own, which is no boundary either: a plugin that goes around the SDK runs as the user and can reach what
+  Kide can. An audit file beside the vault holds the names of the secrets and never a value.
 - **A project may come from a stranger.** Kide runs nothing out of it when it opens one, limits the size of what it
   reads and refuses names with control characters, which could pretend to be another name. It creates files only in a
   new project, below its directory. A plugin with `kide.projects` reads and writes in every open project.

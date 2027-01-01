@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Kide closes them when their place or the plugin ends. `testPlugin` chooses the variant and replaces single ones.
   `openSession()` adds a place the plugin ends itself, `allServices()` finds all of a type and `on()` chooses by
   operating system.
+- **Secrets of a plugin.** With the capability `kide.secrets` a plugin keeps passwords, tokens and keys in `secrets`. Kide
+  encrypts them with a key in the keychain of the system, hands each plugin only its own, and deletes them when the user
+  removes a plugin with its data. `testPlugin` keeps them in memory.
+- **Connections and web content of a plugin.** A plugin that connects to other computers names the capability
+  `kide.network`, and Kide says so before the installation. The SDK hands on the web view of Kiro.
+- **`openSettings` for plugins.** A plugin opens the settings of Kide on a page of its own.
 - **Plugins at run time.** The page "Installed plugins" installs an archive by drag and drop or from a file, shows its
   publisher, its icon and what it asks for, and switches, updates and removes a plugin without a restart. Only signed
   plugins run, from publishers the user or an administrator trusts. `--safe-mode` starts without plugins and

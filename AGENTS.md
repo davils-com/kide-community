@@ -463,8 +463,14 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
   `ServiceOffer` lists what Kide offers, each behind the capability it needs. A new offer is one line there and one in
   the documentation of `Services`. A scope ends with its project or its window, a session also with `close()`, and the
   container with the plugin.
-- **Nothing goes over the network.** The engine has no HTTP client and the SDK offers none. Ask before anything of Kide
-  opens a connection.
+- **Passwords, tokens and keys go to `secrets` of the SDK**, never into a file, the settings, a log or a `toString`.
+  `OwnSecrets` puts the id of the plugin before every name, `PluginSecrets` keeps them in the vault of Kiro. The vault
+  opens when it is first used, so that the start of Kide never waits for the keychain, and it has no passphrase as a way
+  out. A test never touches the keychain of the computer: `engineIn` uses a `KeychainMock`. No type of Krypt stands in
+  the SDK, because a plugin may bring a Krypt of its own.
+- **The engine opens no connection.** It has no HTTP client and the SDK offers none. A plugin may connect with a library
+  of its own and names `kide.network`, which Kide shows before the installation. Ask before anything else of Kide opens a
+  connection.
 - **One state per loaded plugin.** `start` creates it, and pages, menus, the menu bar, shortcuts and the tray all get
   the same object.
 - **YAML in `META-INF/kide`.** `plugin.yaml` is the only manifest and `icon.svg` beside it the picture, which needs no
