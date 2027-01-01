@@ -498,8 +498,10 @@ switched off, updated and removed while Kide runs. An addon of the engine itself
   stands first and where it may go. A page can go to a strip and into a window of its own, a tool window to the strips
   its place allows and into a window, but never among the tabs.
 - **The plugins of Kide live below `kide-plugin`**, one module each, with `META-INF/kide/plugin.yaml`, an `icon.svg` and
-  its texts in the languages of Kide. `kide.plugin` packs and checks them with `kide-sdk-archive`, as a plugin outside of
-  this repository does with `com.davils.kide.plugin`. A tool window without a feature yet says so and pretends nothing.
+  its texts in the languages of Kide. `kide.plugin` packs and checks them with `kide-sdk-archive`, as a plugin outside
+  of this repository does with `com.davils.kide.plugin`. A library a plugin brings along is declared with `packed(...)`,
+  so that all it needs goes into the archive; `packPlugin` refuses one declared in another way. A tool window without a
+  feature yet says so and pretends nothing.
 - **Unsigned plugins need a decision.** `PluginRegister.unsigned` joins the setting, the start and the policy, and the
   policy wins. When it ends, `PluginRunner.halt` stops what runs without a signature and what needs it.
 - **What the manifest of a running plugin needs is not unloaded.** `PluginRunner` checks it, because Kaddon does not yet:

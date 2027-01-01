@@ -30,13 +30,20 @@ val sdkClasspath = configurations.resolvable("kideSdkClasspath") {
     extendsFrom(sdkScope.get())
     attributes.addAllLater(configurations.runtimeClasspath.get().attributes)
 }
+val packedScope = configurations.dependencyScope("packed")
+val packedClasspath = configurations.resolvable("packedClasspath") {
+    extendsFrom(packedScope.get())
+    attributes.addAllLater(configurations.runtimeClasspath.get().attributes)
+    shouldResolveConsistentlyWith(configurations.runtimeClasspath.get())
+    exclude(group = "org.jetbrains", module = "annotations")
+}
 val packagingScope = configurations.dependencyScope("kidePackaging")
 val packagingClasspath = configurations.resolvable("kidePackagingClasspath") {
     extendsFrom(packagingScope.get())
     attributes.addAllLater(configurations.runtimeClasspath.get().attributes)
 }
 
-configurations.implementation { extendsFrom(sdkScope.get()) }
+configurations.implementation { extendsFrom(sdkScope.get(), packedScope.get()) }
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
     dependencies.add(project.dependencies.project(":kide-sdk:kide-sdk-testing"))
@@ -61,12 +68,17 @@ val packPlugin: TaskProvider<JavaExec> = tasks.register<JavaExec>("packPlugin") 
     mainClass = "$commands.PackCommand"
     val classes = files(sourceSets.main.get().output)
     val provided = files(sdkClasspath)
-    val libraries = configurations.runtimeClasspath.get() - provided
+    val libraries = files(packedClasspath)
+    val undeclared = configurations.runtimeClasspath.get() - provided - libraries
     val target = archive
     inputs.files(classes).withPropertyName("classes").withNormalizer(ClasspathNormalizer::class)
     inputs.files(libraries).withPropertyName("libraries").withNormalizer(ClasspathNormalizer::class)
     inputs.files(provided).withPropertyName("provided").withNormalizer(ClasspathNormalizer::class)
     outputs.file(target).withPropertyName("archive")
+    doFirst {
+        val names = undeclared.files.map { file -> file.name }
+        check(names.isEmpty()) { "Declare what the plugin brings with packed(...), as Kide does not provide $names" }
+    }
     argumentProviders += object : CommandLineArgumentProvider {
         override fun asArguments(): Iterable<String> =
             listOf(target.get().asFile.path, classes.asPath, libraries.asPath, provided.asPath)
