@@ -780,6 +780,20 @@ public final class com/davils/kide/sdk/core/settings/SettingsRoute : com/davils/
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/davils/kide/sdk/core/settings/SettingsWindow {
+	public static final field ADDON Ljava/lang/String;
+	public static final field Companion Lcom/davils/kide/sdk/core/settings/SettingsWindow$Companion;
+	public abstract fun open (Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsWindow$Companion {
+	public static final field ADDON Ljava/lang/String;
+}
+
+public final class com/davils/kide/sdk/core/settings/SettingsWindowKt {
+	public static final fun openSettings (Lcom/davils/kide/sdk/core/plugin/PluginScope;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/davils/kide/sdk/core/settings/topic/SettingsTopic {
 	public static final field $stable I
 	public static final field Companion Lcom/davils/kide/sdk/core/settings/topic/SettingsTopic$Companion;
