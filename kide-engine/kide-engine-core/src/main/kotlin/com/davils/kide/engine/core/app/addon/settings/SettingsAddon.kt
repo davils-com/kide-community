@@ -26,22 +26,23 @@ import com.davils.kide.engine.core.presentation.window.settings.PluginsRoute
 import com.davils.kide.engine.core.presentation.window.settings.settingsMenu
 import com.davils.kide.engine.core.presentation.window.start.pluginsEntry
 import com.davils.kide.engine.core.presentation.window.start.settingsEntry
+import com.davils.kide.sdk.core.settings.SettingsWindow
 import com.davils.kiro.application.addon.navigation.Destinations
 import com.davils.kiro.application.addon.navigation.MenuEntries
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.WindowKinds
 import com.davils.kiro.application.addon.navigation.route.Route
 
-private const val ID: String = "com.davils.kide.settings"
+private const val ID: String = SettingsWindow.ADDON
 
 private const val FIRST: Int = -1
 
-internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, Unit>
+internal typealias SettingsAddon = Addon<UnconfiguredBuilder, Unconfigured, SettingsWindow>
 
 internal fun settingsAddon(engine: EngineContainer, kinds: EngineKinds): SettingsAddon = createAddon(id = ID) {
     val _ = requires(Navigation)
     val pages = kinds.settingsPages
-    val open: suspend (Route?) -> Unit = { route -> engine.get<SettingsEntrance>().open(route) }
+    val open: suspend (Route?) -> Boolean = { route -> engine.get<SettingsEntrance>().open(route) }
     val menu = settingsMenu(
         appearance = pages.appearance,
         themes = pages.themes,
@@ -51,8 +52,8 @@ internal fun settingsAddon(engine: EngineContainer, kinds: EngineKinds): Setting
     )
     pages.all.forEach { page -> extend(Destinations, page) }
     extend(MenuEntries, menu, order = FIRST)
-    extend(MenuEntries, pluginsEntry { open(PluginsRoute) }, order = FIRST)
-    extend(MenuEntries, settingsEntry { open(null) }, order = FIRST)
+    extend(MenuEntries, pluginsEntry { val _ = open(PluginsRoute) }, order = FIRST)
+    extend(MenuEntries, settingsEntry { val _ = open(null) }, order = FIRST)
     extend(WindowKinds, kinds.settings)
-    start { }
+    start { SettingsWindow { route -> open(route) } }
 }

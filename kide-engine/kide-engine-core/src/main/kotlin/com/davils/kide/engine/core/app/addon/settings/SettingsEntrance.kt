@@ -26,8 +26,10 @@ internal class SettingsEntrance(
     private val kinds: EngineKinds,
     private val router: WindowRouter,
 ) {
-    suspend fun open(route: Route? = null) {
-        if (!gate.isPassed) return
-        val _ = router.open(kind = kinds.settings, route = route)
+    @IgnorableReturnValue
+    suspend fun open(route: Route? = null): Boolean {
+        if (!gate.isPassed) return false
+        val opened = router.open(kind = kinds.settings, route = route)
+        return opened.isSuccess
     }
 }

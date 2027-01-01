@@ -50,6 +50,7 @@ import com.davils.kide.engine.core.presentation.window.start.OnboardingRoute
 import com.davils.kide.engine.core.presentation.window.start.ProjectsRoute
 import com.davils.kide.engine.core.presentation.window.start.START_WINDOW
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.settings.SettingsWindow
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
@@ -230,6 +231,18 @@ class EngineWindowsTest : FunSpec({
                     onNodeWithContentDescription(SETTINGS).performClick()
                     waitUntil(timeoutMillis = PATIENCE) { application.names() == listOf(START_WINDOW, SETTINGS_WINDOW) }
                 }
+            }
+        }
+
+        test("opens the settings for a plugin on the page it names, once the first steps are done") {
+            running(tempdir()) { application ->
+                val addons = application.host.addons
+                val settings = addons.find(AddonId(SettingsWindow.ADDON), SettingsWindow::class).shouldNotBeNull()
+                settings.open(PluginsRoute) shouldBe false
+                val _ = application.finishOnboarding()
+                settings.open(PluginsRoute) shouldBe true
+                val [_, window] = application.awaitWindows(START_WINDOW, SETTINGS_WINDOW)
+                window.awaitPage { route -> route == PluginsRoute }
             }
         }
 
