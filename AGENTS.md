@@ -21,6 +21,7 @@ Davils will be licensed; they never live in this repository.
 | `kide-engine/kide-engine-desktop` | - | The program: `main` and nothing else; never published |
 | `kide-plugin` | - | The parent folder of the plugins of Kide itself, without a build file of its own |
 | `kide-plugin/kide-plugin-git` | - | The plugin Git: a tool window at the right and a page in the menu; never published |
+| `kide-plugin/kide-plugin-mail` | - | The plugin Mail: reads over IMAP and sends over SMTP with kourier; never published |
 | `kide-plugin/kide-plugin-terminal` | - | The plugin Terminal: shells in a tool window at the bottom, with tabs, splits and profiles; never published |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by the plugins below |
 
@@ -657,7 +658,7 @@ the settings or a window of a plugin would keep it running.
   the release of Kiro, because `build-logic` holds its plugin and Kreate writes no locks from a local build:
 
   ```bash
-  ./gradlew -Pkreate.local=false :kide-sdk:kide-sdk-core:dependencies :kide-engine:kide-engine-core:dependencies :kide-engine:kide-engine-desktop:dependencies :kide-plugin:kide-plugin-git:dependencies :kide-plugin:kide-plugin-terminal:dependencies :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache
+  ./gradlew -Pkreate.local=false :kide-sdk:kide-sdk-core:dependencies :kide-engine:kide-engine-core:dependencies :kide-engine:kide-engine-desktop:dependencies :kide-plugin:kide-plugin-git:dependencies :kide-plugin:kide-plugin-mail:dependencies :kide-plugin:kide-plugin-terminal:dependencies :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache
   ```
 
   `kreateResolveAndLockAll` can then take the place of the `dependencies` tasks of the modules.

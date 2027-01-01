@@ -18,6 +18,7 @@ for its look, its language and its log, and runs plugins. What the window holds 
 | `kide-engine/kide-engine-core` | The engine: the application on [Kiro](https://github.com/davils-com/kiro), its splash screen and its window |
 | `kide-engine/kide-engine-desktop` | The program for the desktop |
 | `kide-plugin/kide-plugin-git` | The plugin Git, a tool window at the right and a page behind an entry in the menu; empty so far |
+| `kide-plugin/kide-plugin-mail` | The plugin Mail, which reads over IMAP and sends over SMTP for several accounts |
 | `kide-plugin/kide-plugin-terminal` | The plugin Terminal, the shells of the computer in a tool window at the bottom |
 
 A plugin compiles against the SDK and never against the engine.
@@ -59,7 +60,7 @@ Kide comes without plugins, also without those in this repository. Build them, t
 install the two files on the same page:
 
 ```bash
-./gradlew :kide-plugin:kide-plugin-git:packPlugin :kide-plugin:kide-plugin-terminal:packPlugin
+./gradlew :kide-plugin:kide-plugin-git:packPlugin :kide-plugin:kide-plugin-mail:packPlugin :kide-plugin:kide-plugin-terminal:packPlugin
 ```
 
 They lie in `build/kide` of each plugin and end in `-unsigned.jar`.

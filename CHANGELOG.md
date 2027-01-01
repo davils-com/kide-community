@@ -33,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Connections and web content of a plugin.** A plugin that connects to other computers names the capability
   `kide.network`, and Kide says so before the installation. The SDK hands on the web view of Kiro.
 - **`openSettings` for plugins.** A plugin opens the settings of Kide on a page of its own.
+- **The plugin Mail.** It reads mail over IMAP and sends it over SMTP, for several accounts. It stands in one tab with a
+  command bar, the folders, the list and the reading pane, where a person also writes. The list groups mails by date and
+  conversation, filters them and marks, moves, archives or deletes several at once, by mouse or keyboard. Drafts lie on
+  the server, sent mails in the folder for them, and each account has a signature. Several accounts share one inbox,
+  unless the user turns that off. Accounts and their logins are entered in the settings only, where a table shows them;
+  the general page says when a mail counts as read and what an answer quotes. Passwords lie encrypted in the secrets of
+  Kide. It keeps whom a person writes to as contacts and completes their addresses.
 - **Plugins at run time.** The page "Installed plugins" installs an archive by drag and drop or from a file, shows its
   publisher, its icon and what it asks for, and switches, updates and removes a plugin without a restart. Only signed
   plugins run, from publishers the user or an administrator trusts. `--safe-mode` starts without plugins and
