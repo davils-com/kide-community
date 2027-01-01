@@ -243,6 +243,7 @@ settings:
       files: Lit et écrit des fichiers de Kide
       pages: Agit sur les pages de Kide comme vous
       projects: Lit et écrit dans les projets ouverts
+      secrets: Conserve ses propres mots de passe chiffrés
     offer:
       title: 'Installer {$plugin :string} {$version :string} ?'
       replace: 'Remplacer {$plugin :string} {$installed :string} par {$version :string} ?'

@@ -24,6 +24,7 @@ import com.davils.kide.engine.core.data.dto.plugin.InstalledRecord
 import com.davils.kide.engine.core.data.dto.plugin.PluginFault
 import com.davils.kide.engine.core.infrastructure.archive.PublisherVerifier
 import com.davils.kide.engine.core.infrastructure.archive.Signature
+import com.davils.kide.sdk.core.Capabilities
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.mapFailure
@@ -53,6 +54,11 @@ internal class PluginGate(
             is Outcome.Success -> checked(plugin, opened.value)
             is Outcome.Failure -> plugin.copy(fault = opened.failure)
         }
+    }
+
+    suspend fun isKeepingSecrets(id: String, installed: InstalledRecord): Boolean {
+        val archive = stored(id, installed).archive ?: return true
+        return Capabilities.SECRETS in archive.manifest.capabilities
     }
 
     private fun admitted(archive: Archive): Outcome<Archive, PluginFault> {

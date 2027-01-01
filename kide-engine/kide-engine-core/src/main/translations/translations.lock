@@ -132,6 +132,7 @@ engine de settings.plugins.about 52355a72f8009e18
 engine de settings.plugins.capability.files 0a0c2fb493fc572b
 engine de settings.plugins.capability.pages f50fef116c1c4933
 engine de settings.plugins.capability.projects 38adc1e83fdb2b19
+engine de settings.plugins.capability.secrets 1fa9d48fff57465f
 engine de settings.plugins.choose 3788684904d97fd0
 engine de settings.plugins.drop bdd828027ecd8eca
 engine de settings.plugins.enable 4b8e93d05d522cb1

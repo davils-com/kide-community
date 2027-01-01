@@ -26,9 +26,11 @@ import com.davils.kide.engine.core.app.addon.plugin.contributionsOf
 import com.davils.kide.engine.core.app.module.sample.PluginSamples
 import com.davils.kide.engine.core.data.mock.plugin.PluginMock
 import com.davils.kide.engine.core.data.mock.plugin.PluginStateMock
+import com.davils.kide.engine.core.data.mock.plugin.SecretMock
 import com.davils.kide.engine.core.data.repository.plugin.PluginRepository
 import com.davils.kide.engine.core.data.service.plugin.PluginLog
 import com.davils.kide.engine.core.data.service.plugin.PluginRegister
+import com.davils.kide.engine.core.data.service.plugin.PluginSecrets
 import com.davils.kide.engine.core.data.service.plugin.PluginService
 import com.davils.kide.engine.core.data.service.plugin.PluginStates
 import com.davils.kide.engine.core.data.service.plugin.PluginStore
@@ -36,6 +38,7 @@ import com.davils.kide.engine.core.data.service.plugin.pluginsConfiguration
 import com.davils.kide.engine.core.data.source.plugin.PluginSource
 import com.davils.kide.engine.core.infrastructure.archive.PublisherVerifier
 import com.davils.kide.engine.core.infrastructure.archive.loaderOf
+import com.davils.kide.sdk.core.secret.Secrets
 import com.davils.kide.sdk.core.state.StateFiles
 import com.davils.kiro.application.addon.config.Configs
 import com.davils.kiro.application.core.kontext.Profiles
@@ -54,6 +57,7 @@ internal val pluginModule: Module = module("kide.plugins") {
         single<StateFiles> { PluginStates(files = get(), scope = coroutineScope, faults = get()) }
     }
     variant(Profiles.MOCK) {
+        single<Secrets> { SecretMock() }
         single<PluginSource> {
             PluginMock(plugins = PluginSamples.records, isSafeMode = get<EngineOptions>().isSafeMode)
         }
@@ -69,6 +73,7 @@ internal val pluginModule: Module = module("kide.plugins") {
 }
 
 private fun ModuleBuilder.installedPlugins() {
+    singleOf(::PluginSecrets).bind<Secrets>()
     singleAsync(eager = true) { get<Configs>().await(pluginsConfiguration) }
     single { PluginRegister(config = get(), isUnsignedRequested = get<EngineOptions>().isUnsignedAllowed) }
     single { PublisherVerifier(trust = get<PluginRegister>(), events = get<Host>().events) }
@@ -76,7 +81,7 @@ private fun ModuleBuilder.installedPlugins() {
         PluginService(
             loader = loaderOf(host = get(), verifier = get<PublisherVerifier>()),
             verifier = get(),
-            store = PluginStore(get()),
+            store = PluginStore(files = get(), secrets = get()),
             register = get(),
             log = PluginLog(get<Logger>().child("plugins")),
             isSafeMode = get<EngineOptions>().isSafeMode,

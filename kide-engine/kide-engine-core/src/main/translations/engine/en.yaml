@@ -363,6 +363,8 @@ settings:
       pages: Acts on the pages of Kide as you do
       # What a plugin may do: use the files of the projects the user opened.
       projects: Reads and writes in open projects
+      # What a plugin may do: keep passwords, tokens and keys of its own, encrypted.
+      secrets: Keeps its own passwords, encrypted
     offer:
       # The title of the question whether a plugin is installed.
       title: 'Install {$plugin :string} {$version :string}?'

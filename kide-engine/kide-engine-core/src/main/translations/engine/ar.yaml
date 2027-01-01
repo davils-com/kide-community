@@ -243,6 +243,7 @@ settings:
       files: تقرأ ملفات Kide وتكتبها
       pages: تتصرف في صفحات Kide مثلك
       projects: يقرأ ويكتب في المشاريع المفتوحة
+      secrets: تحفظ كلمات المرور الخاصة بها مشفّرة
     offer:
       title: 'هل تريد تثبيت {$plugin :string} {$version :string}؟'
       replace: 'هل تريد استبدال {$plugin :string} {$installed :string} بالإصدار {$version :string}؟'

@@ -27,6 +27,7 @@ import com.davils.kiro.application.addon.config.Configs
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.theme.ThemeCatalog
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.kiro.application.addon.secret.SecretVault
 import com.davils.kiro.application.addon.translation.Translator
 import com.davils.kiro.application.core.Application
 import com.davils.kontext.core.Module
@@ -48,6 +49,7 @@ internal fun Application.modulesIn(root: File): Array<Module> {
         single<EnginePoints> { running.get() }
         single<FileSystem> { running.get() }
         single<Configs> { running.get() }
+        single<SecretVault> { running.get() }
         single<Translator> { running.get() }
         single<Logger> { running.get() }
         single<AppearanceState> { running.get() }

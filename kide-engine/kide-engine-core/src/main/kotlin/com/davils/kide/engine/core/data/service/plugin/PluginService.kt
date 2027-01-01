@@ -122,7 +122,9 @@ internal class PluginService(
 
     override suspend fun uninstall(id: String, isErasing: Boolean): PluginFault? = changed {
         register.installed[id]?.let { installed ->
-            val fault = runner.unload(id) ?: remove(id = id, digest = installed.digest, isErasing = isErasing)
+            val isForgotten = !isErasing || !gate.isKeepingSecrets(id, installed) || store.forget(id)
+            val kept = PluginFault(FaultKind.NotSaved).takeUnless { isForgotten }
+            val fault = kept ?: runner.unload(id) ?: remove(id, installed.digest, isErasing)
             log.uninstalled(id = id, isErasing = isErasing, fault = fault)
             fault
         }

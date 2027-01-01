@@ -29,7 +29,7 @@ private const val ARCHIVES: String = "data://plugin-archives"
 
 internal fun settingsNameOf(id: String): String = id.replace(oldChar = '.', newChar = '-')
 
-internal class PluginStore(private val files: FileSystem) {
+internal class PluginStore(private val files: FileSystem, private val secrets: PluginSecrets) {
     suspend fun read(digest: String): ByteString? {
         val read = files.readBytes(placeOf(digest))
         return read.getOrNull()
@@ -39,6 +39,8 @@ internal class PluginStore(private val files: FileSystem) {
         files.write(placeOf(digest), archive) is FileResult.Success
 
     suspend fun delete(digest: String): Boolean = isGone(placeOf(digest))
+
+    suspend fun forget(id: String): Boolean = secrets.erase(id)
 
     suspend fun erase(id: String): Boolean {
         val isDataGone = isGone(Path.parse("data://plugins/$id"))

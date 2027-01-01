@@ -243,6 +243,7 @@ settings:
       files: Odczytuje i zapisuje pliki Kide
       pages: Działa na stronach Kide tak jak ty
       projects: Odczytuje i zapisuje w otwartych projektach
+      secrets: Przechowuje własne hasła w postaci zaszyfrowanej
     offer:
       title: 'Zainstalować {$plugin :string} {$version :string}?'
       replace: 'Zastąpić {$plugin :string} {$installed :string} wersją {$version :string}?'

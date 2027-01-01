@@ -243,6 +243,7 @@ settings:
       files: Legge e scrive file di Kide
       pages: Agisce sulle pagine di Kide come te
       projects: Legge e scrive nei progetti aperti
+      secrets: Conserva le proprie password cifrate
     offer:
       title: 'Installare {$plugin :string} {$version :string}?'
       replace: 'Sostituire {$plugin :string} {$installed :string} con {$version :string}?'

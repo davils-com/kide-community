@@ -54,6 +54,7 @@ kiro-application-addon-filesystem = { module = "com.davils:kiro-application-addo
 kiro-application-addon-logging = { module = "com.davils:kiro-application-addon-logging", version.ref = "kiro" }
 kiro-application-addon-navigation = { module = "com.davils:kiro-application-addon-navigation", version.ref = "kiro" }
 kiro-application-addon-process = { module = "com.davils:kiro-application-addon-process", version.ref = "kiro" }
+kiro-application-addon-secret = { module = "com.davils:kiro-application-addon-secret", version.ref = "kiro" }
 kiro-application-addon-shortcut = { module = "com.davils:kiro-application-addon-shortcut", version.ref = "kiro" }
 kiro-application-addon-slf4j = { module = "com.davils:kiro-application-addon-slf4j", version.ref = "kiro" }
 kiro-application-addon-translation = { module = "com.davils:kiro-application-addon-translation", version.ref = "kiro" }
@@ -130,6 +131,7 @@ engine = [
     "kiro-application-addon-logging",
     "kiro-application-addon-navigation",
     "kiro-application-addon-process",
+    "kiro-application-addon-secret",
     "kiro-application-addon-shortcut",
     "kiro-application-addon-slf4j",
     "kiro-application-addon-translation",

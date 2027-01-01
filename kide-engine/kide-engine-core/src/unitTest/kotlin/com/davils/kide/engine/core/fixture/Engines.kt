@@ -25,6 +25,7 @@ import com.davils.kide.engine.core.domain.model.product.Product
 import com.davils.kiro.application.addon.process.jvm
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kontext.Kontext
+import com.davils.kiro.application.testing.KeychainMock
 import com.davils.kiro.application.testing.testApplication
 import com.davils.knot.testing.RecordingShutdownRuntime
 import com.davils.kontext.core.Container
@@ -51,6 +52,7 @@ internal fun engineIn(
     root: File,
     shared: File? = null,
     options: EngineOptions = EngineOptions(),
+    keychain: KeychainMock = KeychainMock(),
 ): Application {
     val host = CompletableDeferred<Host>()
     val application = testApplication(scope) {
@@ -60,6 +62,7 @@ internal fun engineIn(
                 options = options,
                 process = { jvm(RecordingShutdownRuntime()) },
                 files = { portable(root = root, shared = shared) },
+                secrets = { this.keychain = keychain },
                 places = placesIn(root),
             )
         }
@@ -72,10 +75,17 @@ internal suspend fun running(
     root: File,
     shared: File? = null,
     options: EngineOptions = EngineOptions(),
+    keychain: KeychainMock = KeychainMock(),
     block: suspend (Application) -> Unit,
 ) {
     scoped { scope ->
-        val application = engineIn(scope = scope, root = root, shared = shared, options = options)
+        val application = engineIn(
+            scope = scope,
+            root = root,
+            shared = shared,
+            options = options,
+            keychain = keychain,
+        )
         application.start().failureOrNull() shouldBe null
         block(application)
         application.stop().isClean shouldBe true

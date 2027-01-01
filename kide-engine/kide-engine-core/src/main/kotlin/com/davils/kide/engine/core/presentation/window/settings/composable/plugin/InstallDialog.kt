@@ -116,6 +116,7 @@ private fun nameOf(capability: String): String {
         Capabilities.FILES.name to texts.files,
         Capabilities.PAGES.name to texts.pages,
         Capabilities.PROJECTS.name to texts.projects,
+        Capabilities.SECRETS.name to texts.secrets,
     )
     return names[capability]?.text() ?: capability
 }
