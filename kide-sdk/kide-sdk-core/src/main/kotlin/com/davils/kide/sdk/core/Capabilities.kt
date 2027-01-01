@@ -56,6 +56,14 @@ public object Capabilities {
     public val SECRETS: Capability = Capability("kide.secrets")
 
     /**
+     * Connections to other computers, `kide.network`. Kide offers no client of its own: a plugin that brings one names
+     * this, so that the user knows it before the installation.
+     *
+     * @since 1.0.0
+     */
+    public val NETWORK: Capability = Capability("kide.network")
+
+    /**
      * The terminals, `kide.terminals`: to open one, to type or start a command in it and to add profiles, snippets and
      * links. What a terminal shows stays with the user.
      *

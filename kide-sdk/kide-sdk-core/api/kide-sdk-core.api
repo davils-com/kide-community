@@ -2,6 +2,7 @@ public final class com/davils/kide/sdk/core/Capabilities {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kide/sdk/core/Capabilities;
 	public final fun getFILES-5sOztPs ()Ljava/lang/String;
+	public final fun getNETWORK-5sOztPs ()Ljava/lang/String;
 	public final fun getPAGES-5sOztPs ()Ljava/lang/String;
 	public final fun getPROJECTS-5sOztPs ()Ljava/lang/String;
 	public final fun getSECRETS-5sOztPs ()Ljava/lang/String;
