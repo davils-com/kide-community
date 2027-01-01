@@ -55,6 +55,18 @@ public interface Projects {
     public fun of(window: WindowHandle): LiveValue<Project?>
 
     /**
+     * Returns the directory of a project as the system names it, such as `/home/ada/shop`.
+     *
+     * It is for a program of the system that works in the project, such as a shell. A plugin reads and writes the
+     * files of a project below [Project.root].
+     *
+     * @param project the project.
+     * @return the directory, or `null` if the project is not open.
+     * @since 1.0.0
+     */
+    public fun folderOf(project: Project): String?
+
+    /**
      * The addon that offers the projects.
      *
      * @since 1.0.0

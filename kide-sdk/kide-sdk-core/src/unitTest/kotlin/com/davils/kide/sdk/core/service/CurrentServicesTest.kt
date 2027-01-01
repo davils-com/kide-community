@@ -26,6 +26,7 @@ import com.davils.kide.sdk.core.fixture.HomeWindow
 import com.davils.kide.sdk.core.fixture.ProbeRoute
 import com.davils.kide.sdk.core.fixture.SharedProjects
 import com.davils.kide.sdk.core.fixture.SharedProjectsAddon
+import com.davils.kide.sdk.core.fixture.arrive
 import com.davils.kide.sdk.core.fixture.hosted
 import com.davils.kide.sdk.core.fixture.service.Book
 import com.davils.kide.sdk.core.fixture.service.shelf
@@ -49,7 +50,7 @@ private fun TestNavigation.projects(): SharedProjects {
 
 private suspend fun TestNavigation.drawn(): @Composable () -> Unit {
     val pages = awaitWindow(HomeWindow).pages
-    pages.navigate(ProbeRoute).isSuccess shouldBe true
+    pages.arrive(ProbeRoute)
     val entry = pages.stack.value.top
     val shown = entry.shouldNotBeNull()
     return { DrawnPage(shown.destination) }

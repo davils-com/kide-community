@@ -19,6 +19,7 @@ package com.davils.kide.sdk.core.service.internal
 import com.davils.kide.sdk.core.Capabilities
 import com.davils.kide.sdk.core.plugin.internal.PluginOffer
 import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.service.ServiceSession
 import com.davils.kide.sdk.core.service.Services
 import com.davils.kide.sdk.core.service.internal.creation.CreationScope
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
@@ -77,6 +78,11 @@ internal class PluginServices(private val offer: PluginOffer, private val table:
     override fun <T : Any> find(type: KType, name: String?): T =
         find(key = ServiceKey(type, name), resolver = current) as T
 
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : Any> findAll(type: KType): List<T> = findAll(type, current) as List<T>
+
+    override fun openSession(): ServiceSession = openSession(current)
+
     override fun of(project: Project): Services {
         check(project in offer.projects.open.value) { "The project ${project.name} is not open" }
         return ResolvedServices(owner = this, resolver = scopeOf(project))
@@ -100,6 +106,23 @@ internal class PluginServices(private val offer: PluginOffer, private val table:
         return checkNotNull(found) { "The plugin ${offer.manifest.id} has no service $key" }
     }
 
+    fun findAll(type: KType, resolver: Resolver): List<Any> {
+        val key = ServiceKey(type = type, name = null)
+        return table.all(type).mapNotNull { named ->
+            val found = created(key) { resolver.getOrNull<Service>(named) } as? Service
+            found?.value
+        }
+    }
+
+    fun openSession(resolver: Resolver): ServiceSession {
+        val scope = current.openScope(ServiceTable.SessionScope)
+        placesOf(resolver).forEach { place ->
+            scope.link(place)
+            place.onClosed { endLater(scope) }
+        }
+        return OpenedSession(ResolvedServices(owner = this, resolver = scope)) { tell(scope.close()) }
+    }
+
     override fun toString(): String = "PluginServices(${offer.manifest.id})"
 
     private fun scopeOf(project: Project): Scope = scopes.computeIfAbsent(project) { _ ->
@@ -116,6 +139,17 @@ internal class PluginServices(private val offer: PluginOffer, private val table:
             endWith(place = window.id, scope = scope) { window.state.first { state -> state == WindowState.Closed } }
             scope
         }
+    }
+
+    private fun placesOf(resolver: Resolver): List<Scope> {
+        val window = resolver.getOrNull<WindowHandle>()
+        val project = resolver.getOrNull<Project>()
+        return listOfNotNull(window?.let(::scopeOf), project?.let(::scopeOf))
+    }
+
+    private fun endLater(scope: Scope) {
+        val work = opened.value?.coroutineScope
+        val _ = work?.launch { tell(scope.close()) }
     }
 
     private fun projectOf(window: WindowHandle): Project? {

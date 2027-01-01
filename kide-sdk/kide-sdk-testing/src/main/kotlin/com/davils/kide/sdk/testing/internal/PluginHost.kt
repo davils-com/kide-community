@@ -31,6 +31,7 @@ import com.davils.kide.sdk.core.project.Projects
 import com.davils.kide.sdk.core.service.Services
 import com.davils.kide.sdk.core.slot.Injection
 import com.davils.kide.sdk.core.slot.Slot
+import com.davils.kide.sdk.core.terminal.terminalExchange
 import com.davils.kide.sdk.testing.internal.page.CollectedInjections
 import com.davils.kide.sdk.testing.internal.project.CollectedTemplates
 import com.davils.kide.sdk.testing.internal.project.TestProjects
@@ -84,7 +85,8 @@ internal class PluginHost private constructor(
     val configurations: List<ConfigDefinition<*>>
         get() {
             val pages = part(CollectedSettings).values.value
-            return pages.map { page -> page.value.definition }
+            val states = part(CollectedStates).definitions.values.value
+            return pages.map { page -> page.value.definition } + states.map { state -> state.value.definition }
         }
 
     @Suppress("UNCHECKED_CAST")
@@ -187,7 +189,10 @@ internal class PluginHost private constructor(
                 install(CollectedInjections)
                 install(CollectedNotices)
                 install(projects)
+                install(CollectedStates)
+                install(terminalExchange())
                 install(services)
+                install(testFolders(root))
             },
         ) {
             windows(MainWindow)

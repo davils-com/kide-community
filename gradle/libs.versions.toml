@@ -61,6 +61,8 @@ kiro-application-testing = { module = "com.davils:kiro-application-testing", ver
 kiro-translation-core = { module = "com.davils:kiro-translation-core", version.ref = "kiro" }
 kiro-ui-effects = { module = "com.davils:kiro-ui-effects", version.ref = "kiro" }
 kiro-ui-motion = { module = "com.davils:kiro-ui-motion", version.ref = "kiro" }
+kiro-platform-terminal = { module = "com.davils:kiro-platform-terminal", version.ref = "kiro" }
+kiro-ui-terminal = { module = "com.davils:kiro-ui-terminal", version.ref = "kiro" }
 kiro-ui-window = { module = "com.davils:kiro-ui-window", version.ref = "kiro" }
 
 # konnect and krypt: lifted by constraints of kide.lifted-versions to the releases that fix the advisories of what kiro

@@ -25,14 +25,20 @@ import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.katalog.directories.HostPath
 import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kide.sdk.core.terminal.terminalExchange
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.testing.TestNavigation
 import com.davils.kiro.application.testing.testNavigation
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
+import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +46,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.time.Duration.Companion.seconds
+
+private val SETTLING = 5.seconds
 
 internal suspend fun hosted(
     root: File,
@@ -69,6 +78,8 @@ private suspend fun navigationOf(scope: CoroutineScope, root: File): TestNavigat
         install(CollectedInjections)
         install(CollectedHandles)
         install(SharedProjectsAddon)
+        install(SharedStatesAddon)
+        install(terminalExchange())
     },
 ) {
     windows(HomeWindow)
@@ -81,6 +92,14 @@ internal suspend fun TestNavigation.unload(
 ): UnloadReport? {
     val unloaded = withContext(dispatcher) { host.unload(id) }
     return unloaded.getOrNull()
+}
+
+internal suspend fun PageRouter.arrive(route: Route) {
+    eventually(SETTLING) { navigate(route).isSuccess shouldBe true }
+}
+
+internal suspend fun PageRouter.miss(route: Route) {
+    eventually(SETTLING) { navigate(route) shouldBe NavigationResult.NotFound }
 }
 
 @Suppress("UNCHECKED_CAST")

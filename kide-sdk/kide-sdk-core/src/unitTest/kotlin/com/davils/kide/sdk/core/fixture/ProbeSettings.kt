@@ -24,4 +24,6 @@ internal data class ProbeSettings(
     val timeout: Int = 5,
     val isLoud: Boolean = false,
     val mode: ProbeMode = ProbeMode.Quick,
+    val folders: List<String> = emptyList(),
+    val parts: List<ProbePart> = emptyList(),
 )

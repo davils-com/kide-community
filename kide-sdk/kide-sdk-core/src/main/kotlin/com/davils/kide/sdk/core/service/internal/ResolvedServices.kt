@@ -17,6 +17,7 @@
 package com.davils.kide.sdk.core.service.internal
 
 import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.service.ServiceSession
 import com.davils.kide.sdk.core.service.Services
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kontext.core.Resolver
@@ -26,6 +27,11 @@ internal class ResolvedServices(private val owner: PluginServices, private val r
     @Suppress("UNCHECKED_CAST")
     override fun <T : Any> find(type: KType, name: String?): T =
         owner.find(key = ServiceKey(type, name), resolver = resolver) as T
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : Any> findAll(type: KType): List<T> = owner.findAll(type, resolver) as List<T>
+
+    override fun openSession(): ServiceSession = owner.openSession(resolver)
 
     override fun of(project: Project): Services = owner.of(project)
 

@@ -21,16 +21,21 @@ import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kide.sdk.core.plugin.PluginEnvironment
+import com.davils.kide.sdk.core.service.HostSystem
 import com.davils.kide.sdk.core.service.ServiceMode
 import com.davils.kide.sdk.core.service.Services
 import com.davils.kide.sdk.core.service.ServicesBuilder
 import java.util.concurrent.atomic.AtomicReference
 
-internal class CollectedServices(mode: ServiceMode, replacements: ServicesBuilder.() -> Unit) {
+internal class CollectedServices(
+    mode: ServiceMode,
+    system: HostSystem,
+    replacements: ServicesBuilder.() -> Unit,
+) {
     private val told: AtomicReference<Services?> = AtomicReference()
 
     private val environment: PluginEnvironment =
-        PluginEnvironment(mode = mode, replacements = replacements, onServices = told::set)
+        PluginEnvironment(mode = mode, system = system, replacements = replacements, onServices = told::set)
 
     val addon: Addon<UnconfiguredBuilder, Unconfigured, PluginEnvironment> =
         createAddon(id = PluginEnvironment.ADDON) { start { environment } }

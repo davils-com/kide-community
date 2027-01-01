@@ -1,0 +1,15 @@
+{
+    "$defs": {
+        "com.davils.kide.sdk.testing.fixture.EchoSettings": {
+            "properties": {
+                "phrase": {
+                    "default": "echo",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.sdk.testing.fixture.EchoSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

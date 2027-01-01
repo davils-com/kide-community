@@ -16,6 +16,7 @@
 
 package com.davils.kide.sdk.core.service.internal
 
+import com.davils.kide.sdk.core.service.HostSystem
 import com.davils.kide.sdk.core.service.ServiceLife
 import com.davils.kide.sdk.core.service.ServiceMode
 import com.davils.kide.sdk.core.service.internal.creation.Creation
@@ -25,6 +26,12 @@ internal class ServiceEntry(
     val life: ServiceLife,
     val creation: Creation<*>,
     val modes: Set<ServiceMode>,
+    val systems: Set<HostSystem>,
 ) {
-    fun isInTheWayOf(other: ServiceEntry): Boolean = key == other.key && modes.any { mode -> mode in other.modes }
+    fun isInTheWayOf(other: ServiceEntry): Boolean {
+        val isShared = modes.any { mode -> mode in other.modes } && systems.any { system -> system in other.systems }
+        return isShared && key == other.key
+    }
+
+    fun isFor(mode: ServiceMode, system: HostSystem): Boolean = mode in modes && system in systems
 }

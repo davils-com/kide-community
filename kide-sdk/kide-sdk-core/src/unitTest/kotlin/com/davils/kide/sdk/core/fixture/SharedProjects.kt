@@ -40,6 +40,8 @@ internal class SharedProjects : Projects {
 
     override fun of(window: WindowHandle): LiveValue<Project?> = focused.asLiveValue()
 
+    override fun folderOf(project: Project): String? = "/${project.name}".takeIf { project in opened.value }
+
     fun show(name: String): Project {
         val project = Project(name = name, root = Path.parse("project-1://"))
         opened.value = listOf(project)

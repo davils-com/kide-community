@@ -20,6 +20,7 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kide.sdk.core.fixture.CollectedPages
 import com.davils.kide.sdk.core.fixture.Probe
 import com.davils.kide.sdk.core.fixture.ProbeMode
+import com.davils.kide.sdk.core.fixture.ProbePart
 import com.davils.kide.sdk.core.fixture.ProbePlugin
 import com.davils.kide.sdk.core.fixture.ProbeSettings
 import com.davils.kide.sdk.core.fixture.hosted
@@ -92,6 +93,33 @@ class SettingsPageTest : FunSpec({
                 page.fields.map { field -> "$field" } shouldBe
                     listOf("Text(address)", "Number(timeout)", "Toggle(isLoud)", "Choice(mode)")
             }
+        }
+
+        test("have a field for lines, a font, a color and a list") {
+            val builder = SettingsPageBuilder<ProbeSettings>(setOf(ADDRESS, "folders", "parts"))
+            builder.lines(ProbeSettings::folders, label = LABEL) { value -> copy(folders = value) }
+            builder.font(ProbeSettings::address, label = LABEL, isFixedWidth = true) { value -> copy(address = value) }
+            builder.items(
+                property = ProbeSettings::parts,
+                label = LABEL,
+                add = LABEL,
+                titleOf = ProbePart::name,
+                create = { parts -> ProbePart("part ${parts.size}") },
+                change = { value -> copy(parts = value) },
+            ) {
+                color(ProbePart::color, label = LABEL) { value -> copy(color = value) }
+            }
+            val fields = builder.build()
+            fields.map { field -> "$field" } shouldBe listOf("Lines(folders)", "Font(address)", "Items(parts)")
+            val list = fields.last()
+            list.shouldBeInstanceOf<SettingsField.Items<ProbeSettings, ProbePart>>()
+            val color = list.fields.single()
+            color.shouldBeInstanceOf<SettingsField.Color<ProbePart>>()
+            "$color" shouldBe "Color(color)"
+            val part = color.write(list.create(emptyList()), "#102030")
+            list.titleOf(part) shouldBe "part 0"
+            part shouldBe ProbePart(name = "part 0", color = "#102030")
+            list.read(list.write(ProbeSettings(), listOf(part))) shouldBe listOf(part)
         }
 
         test("offer options that are equal when their values and labels are") {

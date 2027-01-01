@@ -31,6 +31,7 @@ import com.davils.kide.sdk.core.fixture.service.shelfPlugin
 import com.davils.kide.sdk.core.fixture.unload
 import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.plugin.PluginBuilder
+import com.davils.kide.sdk.core.plugin.PluginData
 import com.davils.kide.sdk.core.plugin.PluginEnvironment
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.project.Projects
@@ -75,6 +76,8 @@ private val REFUSED: Map<String, PluginBuilder<*>.() -> Unit> = mapOf(
     "The service Projects belongs to Kide" to { services { single<Projects> { SharedProjects() } } },
     "does not have the capability $PROJECTS" to { services { perProject { Book(OLD) } } },
     "holds no other variant" to { services { live { mock { } } } },
+    "holds no other variant of its kind" to { services { on(HostSystem.Linux) { on(HostSystem.MacOs) { } } } },
+    "names a system" to { services { on { } } },
 )
 
 private fun TestNavigation.projects(): SharedProjects {
@@ -169,6 +172,10 @@ class ServicesTest : FunSpec({
                 plugin.service<Logger>() shouldBeSameInstanceAs plugin.log
                 plugin.service<WindowRouter>() shouldBeSameInstanceAs plugin.windows
                 plugin.service<AddonManifest>().id shouldBe AddonId(SHELF)
+                val data = plugin.service<PluginData>()
+                data.path shouldBe plugin.data
+                data.folder shouldBe null
+                "$data" shouldContain SHELF
             }
         }
 
@@ -249,7 +256,97 @@ class ServicesTest : FunSpec({
         }
     }
 
+    context("several services of one type") {
+        test("are found together where they live") {
+            hosted(root = tempdir()) { navigation ->
+                val shelf = navigation.shelf(PROJECTS) {
+                    services {
+                        single(name = NEW) { Book(NEW) }
+                        perProject(name = "project") { Book(service<Project>().name) }
+                        single { Book(OLD) }
+                    }
+                }
+                val plugin = shelf.plugin
+                plugin.allServices<Book>().map { book -> book.title } shouldBe listOf(NEW, OLD)
+                val nori = plugin.of(navigation.projects().show("Nori"))
+                nori.allServices<Book>().map { book -> book.title } shouldBe listOf(NEW, "Nori", OLD)
+                plugin.allServices<String>() shouldBe emptyList()
+            }
+        }
+    }
+
+    context("a session") {
+        test("has services of its own and sees those around it") {
+            hosted(root = tempdir()) { navigation ->
+                val shelf = navigation.shelf(PROJECTS) {
+                    services {
+                        perProject { service<Project>().name }
+                        perSession(close = Book::close) { Book(service<String>()) }
+                    }
+                }
+                val nori = shelf.plugin.of(navigation.projects().show("Nori"))
+                val first = nori.openSession()
+                val second = nori.openSession()
+                val book = first.service<Book>()
+                book.title shouldBe "Nori"
+                first.service<Book>() shouldBeSameInstanceAs book
+                second.service<Book>() shouldNotBeSameInstanceAs book
+                first.close()
+                first.close()
+                book.isClosed shouldBe true
+                val other = second.service<Book>()
+                other.isClosed shouldBe false
+                navigation.projects().close()
+                eventually(PATIENCE) { other.isClosed shouldBe true }
+                "$second" shouldBe "ServiceSession"
+            }
+        }
+
+        test("ends with the plugin") {
+            hosted(root = tempdir()) { navigation ->
+                val shelf = navigation.shelf { services { perSession(close = Book::close) { Book(OLD) } } }
+                val session = shelf.plugin.openSession()
+                val book = session.service<Book>()
+                navigation.unload(AddonId(SHELF))?.isClean shouldBe true
+                book.isClosed shouldBe true
+                session.close()
+            }
+        }
+
+        test("ends with its window") {
+            hosted(root = tempdir()) { navigation ->
+                val shelf = navigation.shelf { services { perSession(close = Book::close) { Book(OLD) } } }
+                val window = navigation.awaitWindow(HomeWindow)
+                val inside = shelf.plugin.of(window).openSession()
+                val outside = shelf.plugin.openSession()
+                val books = listOf(inside, outside).map { session -> session.service<Book>() }
+                navigation.router.windows.close(window)
+                eventually(PATIENCE) { books.first().isClosed shouldBe true }
+                books.last().isClosed shouldBe false
+            }
+        }
+    }
+
     context("another host") {
+        test("chooses what fits the operating system") {
+            val chosen = mutableListOf<String>()
+            HostSystem.entries.forEach { system ->
+                hosted(root = tempdir()) { navigation ->
+                    navigation.offer(PluginEnvironment(system = system))
+                    val shelf = navigation.shelf {
+                        services {
+                            on(HostSystem.MacOs, HostSystem.Linux) { live { single { Book(OLD) } } }
+                            on(HostSystem.Windows, HostSystem.Other) { single { Book(NEW) } }
+                        }
+                    }
+                    chosen += shelf.plugin.service<Book>().title
+                }
+            }
+            chosen shouldBe listOf(OLD, OLD, NEW, NEW)
+            val names = listOf("Mac OS X", "Linux", "Windows 11", "FreeBSD")
+            names.map(HostSystem::of) shouldBe HostSystem.entries.toList()
+        }
+
         test("chooses the variant") {
             val chosen = mutableListOf<String>()
             ServiceMode.entries.forEach { mode ->

@@ -28,6 +28,7 @@ import com.davils.kide.sdk.core.notice.Notice
 import com.davils.kide.sdk.core.notice.Notices
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.state.ProjectState
 import com.davils.kiro.translation.core.message.Message
 import com.davils.konfig.store.Config
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,7 @@ internal class Echo(
     private val note: Path,
     private val config: Config<EchoSettings>,
     private val notices: Notices,
+    private val memory: ProjectState<EchoMemory>,
 ) {
     private val counts: MutableStateFlow<Int> = MutableStateFlow(0)
 
@@ -52,7 +54,7 @@ internal class Echo(
     val word: String
         get() {
             val settings = config.value.value
-            return settings.word
+            return settings.phrase
         }
 
     fun speak() {
@@ -65,6 +67,11 @@ internal class Echo(
         val text = files.readText(project.root.resolve(file))
         return text.getOrNull()
     }
+
+    suspend fun remember(project: Project, word: String): Boolean =
+        memory.update(project) { kept -> kept.copy(last = word) }
+
+    suspend fun remembered(project: Project): String? = memory.read(project)?.last
 
     suspend fun keep(): String? {
         val _ = files.write(note, word.encodeToByteString())

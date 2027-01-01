@@ -33,9 +33,10 @@ import kotlinx.coroutines.flow.map
 private val Shout: ShortcutAction = shortcutAction(id = "com.davils.echo.shout", title = "Shout")
 
 internal class EchoPlugin(isBroken: Boolean = false, isTalkative: Boolean = false) : Plugin<Echo>({
-    val settings = settings(defaults = EchoSettings(), title = Message.of("Echo")) {
-        text(EchoSettings::word, label = Message.of("Word")) { value -> copy(word = value) }
+    val settings = settings(definition = echoConfiguration, defaults = EchoSettings(), title = Message.of("Echo")) {
+        text(EchoSettings::phrase, label = Message.of("Word")) { value -> copy(phrase = value) }
     }
+    val memory = state(echoMemory)
     start {
         check(!isBroken) { "broken" }
         Echo(
@@ -44,6 +45,7 @@ internal class EchoPlugin(isBroken: Boolean = false, isTalkative: Boolean = fals
             note = data.resolve("word.txt"),
             config = settings.get(),
             notices = notices,
+            memory = memory,
         )
     }
     projectTemplate(id = "echo", title = Message.of("Echo")) { echo ->

@@ -22,10 +22,11 @@ import com.davils.kide.sdk.core.fixture.Probe
 import com.davils.kide.sdk.core.fixture.ProbePlugin
 import com.davils.kide.sdk.core.fixture.ProbeRoute
 import com.davils.kide.sdk.core.fixture.ProbeSettings
+import com.davils.kide.sdk.core.fixture.arrive
 import com.davils.kide.sdk.core.fixture.hosted
 import com.davils.kide.sdk.core.fixture.load
+import com.davils.kide.sdk.core.fixture.miss
 import com.davils.kide.sdk.core.fixture.unload
-import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -42,12 +43,12 @@ class PluginTest : FunSpec({
         test("starts with its state, its settings and its own page") {
             hosted(root = tempdir()) { navigation ->
                 val pages = navigation.awaitWindow(HomeWindow).pages
-                pages.navigate(ProbeRoute) shouldBe NavigationResult.NotFound
+                pages.miss(ProbeRoute)
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val probe = navigation.host.addons.find(ID, Probe::class)
                 probe.shouldNotBeNull()
                 probe.settings.value.value shouldBe ProbeSettings()
-                pages.navigate(ProbeRoute).isSuccess shouldBe true
+                pages.arrive(ProbeRoute)
                 probe.scope.data.toString() shouldBe "data://plugins/com.davils.probe"
             }
         }
@@ -61,7 +62,7 @@ class PluginTest : FunSpec({
                 navigation.unload(ID)?.isClean shouldBe true
                 first.isClosed shouldBe true
                 first.scope.scope.isActive shouldBe false
-                pages.navigate(ProbeRoute) shouldBe NavigationResult.NotFound
+                pages.miss(ProbeRoute)
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val second = navigation.host.addons.find(ID, Probe::class)
                 second?.isClosed shouldBe false

@@ -1,0 +1,15 @@
+{
+    "$defs": {
+        "com.davils.kide.sdk.testing.fixture.EchoMemory": {
+            "properties": {
+                "last": {
+                    "default": "",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kide.sdk.testing.fixture.EchoMemory",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

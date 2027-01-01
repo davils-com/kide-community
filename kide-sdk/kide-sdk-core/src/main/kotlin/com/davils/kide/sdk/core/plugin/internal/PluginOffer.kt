@@ -25,7 +25,10 @@ import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.path.Path
 import com.davils.kide.sdk.core.Capabilities
 import com.davils.kide.sdk.core.notice.Notices
+import com.davils.kide.sdk.core.plugin.DataFolders
+import com.davils.kide.sdk.core.plugin.PluginData
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.terminal.TerminalExchange
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.kheck.Logger
@@ -38,6 +41,8 @@ internal class PluginOffer(
     val notices: Notices,
     private val shared: Dependency<FileSystem>,
     private val opened: Dependency<Projects>?,
+    private val folders: DataFolders?,
+    private val exchange: Dependency<TerminalExchange>?,
 ) {
     val scope: CoroutineScope get() = addon.scope
 
@@ -54,6 +59,18 @@ internal class PluginOffer(
         }
 
     val data: Path = Path.parse("data://plugins/${manifest.id}")
+
+    val place: PluginData
+        get() {
+            check(Capabilities.FILES in manifest.capabilities) { missing(Capabilities.FILES) }
+            return OfferedData(path = data, folder = folders?.folderOf(data))
+        }
+
+    val terminals: TerminalExchange
+        get() {
+            val found = checkNotNull(exchange) { missing(Capabilities.TERMINALS) }
+            return found.get()
+        }
 
     val log: Logger get() = addon.logger
 

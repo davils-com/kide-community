@@ -23,6 +23,7 @@ import com.davils.kide.sdk.core.fixture.BrokenPlugin
 import com.davils.kide.sdk.core.fixture.CollectedHandles
 import com.davils.kide.sdk.core.fixture.HomeWindow
 import com.davils.kide.sdk.core.fixture.ToolRoute
+import com.davils.kide.sdk.core.fixture.arrive
 import com.davils.kide.sdk.core.fixture.hosted
 import com.davils.kide.sdk.core.fixture.load
 import com.davils.kide.sdk.core.fixture.unload
@@ -80,7 +81,7 @@ private fun toolPlugin(
 private suspend fun TestNavigation.tool(): Tool<*> {
     val window = awaitWindow(HomeWindow)
     val pages = window.pages
-    pages.navigate(ToolRoute).isSuccess shouldBe true
+    pages.arrive(ToolRoute)
     val stack = pages.stack.value
     val entry = stack.top.shouldNotBeNull()
     return entry.destination.tool.shouldNotBeNull()

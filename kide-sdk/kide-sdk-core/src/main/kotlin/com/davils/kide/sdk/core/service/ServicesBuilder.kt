@@ -41,7 +41,10 @@ import kotlin.time.Duration
  * @since 1.0.0
  */
 @DavilsDsl
-public class ServicesBuilder internal constructor(private val modes: Set<ServiceMode> = ServiceMode.entries.toSet()) {
+public class ServicesBuilder internal constructor(
+    private val modes: Set<ServiceMode> = ServiceMode.entries.toSet(),
+    private val systems: Set<HostSystem> = HostSystem.entries.toSet(),
+) {
     private val described: MutableList<ServiceEntry> = mutableListOf()
 
     internal val entries: List<ServiceEntry> get() = described.toList()
@@ -138,10 +141,42 @@ public class ServicesBuilder internal constructor(private val modes: Set<Service
     }
 
     /**
+     * Describes a service there is once in every session. It is found in what `openSession` returns and ends with it.
+     *
+     * @param T the type it is found by.
+     * @param name the name, for one of several services of the same type.
+     * @param close closes it.
+     * @param create creates it.
+     * @throws IllegalArgumentException if it is already described.
+     * @since 1.0.0
+     */
+    public inline fun <reified T : Any> perSession(
+        name: String? = null,
+        noinline close: (suspend (service: T) -> Unit)? = null,
+        noinline create: ServiceScope.() -> T,
+    ) {
+        describe(type = typeOf<T>(), name = name, life = ServiceLife.Session, close = close, create = create)
+    }
+
+    /**
+     * Describes services there are only on some operating systems.
+     *
+     * @param systems the systems.
+     * @param block describes them.
+     * @throws IllegalArgumentException if it names no system or stands within another `on`.
+     * @since 1.0.0
+     */
+    public fun on(vararg systems: HostSystem, block: ServicesBuilder.() -> Unit) {
+        require(systems.isNotEmpty()) { "A variant names a system" }
+        require(this.systems.size == HostSystem.entries.size) { "A variant holds no other variant of its kind" }
+        include(ServicesBuilder(modes = modes, systems = systems.toSet()), block)
+    }
+
+    /**
      * Describes services that work only in Kide.
      *
      * @param block describes them.
-     * @throws IllegalArgumentException if it stands within another variant.
+     * @throws IllegalArgumentException if it stands within `live` or `mock`.
      * @since 1.0.0
      */
     public fun live(block: ServicesBuilder.() -> Unit) {
@@ -152,7 +187,7 @@ public class ServicesBuilder internal constructor(private val modes: Set<Service
      * Describes what stands in for the services of [live] in a test with [ServiceMode.Mock].
      *
      * @param block describes them.
-     * @throws IllegalArgumentException if it stands within another variant.
+     * @throws IllegalArgumentException if it stands within `live` or `mock`.
      * @since 1.0.0
      */
     public fun mock(block: ServicesBuilder.() -> Unit) {
@@ -187,14 +222,17 @@ public class ServicesBuilder internal constructor(private val modes: Set<Service
     }
 
     private fun variant(mode: ServiceMode, block: ServicesBuilder.() -> Unit) {
-        require(modes.size > 1) { "A variant holds no other variant" }
-        val variant = ServicesBuilder(setOf(mode))
+        require(modes.size > 1) { "A variant holds no other variant of its kind" }
+        include(ServicesBuilder(modes = setOf(mode), systems = systems), block)
+    }
+
+    private fun include(variant: ServicesBuilder, block: ServicesBuilder.() -> Unit) {
         variant.block()
         variant.entries.forEach(::add)
     }
 
     private fun add(key: ServiceKey, life: ServiceLife, creation: Creation<*>) {
-        add(ServiceEntry(key = key, life = life, creation = creation, modes = modes))
+        add(ServiceEntry(key = key, life = life, creation = creation, modes = modes, systems = systems))
     }
 
     private fun add(entry: ServiceEntry) {

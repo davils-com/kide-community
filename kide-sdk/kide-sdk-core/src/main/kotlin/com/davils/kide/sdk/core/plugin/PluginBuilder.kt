@@ -54,6 +54,16 @@ import com.davils.kide.sdk.core.settings.topic.topics
 import com.davils.kide.sdk.core.slot.Injection
 import com.davils.kide.sdk.core.slot.Injections
 import com.davils.kide.sdk.core.slot.Slot
+import com.davils.kide.sdk.core.state.ProjectState
+import com.davils.kide.sdk.core.state.StateDefinition
+import com.davils.kide.sdk.core.state.StateDefinitions
+import com.davils.kide.sdk.core.state.StateFiles
+import com.davils.kide.sdk.core.state.internal.OfferedState
+import com.davils.kide.sdk.core.terminal.TerminalExchange
+import com.davils.kide.sdk.core.terminal.TerminalParts
+import com.davils.kide.sdk.core.terminal.TerminalProviders
+import com.davils.kide.sdk.core.terminal.Terminals
+import com.davils.kide.sdk.core.terminal.TerminalsBuilder
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.Configurations
 import com.davils.kiro.application.addon.config.OnInvalidText
@@ -97,6 +107,8 @@ import com.davils.kiro.application.addon.navigation.menu.menu as menuOf
 
 private val TEMPLATE_ID: Regex = Regex("[a-z][a-z0-9-]*")
 
+private val FOLDERS: AddonId = AddonId(DataFolders.ADDON)
+
 private val ENVIRONMENT: AddonId = AddonId(PluginEnvironment.ADDON)
 
 /**
@@ -118,15 +130,27 @@ public class PluginBuilder<S : Any> internal constructor(
     private var hasSettings: Boolean = false
     private var hasTray: Boolean = false
     private var hasMenuBar: Boolean = false
+    private var hasTerminals: Boolean = false
     private var described: ServicesBuilder? = null
     private val failedEntries: TellingChannel<Message> = TellingChannel()
     private val router: Dependency<Router> by lazy { setup.requires(Navigation) }
     private val projects: Dependency<Projects> by lazy {
         setup.requires(id = AddonId(Projects.ADDON), type = Projects::class)
     }
+    private val files: Dependency<StateFiles> by lazy {
+        setup.requires(id = AddonId(StateFiles.ADDON), type = StateFiles::class)
+    }
+
+    private val exchange: Dependency<TerminalExchange> by lazy {
+        setup.requires(id = AddonId(TerminalExchange.ADDON), type = TerminalExchange::class)
+    }
+    private val remembered: MutableSet<String> = mutableSetOf()
+
     private val slots: MutableSet<String> = mutableSetOf()
     private val themes: MutableSet<String> = mutableSetOf()
     private val badges: MutableList<ToolBadge<S>> = mutableListOf()
+    private val running: S
+        get() = checkNotNull(state.current.value) { "The plugin ${manifest.id} does not run" }
     private var start: (suspend PluginScope.() -> S)? = null
     private var stop: suspend (state: S) -> Unit = {}
 
@@ -254,6 +278,27 @@ public class PluginBuilder<S : Any> internal constructor(
         val topics = listOfNotNull(SettingsTopic.Plugins, topic)
         menu(Menus.Settings) { topics(topics) { item(route = route, label = title, icon = icon) } }
         return PluginSettings(definition = definition, configs = configs)
+    }
+
+    /**
+     * Remembers something for each project, outside its directory, such as what was open in it.
+     *
+     * The plugin needs the capability [Capabilities.PROJECTS]. A change of the type needs a new version of the
+     * definition and a migration, as a file of an earlier version of the plugin is read again.
+     *
+     * @param T what is remembered.
+     * @param definition what is remembered. Every value of it has a default.
+     * @return the access to it, which is usable once the plugin starts.
+     * @throws IllegalArgumentException if the plugin lacks the capability, or remembers the same definition already.
+     * @since 1.0.0
+     */
+    public fun <T> state(definition: ConfigDefinition<T>): ProjectState<T> {
+        require(Capabilities.PROJECTS in manifest.capabilities) {
+            missingCapability(plugin = manifest.id, capability = Capabilities.PROJECTS)
+        }
+        require(remembered.add(definition.id)) { "The plugin already remembers ${definition.id}" }
+        setup.extend(StateDefinitions, StateDefinition(plugin = manifest.id, definition = definition))
+        return OfferedState(plugin = manifest.id, definition = definition, files = files)
     }
 
     /**
@@ -492,6 +537,27 @@ public class PluginBuilder<S : Any> internal constructor(
     }
 
     /**
+     * Adds profiles, snippets and kinds of links to all terminals, or offers the terminals themselves.
+     *
+     * @param block describes the additions and the offer.
+     * @throws IllegalArgumentException if the plugin lacks [Capabilities.TERMINALS] or adds to the terminals twice.
+     * @since 1.0.0
+     */
+    public fun terminals(block: TerminalsBuilder<S>.() -> Unit) {
+        require(Capabilities.TERMINALS in manifest.capabilities) {
+            missingCapability(plugin = manifest.id, capability = Capabilities.TERMINALS)
+        }
+        require(!hasTerminals) { "A plugin adds to the terminals once" }
+        hasTerminals = true
+        val builder = TerminalsBuilder(owner = "${manifest.id}", state = { state.current.value })
+        builder.block()
+        builder.additions.forEach { addition -> setup.extend(TerminalParts, addition) }
+        val provide = builder.offer ?: return
+        val provider: () -> Terminals? = { state.services?.let(provide) }
+        setup.extend(TerminalProviders, provider)
+    }
+
+    /**
      * Offers a kind of project to whoever creates one. The plugin describes the files and Kide writes them, all or
      * none.
      *
@@ -517,7 +583,7 @@ public class PluginBuilder<S : Any> internal constructor(
             title = title,
             description = description,
             icon = icon,
-            describe = { files(this@PluginBuilder.running()) },
+            describe = { files(this@PluginBuilder.running) },
         )
         setup.extend(ProjectTemplates, template)
     }
@@ -579,20 +645,25 @@ public class PluginBuilder<S : Any> internal constructor(
     internal fun complete() {
         val create = checkNotNull(start) { "The plugin ${manifest.id} declares no start" }
         val windows = router
-        val files = setup.requires(FileSystem)
+        val disk = setup.requires(FileSystem)
         val opened = projects.takeIf { Capabilities.PROJECTS in manifest.capabilities }
+        val shared = exchange.takeIf { Capabilities.TERMINALS in manifest.capabilities }
         val close = stop
         val notices = TellingChannel<Notice>()
         manifest.capabilities.forEach(setup::uses)
-        setup.extend(PluginHandles, handleOf(notices))
+        val handle =
+            PluginHandle(manifest = manifest, loader = loader, notices = notices.told, failures = failedEntries.told)
+        setup.extend(PluginHandles, handle)
         setup.start {
             val offer = PluginOffer(
                 addon = this,
                 manifest = manifest,
                 windows = windows.get().windows,
                 notices = NoticeChannel(notices),
-                shared = files,
+                shared = disk,
                 opened = opened,
+                folders = addons.find(FOLDERS, DataFolders::class),
+                exchange = shared,
             )
             val environment = addons.find(ENVIRONMENT, PluginEnvironment::class) ?: PluginEnvironment()
             val services = environment.servicesOf(offer = offer, described = described ?: ServicesBuilder())
@@ -610,14 +681,9 @@ public class PluginBuilder<S : Any> internal constructor(
         }
     }
 
-    private fun running(): S = checkNotNull(state.current.value) { "The plugin ${manifest.id} does not run" }
-
     private fun followed(owner: String, find: (state: S) -> Flow<Badge?>): StateFlow<Badge?> {
         val badge = ToolBadge(owner = owner, find = find)
         badges += badge
         return badge.shown
     }
-
-    private fun handleOf(notices: TellingChannel<Notice>): PluginHandle =
-        PluginHandle(manifest = manifest, loader = loader, notices = notices.told, failures = failedEntries.told)
 }

@@ -16,6 +16,7 @@
 
 package com.davils.kide.sdk.core.plugin
 
+import com.davils.kide.sdk.core.service.HostSystem
 import com.davils.kide.sdk.core.service.ServiceMode
 import com.davils.kide.sdk.core.service.Services
 import com.davils.kide.sdk.core.service.ServicesBuilder
@@ -27,12 +28,14 @@ import com.davils.kide.sdk.core.service.ServicesBuilder
  * @property mode the variant of the services.
  * @property replacements describes services that take the place of those of the plugin and of Kide.
  * @property onServices gets the services of a plugin before it starts.
+ * @property system the operating system whose variant of the services the plugin gets.
  * @since 1.0.0
  */
 public class PluginEnvironment(
     public val mode: ServiceMode = ServiceMode.Live,
     public val replacements: ServicesBuilder.() -> Unit = {},
     public val onServices: (services: Services) -> Unit = {},
+    public val system: HostSystem = HostSystem.current,
 ) {
     override fun toString(): String = "PluginEnvironment($mode)"
 

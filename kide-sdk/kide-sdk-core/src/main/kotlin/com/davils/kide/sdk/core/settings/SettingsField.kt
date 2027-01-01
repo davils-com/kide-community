@@ -130,4 +130,94 @@ public sealed interface SettingsField<T> {
 
         override fun toString(): String = "Choice($name)"
     }
+
+    /**
+     * Several lines of text, each of which is a value.
+     *
+     * @param T the class of the settings.
+     * @property read returns the lines in the settings.
+     * @property write returns the settings with other lines.
+     * @since 1.0.0
+     */
+    public class Lines<T> internal constructor(
+        override val name: String,
+        override val label: Message,
+        override val hint: Message?,
+        public val read: (settings: T) -> List<String>,
+        public val write: (settings: T, value: List<String>) -> T,
+    ) : SettingsField<T> {
+        override fun toString(): String = "Lines($name)"
+    }
+
+    /**
+     * The name of an installed font, or an empty text for the usual one.
+     *
+     * @param T the class of the settings.
+     * @property isFixedWidth whether only fonts are offered whose signs are all of the same width.
+     * @property read returns the name in the settings.
+     * @property write returns the settings with another name.
+     * @since 1.0.0
+     */
+    public class Font<T> internal constructor(
+        override val name: String,
+        override val label: Message,
+        override val hint: Message?,
+        public val isFixedWidth: Boolean,
+        public val read: (settings: T) -> String,
+        public val write: (settings: T, value: String) -> T,
+    ) : SettingsField<T> {
+        override fun toString(): String = "Font($name)"
+    }
+
+    /**
+     * A color as `#rrggbb`, or an empty text for the usual one.
+     *
+     * @param T the class of the settings.
+     * @property read returns the color in the settings.
+     * @property write returns the settings with another color.
+     * @since 1.0.0
+     */
+    public class Color<T> internal constructor(
+        override val name: String,
+        override val label: Message,
+        override val hint: Message?,
+        public val read: (settings: T) -> String,
+        public val write: (settings: T, value: String) -> T,
+    ) : SettingsField<T> {
+        override fun toString(): String = "Color($name)"
+    }
+
+    /**
+     * A list whose items have fields of their own.
+     *
+     * @param T the class of the settings.
+     * @param I the class of an item.
+     * @property add the button that adds an item.
+     * @param fields the fields of an item.
+     * @property titleOf returns what an item is called in the list.
+     * @property create returns a new item, from the ones there are.
+     * @property read returns the items in the settings.
+     * @property write returns the settings with other items.
+     * @since 1.0.0
+     */
+    public class Items<T, I : Any> @PublishedApi internal constructor(
+        override val name: String,
+        override val label: Message,
+        override val hint: Message?,
+        public val add: Message,
+        fields: List<SettingsField<I>>,
+        public val titleOf: (item: I) -> String,
+        public val create: (items: List<I>) -> I,
+        public val read: (settings: T) -> List<I>,
+        public val write: (settings: T, value: List<I>) -> T,
+    ) : SettingsField<T> {
+        /**
+         * The fields of an item.
+         *
+         * @since 1.0.0
+         */
+        public val fields: List<SettingsField<I>> = buildList { addAll(fields) }
+
+        override fun toString(): String = "Items($name)"
+    }
 }

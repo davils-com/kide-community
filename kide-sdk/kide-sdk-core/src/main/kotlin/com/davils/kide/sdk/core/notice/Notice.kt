@@ -26,6 +26,8 @@ import com.davils.kiro.translation.core.message.Message
  * @property text what it means for the user and what to do about it, or `null`.
  * @property level how much it matters.
  * @property route the page or the tool window the user can open from it, or `null`.
+ * @property outside what the system shows with the name of the plugin while the user works in another application, or
+ *   `null` for nothing. It may appear on a locked screen, so it names nothing that belongs to the user.
  * @since 1.0.0
  */
 public class Notice(
@@ -33,6 +35,7 @@ public class Notice(
     public val text: Message? = null,
     public val level: NoticeLevel = NoticeLevel.Info,
     public val route: Route? = null,
+    public val outside: Message? = null,
 ) {
     /**
      * Shows the level, never the title or the text, which may name what belongs to the user.

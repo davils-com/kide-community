@@ -22,20 +22,27 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kide.sdk.core.plugin.PluginData
+import com.davils.kide.sdk.core.service.service
 import com.davils.kide.sdk.testing.fixture.EchoPlugin
 import com.davils.kide.sdk.testing.fixture.EchoRoute
 import com.davils.kide.sdk.testing.fixture.EchoToolRoute
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
+import java.io.File
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+
+private const val WORDS: String = "word: hello\n"
 
 private const val ECHO: String = "Echo"
 private const val FILE: String = "src/a.txt"
@@ -63,10 +70,24 @@ class TestPluginTest : FunSpec({
             }
         }
 
+        test("finds the files of its data on the disk") {
+            testPlugin(EchoPlugin()) {
+                val _ = state.keep()
+                val folder = services.service<PluginData>().folder.shouldNotBeNull()
+                File(folder, "word.txt").readText() shouldBe WORD
+            }
+        }
+
         test("takes the settings of the test") {
-            testPlugin(EchoPlugin(), settings = "word: hello\n") {
+            testPlugin(EchoPlugin(), settings = WORDS) {
                 state.word shouldBe HELLO
                 state.keep() shouldBe HELLO
+            }
+        }
+
+        test("takes settings an earlier version of the plugin wrote") {
+            listOf(WORDS, "\$version: 1\nword: hello\n", "\$version: 2\nphrase: hello\n").forEach { text ->
+                testPlugin(EchoPlugin(), settings = text) { state.word shouldBe HELLO }
             }
         }
 
@@ -147,14 +168,27 @@ class TestPluginTest : FunSpec({
                 state.projects.focused.value shouldBe second
                 state.read(project = first, file = FILE) shouldBe "a"
                 state.read(project = second, file = FILE) shouldBe null
+                state.projects.folderOf(first).orEmpty() shouldEndWith first.root.scheme.value
                 closeProject(second) shouldBe true
+                state.projects.folderOf(second) shouldBe null
                 closeProject(second) shouldBe false
                 state.projects.focused.value shouldBe first
             }
         }
 
+        test("remembers something for each project") {
+            testPlugin(EchoPlugin()) {
+                val first = openProject("Nori")
+                val second = openProject("Kasse")
+                state.remembered(first) shouldBe ""
+                state.remember(project = first, word = WORD) shouldBe true
+                state.remembered(first) shouldBe WORD
+                state.remembered(second) shouldBe ""
+            }
+        }
+
         test("creates a project from its template") {
-            testPlugin(EchoPlugin(), settings = "word: hello\n") {
+            testPlugin(EchoPlugin(), settings = WORDS) {
                 val project = createProject(template = WORD, name = "Nori")
                 state.read(project = project, file = "words/Nori.txt") shouldBe HELLO
                 shouldThrow<IllegalStateException> { createProject(template = "absent", name = "Nori") }

@@ -17,6 +17,7 @@
 package com.davils.kide.sdk.core.service.internal
 
 import com.davils.kide.sdk.core.project.Project
+import com.davils.kide.sdk.core.service.HostSystem
 import com.davils.kide.sdk.core.service.ServiceLife
 import com.davils.kide.sdk.core.service.ServiceMode
 import com.davils.kide.sdk.core.service.ServiceScope
@@ -32,6 +33,7 @@ import com.davils.kontext.core.definition.ModuleBuilder
 import com.davils.kontext.core.definition.ScopeBuilder
 import com.davils.kontext.core.extension.Retention
 import com.davils.kontext.core.module
+import kotlin.reflect.KType
 
 internal class ServiceTable private constructor(entries: List<ServiceEntry>) {
     private val named: Map<Qualifier, ServiceEntry> =
@@ -44,9 +46,12 @@ internal class ServiceTable private constructor(entries: List<ServiceEntry>) {
 
     fun find(key: ServiceKey): Qualifier? = found[key]
 
+    fun all(type: KType): List<Qualifier> = named.filterValues { entry -> entry.key.type == type }.keys.toList()
+
     fun module(scopeOf: (DefinitionContext) -> ServiceScope): Module = module("kide.services") {
         scope(ProjectScope) { provided<Project>() }
         scope(WindowScope) { provided<WindowHandle>() }
+        scope(SessionScope) {}
         named.forEach { [qualifier, entry] -> describe(qualifier = qualifier, entry = entry, scopeOf = scopeOf) }
     }
 
@@ -57,10 +62,17 @@ internal class ServiceTable private constructor(entries: List<ServiceEntry>) {
 
         val WindowScope: ScopeKey = ScopeKey("kide.window")
 
-        fun of(described: ServicesBuilder, mode: ServiceMode, replaced: ServicesBuilder): ServiceTable {
-            val instead = replaced.entries.filter { entry -> mode in entry.modes }
+        val SessionScope: ScopeKey = ScopeKey("kide.session")
+
+        fun of(
+            described: ServicesBuilder,
+            replaced: ServicesBuilder,
+            mode: ServiceMode,
+            system: HostSystem,
+        ): ServiceTable {
+            val instead = replaced.entries.filter { entry -> entry.isFor(mode, system) }
             val keys = instead.map { entry -> entry.key }
-            val kept = described.entries.filter { entry -> mode in entry.modes && entry.key !in keys }
+            val kept = described.entries.filter { entry -> entry.isFor(mode, system) && entry.key !in keys }
             return ServiceTable(kept + instead)
         }
     }
@@ -108,6 +120,10 @@ private fun ModuleBuilder.describe(life: ServiceLife, production: Production) {
 
         is ServiceLife.Window -> {
             scope(ServiceTable.WindowScope) { describe(production) }
+        }
+
+        is ServiceLife.Session -> {
+            scope(ServiceTable.SessionScope) { describe(production) }
         }
     }
 }

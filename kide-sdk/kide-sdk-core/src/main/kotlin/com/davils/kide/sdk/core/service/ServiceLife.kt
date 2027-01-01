@@ -27,4 +27,6 @@ internal sealed interface ServiceLife {
     data object Project : ServiceLife
 
     data object Window : ServiceLife
+
+    data object Session : ServiceLife
 }

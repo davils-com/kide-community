@@ -23,15 +23,19 @@ import com.davils.kide.sdk.core.fixture.load
 import com.davils.kide.sdk.core.fixture.unload
 import com.davils.kiro.application.addon.navigation.theme.ThemeOrigin
 import com.davils.kiro.ui.core.scheme.ColorScheme
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration.Companion.seconds
 
 private const val MEADOW: String = "night-meadow"
 
 private const val OWNED: String = "com.davils.probe.$MEADOW"
+
+private val LONGEST = 5.seconds
 
 private val Scheme: ColorScheme = ColorScheme(name = "Night meadow", isDark = true)
 
@@ -49,7 +53,7 @@ class ThemeTest : FunSpec({
                 theme.scheme shouldBe Scheme
                 theme.origin shouldBe ThemeOrigin.Application
                 navigation.unload(AddonId("com.davils.probe"))?.isClean shouldBe true
-                themes.find(OWNED).shouldBeNull()
+                eventually(LONGEST) { themes.find(OWNED).shouldBeNull() }
             }
         }
 

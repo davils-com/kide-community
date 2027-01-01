@@ -47,6 +47,11 @@ internal class TestProjects(private val directory: Directory) : Projects {
 
     override fun of(window: WindowHandle): LiveValue<Project?> = focused.asLiveValue()
 
+    override fun folderOf(project: Project): String? {
+        val folder = directory.resolve(project.root.scheme.value)
+        return "$folder".takeIf { project in opened.value }
+    }
+
     suspend fun open(disk: FileSystem, name: String, files: Map<String, ByteString>): Project {
         val scheme = Scheme.of("project-${count.incrementAndGet()}")
         val place = HostPath.parse("${directory.resolve(scheme.value)}")

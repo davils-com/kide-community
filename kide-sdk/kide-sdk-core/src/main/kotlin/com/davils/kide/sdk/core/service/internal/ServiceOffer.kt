@@ -20,9 +20,12 @@ import com.davils.kaddon.core.addon.AddonLookup
 import com.davils.kaddon.manifest.AddonManifest
 import com.davils.katalog.core.FileSystem
 import com.davils.kide.sdk.core.notice.Notices
+import com.davils.kide.sdk.core.plugin.PluginData
 import com.davils.kide.sdk.core.plugin.internal.PluginOffer
 import com.davils.kide.sdk.core.project.Project
 import com.davils.kide.sdk.core.project.Projects
+import com.davils.kide.sdk.core.terminal.TerminalAdditions
+import com.davils.kide.sdk.core.terminal.Terminals
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.konfetti.core.EventBus
@@ -39,7 +42,10 @@ private val Offered: Map<KType, (PluginOffer) -> Any> = mapOf(
     typeOf<EventBus>() to { offer -> offer.events },
     typeOf<WindowRouter>() to { offer -> offer.windows },
     typeOf<AddonLookup>() to { offer -> offer.plugins },
+    typeOf<PluginData>() to { offer -> offer.place },
     typeOf<AddonManifest>() to { offer -> offer.manifest },
+    typeOf<Terminals>() to { offer -> offer.terminals },
+    typeOf<TerminalAdditions>() to { offer -> offer.terminals },
 )
 
 private val Placed: Map<KType, (Resolver) -> Any> = mapOf(

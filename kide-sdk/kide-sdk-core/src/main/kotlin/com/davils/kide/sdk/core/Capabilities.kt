@@ -47,4 +47,12 @@ public object Capabilities {
      * @since 1.0.0
      */
     public val PAGES: Capability = Capability("kide.pages")
+
+    /**
+     * The terminals, `kide.terminals`: to open one, to type or start a command in it and to add profiles, snippets and
+     * links. What a terminal shows stays with the user.
+     *
+     * @since 1.0.0
+     */
+    public val TERMINALS: Capability = Capability("kide.terminals")
 }

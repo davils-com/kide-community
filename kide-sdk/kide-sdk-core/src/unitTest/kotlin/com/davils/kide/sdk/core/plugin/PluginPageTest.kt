@@ -36,6 +36,7 @@ import com.davils.kide.sdk.core.fixture.HomeWindow
 import com.davils.kide.sdk.core.fixture.Probe
 import com.davils.kide.sdk.core.fixture.ProbePlugin
 import com.davils.kide.sdk.core.fixture.ProbeRoute
+import com.davils.kide.sdk.core.fixture.arrive
 import com.davils.kide.sdk.core.fixture.hosted
 import com.davils.kide.sdk.core.fixture.load
 import com.davils.kide.sdk.core.fixture.unload
@@ -73,7 +74,7 @@ class PluginPageTest : FunSpec({
             hosted(root = tempdir()) { navigation ->
                 navigation.load(ProbePlugin()).failureOrNull() shouldBe null
                 val pages = navigation.awaitWindow(HomeWindow).pages
-                pages.navigate(ProbeRoute).isSuccess shouldBe true
+                pages.arrive(ProbeRoute)
                 val entry = pages.stack.value.top
                 entry.shouldNotBeNull()
                 val id = AddonId("com.davils.probe")

@@ -47,6 +47,26 @@ public interface Services {
     public fun <T : Any> find(type: KType, name: String? = null): T
 
     /**
+     * Finds every service of [type] there is here, see [allServices].
+     *
+     * @param T the type of the services.
+     * @param type [T] with its arguments.
+     * @return the services in the order they were described, empty if there is none.
+     * @throws IllegalStateException if the creation of one fails.
+     * @since 1.0.0
+     */
+    public fun <T : Any> findAll(type: KType): List<T>
+
+    /**
+     * Opens a session: a place for the services described with `perSession`, which also finds those found here.
+     *
+     * @return the session, which ends with [ServiceSession.close], or with the project or the window it was opened in.
+     * @throws IllegalStateException if the plugin does not run.
+     * @since 1.0.0
+     */
+    public fun openSession(): ServiceSession
+
+    /**
      * Returns the services of [project]: also those that live as long as the project is open, and the [Project]
      * itself.
      *
@@ -84,3 +104,21 @@ public interface Services {
  * @since 1.0.0
  */
 public inline fun <reified T : Any> Services.service(name: String? = null): T = find(type = typeOf<T>(), name = name)
+
+/**
+ * Finds every service of a type, whatever its name: what several parts of a plugin contribute to one thing.
+ *
+ * ```
+ * services {
+ *     single<ShellSource>(name = "login") { LoginShells() }
+ *     single<ShellSource>(name = "path") { PathShells() }
+ * }
+ * start { Shells(sources = allServices()) }
+ * ```
+ *
+ * @param T the type of the services, as they were described.
+ * @return the services in the order they were described, empty if there is none.
+ * @throws IllegalStateException if the creation of one fails.
+ * @since 1.0.0
+ */
+public inline fun <reified T : Any> Services.allServices(): List<T> = findAll(typeOf<T>())

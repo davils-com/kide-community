@@ -24,6 +24,6 @@ import com.davils.kide.sdk.core.service.internal.ServiceTable
 internal fun PluginEnvironment.servicesOf(offer: PluginOffer, described: ServicesBuilder): PluginServices {
     val replaced = ServicesBuilder()
     replacements(replaced)
-    val table = ServiceTable.of(described = described, mode = mode, replaced = replaced)
+    val table = ServiceTable.of(described = described, replaced = replaced, mode = mode, system = system)
     return PluginServices(offer = offer, table = table).also(onServices)
 }

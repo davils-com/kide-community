@@ -16,7 +16,19 @@
 
 package com.davils.kide.sdk.testing.fixture
 
+import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.konfig.core.ConfigDefinition
+import com.davils.konfig.core.configuration
 import kotlinx.serialization.Serializable
 
+internal val echoConfiguration: ConfigDefinition<EchoSettings> = configuration(id = "com-davils-echo") {
+    version = 2
+    unversioned = 1
+    migration(from = 1) {
+        up { rename(pointer = JsonPointer.of("word"), key = "phrase") }
+        down { rename(pointer = JsonPointer.of("phrase"), key = "word") }
+    }
+}
+
 @Serializable
-internal data class EchoSettings(val word: String = "echo")
+internal data class EchoSettings(val phrase: String = "echo")

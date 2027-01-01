@@ -17,6 +17,7 @@
 package com.davils.kide.sdk.testing
 
 import com.davils.kide.sdk.core.plugin.Plugin
+import com.davils.kide.sdk.core.service.HostSystem
 import com.davils.kide.sdk.core.service.ServiceMode
 import com.davils.kide.sdk.core.service.ServicesBuilder
 import com.davils.kide.sdk.testing.internal.CollectedServices
@@ -58,6 +59,7 @@ import kotlin.io.path.deleteRecursively
  * @param mode the variant of its services: [ServiceMode.Mock] runs it without the outside world.
  * @param replacements describes services that take the place of those of the plugin and of Kide, by their type and
  *   name.
+ * @param system the operating system whose variant of the services it gets.
  * @param dispatcher what the plugin and [block] run on.
  * @param block the test.
  * @throws IllegalStateException if the plugin does not start.
@@ -69,6 +71,7 @@ public suspend fun <S : Any> testPlugin(
     settings: String? = null,
     mode: ServiceMode = ServiceMode.Live,
     replacements: ServicesBuilder.() -> Unit = {},
+    system: HostSystem = HostSystem.current,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     block: suspend PluginTest<S>.() -> Unit,
 ) {
@@ -81,7 +84,7 @@ public suspend fun <S : Any> testPlugin(
                 root = root,
                 plugin = plugin,
                 settings = settings,
-                services = CollectedServices(mode = mode, replacements = replacements),
+                services = CollectedServices(mode = mode, system = system, replacements = replacements),
             )
             val test = PluginTest(host = host, state = state)
             test.block()
